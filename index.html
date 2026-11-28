@@ -1,1134 +1,232 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Share a Smile Charity Club — Laikipia University</title>
-  <link rel="icon" type="image/jpeg" href="logo scc.jpeg" />
-  <style>
-    :root {
-      --bg-page: #f4f7fb;
-      --bg-surface: #ffffff;
-      --bg-subtle: #eef3f8;
-      --ink-900: #0f172a;
-      --ink-700: #334155;
-      --ink-500: #64748b;
-      --teal-600: #0d9488;
-      --teal-700: #0f766e;
-      --teal-800: #115e59;
-      --teal-100: #ccfbf1;
-      --amber-500: #f59e0b;
-      --amber-600: #d97706;
-      --amber-100: #fef3c7;
-      --rose-600: #e11d48;
-      --rose-100: #ffe4e6;
-      --indigo-600: #4f46e5;
-      --indigo-100: #e0e7ff;
-      --wa-600: #16a34a;
-      --wa-700: #15803d;
-      --wa-100: #dcfce7;
-      --border: #e2e8f0;
-      --radius-sm: 8px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
-      --shadow-lg: 0 20px 44px rgba(15, 23, 42, 0.16);
-      --container: 1140px;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
-      background-color: var(--bg-page);
-      color: var(--ink-900);
-      line-height: 1.6;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    img {
-      display: block;
-      max-width: 100%;
-    }
-
-    .container {
-      width: 100%;
-      max-width: var(--container);
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    /* Top Announcement Ribbon */
-    .top-ribbon {
-      background: linear-gradient(90deg, #0f172a 0%, #0f766e 55%, #0d9488 100%);
-      color: #ffffff;
-      padding: 9px 16px;
-      font-size: 0.88rem;
-      text-align: center;
-    }
-
-    .top-ribbon span.badge {
-      background: var(--amber-500);
-      color: var(--ink-900);
-      font-weight: 800;
-      font-size: 0.72rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-right: 8px;
-      text-transform: uppercase;
-    }
-
-    /* Navigation */
-    header.site-nav {
-      position: sticky;
-      top: 0;
-      z-index: 900;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .nav-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      min-height: 68px;
-      padding: 8px 0;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 1.05rem;
-      color: var(--teal-800);
-    }
-
-    .brand img {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid var(--teal-600);
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .nav-links a {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--ink-700);
-      padding: 7px 11px;
-      border-radius: var(--radius-sm);
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    .nav-links a:hover {
-      background: var(--bg-subtle);
-      color: var(--ink-900);
-    }
-
-    .nav-links a.nav-wa-btn {
-      background: var(--wa-600);
-      color: #ffffff;
-    }
-
-    .nav-links a.nav-wa-btn:hover {
-      background: var(--wa-700);
-    }
-
-    .nav-links a.nav-portal-btn {
-      background: linear-gradient(135deg, var(--indigo-600), var(--teal-600));
-      color: #ffffff;
-    }
-
-    /* Hero */
-    .hero {
-      background: linear-gradient(125deg, #0f172a 0%, #115e59 55%, #0284c7 100%);
-      color: #ffffff;
-      padding: 58px 0;
-    }
-
-    .hero-inner {
-      display: grid;
-      grid-template-columns: 1.3fr 0.7fr;
-      gap: 28px;
-      align-items: center;
-    }
-
-    .hero-kicker {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: #99f6e4;
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-
-    .hero h1 {
-      font-size: clamp(2rem, 4vw, 2.85rem);
-      line-height: 1.15;
-      font-weight: 800;
-      margin-bottom: 14px;
-    }
-
-    .hero p {
-      color: #e2e8f0;
-      font-size: 1.03rem;
-      max-width: 60ch;
-      margin-bottom: 22px;
-    }
-
-    .hero-btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 10px 18px;
-      border-radius: var(--radius-sm);
-      font-size: 0.92rem;
-      font-weight: 700;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: background-color 0.2s ease, transform 0.12s ease;
-    }
-
-    .btn:active {
-      transform: translateY(1px);
-    }
-
-    .btn-amber {
-      background: var(--amber-500);
-      color: var(--ink-900);
-    }
-
-    .btn-amber:hover {
-      background: var(--amber-600);
-      color: #ffffff;
-    }
-
-    .btn-teal {
-      background: var(--teal-700);
-      color: #ffffff;
-    }
-
-    .btn-teal:hover {
-      background: var(--teal-800);
-    }
-
-    .btn-indigo {
-      background: var(--indigo-600);
-      color: #ffffff;
-    }
-
-    .btn-indigo:hover {
-      background: #4338ca;
-    }
-
-    .btn-wa {
-      background: var(--wa-600);
-      color: #ffffff;
-    }
-
-    .btn-wa:hover {
-      background: var(--wa-700);
-    }
-
-    .btn-ghost-light {
-      background: transparent;
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.35);
-    }
-
-    .btn-ghost-light:hover {
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    .btn-secondary {
-      background: var(--bg-subtle);
-      color: var(--ink-900);
-      border-color: var(--border);
-    }
-
-    .btn-secondary:hover {
-      background: #e2e8f0;
-    }
-
-    .btn-sm {
-      padding: 6px 12px;
-      font-size: 0.82rem;
-    }
-
-    .hero-side-card {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: var(--radius-md);
-      padding: 20px;
-    }
-
-    .hero-side-card h2 {
-      font-size: 1rem;
-      margin-bottom: 12px;
-      color: #fde68a;
-    }
-
-    .hero-side-card ol {
-      padding-left: 18px;
-      display: grid;
-      gap: 8px;
-      font-size: 0.9rem;
-      color: #f1f5f9;
-    }
-
-    /* Sections */
-    section.band {
-      padding: 58px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    section.band.white {
-      background: var(--bg-surface);
-    }
-
-    .band-head {
-      margin-bottom: 28px;
-      max-width: 72ch;
-    }
-
-    .band-tag {
-      display: inline-block;
-      font-size: 0.74rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 3px 10px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-      background: var(--teal-100);
-      color: var(--teal-800);
-    }
-
-    .band-head h2 {
-      font-size: clamp(1.45rem, 2.6vw, 2rem);
-      font-weight: 800;
-      margin-bottom: 6px;
-      color: var(--ink-900);
-    }
-
-    .band-head p {
-      color: var(--ink-700);
-      font-size: 0.98rem;
-    }
-
-    /* Grids & Cards */
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 22px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 22px;
-    }
-
-    .card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .band.white .card {
-      background: var(--bg-page);
-    }
-
-    .card img.photo {
-      width: 100%;
-      height: 195px;
-      object-fit: cover;
-      border-radius: var(--radius-sm);
-      margin-bottom: 14px;
-      background: var(--bg-subtle);
-    }
-
-    .card h3 {
-      font-size: 1.1rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: var(--ink-900);
-    }
-
-    .card p {
-      font-size: 0.93rem;
-      color: var(--ink-700);
-    }
-
-    /* Priority Strip */
-    .priority-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-    }
-
-    .priority-box {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-top: 4px solid var(--teal-600);
-      border-radius: var(--radius-md);
-      padding: 18px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .priority-box:nth-child(2) { border-top-color: var(--amber-500); }
-    .priority-box:nth-child(3) { border-top-color: var(--indigo-600); }
-    .priority-box:nth-child(4) { border-top-color: var(--wa-600); }
-
-    .priority-num {
-      font-size: 0.75rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--ink-500);
-      margin-bottom: 4px;
-    }
-
-    /* Forms & Registration */
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field.full {
-      grid-column: 1 / -1;
-    }
-
-    label {
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--ink-700);
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: var(--radius-sm);
-      font-size: 0.94rem;
-      font-family: inherit;
-      background: #ffffff;
-      color: var(--ink-900);
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: 2px solid var(--teal-600);
-      border-color: var(--teal-600);
-    }
-
-    /* Compact Next-Step WhatsApp Button Strip After Registration */
-    .post-reg-wa-bar {
-      margin-top: 16px;
-      padding: 14px 16px;
-      border-radius: var(--radius-sm);
-      background: var(--wa-100);
-      border: 1px solid #86efac;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .post-reg-wa-bar.muted {
-      background: var(--bg-subtle);
-      border-color: var(--border);
-    }
-
-    .msg-note {
-      margin-top: 10px;
-      font-size: 0.88rem;
-      font-weight: 600;
-    }
-
-    .msg-ok { color: var(--wa-700); }
-    .msg-err { color: var(--rose-600); }
-
-    /* Colorful Executive Portal Section */
-    .colorful-portal-banner {
-      background: linear-gradient(120deg, #1e1b4b 0%, #0f766e 52%, #b45309 100%);
-      color: #ffffff;
-      border-radius: var(--radius-lg);
-      padding: 32px 28px;
-      box-shadow: var(--shadow-lg);
-      border: 2px solid rgba(255, 255, 255, 0.25);
-    }
-
-    .portal-color-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 14px 0 20px;
-    }
-
-    .chip {
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 4px 11px;
-      border-radius: 999px;
-      color: var(--ink-900);
-    }
-
-    .chip-amber { background: var(--amber-100); }
-    .chip-teal { background: var(--teal-100); }
-    .chip-indigo { background: var(--indigo-100); }
-    .chip-rose { background: var(--rose-100); }
-
-    .portal-login-box {
-      background: rgba(255, 255, 255, 0.97);
-      color: var(--ink-900);
-      border-radius: var(--radius-md);
-      padding: 22px;
-      max-width: 540px;
-      box-shadow: var(--shadow-md);
-    }
-
-    /* Full-Screen / Pop-Up Executive Workspace Modal */
-    .popup-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(5px);
-      z-index: 1500;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .popup-backdrop.open {
-      display: flex;
-    }
-
-    .popup-window {
-      width: 100%;
-      max-width: 1020px;
-      max-height: 92vh;
-      overflow-y: auto;
-      background: #f8fafc;
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-lg);
-      border: 3px solid var(--teal-600);
-    }
-
-    .popup-topbar {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: linear-gradient(90deg, #1e1b4b 0%, #0f766e 60%, #d97706 100%);
-      color: #ffffff;
-      padding: 16px 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .popup-body {
-      padding: 22px;
-    }
-
-    .wall-post {
-      background: #ffffff;
-      border-left: 4px solid var(--indigo-600);
-      border-top: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      margin-bottom: 10px;
-    }
-
-    .wall-post-meta {
-      font-size: 0.78rem;
-      color: var(--ink-500);
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    /* Floating & Docked Chatbot */
-    .chatbot-fab {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      z-index: 1200;
-      background: linear-gradient(135deg, var(--teal-700), var(--indigo-600));
-      color: #ffffff;
-      border: none;
-      border-radius: 999px;
-      padding: 12px 18px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      box-shadow: var(--shadow-lg);
-      cursor: pointer;
-    }
-
-    .chatbot-panel {
-      position: fixed;
-      right: 20px;
-      bottom: 74px;
-      width: 350px;
-      max-width: calc(100vw - 32px);
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-lg);
-      z-index: 1200;
-      display: none;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .chatbot-panel.open {
-      display: flex;
-    }
-
-    .chatbot-head {
-      background: linear-gradient(90deg, var(--teal-800), var(--indigo-600));
-      color: #ffffff;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-weight: 700;
-      font-size: 0.92rem;
-    }
-
-    .chatbot-messages {
-      padding: 12px;
-      height: 250px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      background: var(--bg-page);
-      font-size: 0.88rem;
-    }
-
-    .chat-bubble {
-      padding: 9px 12px;
-      border-radius: 12px;
-      max-width: 86%;
-      line-height: 1.45;
-    }
-
-    .chat-bubble.bot {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      color: var(--ink-900);
-      align-self: flex-start;
-    }
-
-    .chat-bubble.user {
-      background: var(--teal-700);
-      color: #ffffff;
-      align-self: flex-end;
-    }
-
-    .chat-quick-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 8px 12px;
-      background: #ffffff;
-      border-top: 1px solid var(--border);
-    }
-
-    .chat-chip {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 9px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
-      color: var(--ink-700);
-    }
-
-    .chat-input-form {
-      display: flex;
-      gap: 6px;
-      padding: 10px;
-      border-top: 1px solid var(--border);
-      background: #ffffff;
-    }
-
-    .chat-input-form input {
-      padding: 8px 10px;
-      font-size: 0.86rem;
-    }
-
-    footer.site-footer {
-      background: var(--ink-900);
-      color: #cbd5e1;
-      padding: 28px 0;
-      font-size: 0.88rem;
-    }
-
-    .footer-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .overdue-alert-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(4px);
-      z-index: 2000;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .overdue-alert-backdrop.open {
-      display: flex;
-    }
-
-    .overdue-alert-card {
-      width: 100%;
-      max-width: 520px;
-      background: #ffffff;
-      border-radius: var(--radius-md);
-      border: 3px solid var(--rose-600);
-      box-shadow: var(--shadow-lg);
-      overflow: hidden;
-    }
-
-    .overdue-alert-head {
-      background: linear-gradient(90deg, #9f1239 0%, #e11d48 100%);
-      color: #ffffff;
-      padding: 14px 18px;
-      font-weight: 800;
-      font-size: 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .overdue-alert-body {
-      padding: 18px;
-      font-size: 0.92rem;
-      color: var(--ink-700);
-    }
-
-    .mobile-dots-btn {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 40px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--bg-surface);
-      color: var(--ink-900);
-      font-size: 1.35rem;
-      font-weight: 800;
-      cursor: pointer;
-      line-height: 1;
-    }
-
-    .mobile-dots-btn:hover {
-      background: var(--bg-subtle);
-    }
-
-    @media (max-width: 900px) {
-      .hero-inner, .grid-3, .grid-2, .priority-row, .form-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .mobile-dots-btn {
-        display: inline-flex;
-      }
-
-      .nav-links {
-        display: none;
-        position: absolute;
-        top: 100%;
-        right: 16px;
-        left: 16px;
-        background: #ffffff;
-        border: 1px solid var(--border);
-        border-radius: var(--radius-md);
-        box-shadow: var(--shadow-lg);
-        padding: 12px;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 6px;
-        z-index: 950;
-      }
-
-      .nav-links.open {
-        display: flex;
-      }
-
-      .nav-links a {
-        padding: 10px 12px;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share a Smile Club – Laikipia University</title>
+<style>
+:root{--bg:#f7fbfa;--surf:#fff;--ink:#12302f;--mute:#5b7473;--teal:#0f5c58;--sun:#f6b92b;--line:#d5e3e1;--ok:#17794a;--bad:#b3261e;--wait:#8a5a00;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-t=light]){--bg:#0d1f1e;--surf:#14302e;--ink:#eaf5f3;--mute:#9db9b6;--teal:#5fd0c6;--sun:#f6b92b;--line:#27504d;--ok:#5fd69b;--bad:#ff8a80;--wait:#f6b92b;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Georgia,"Times New Roman",serif;padding-top:env(safe-area-inset-top)}
+h1,h2,h3,nav,button,label,input,select,textarea,th,.sans{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--teal);color:#fff;position:sticky;top:0;z-index:5}
+@media(prefers-color-scheme:dark){:root:not([data-t=light]) header{background:#0a3a37}}
+.bar{max-width:980px;margin:auto;padding:.7rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.logo{font:700 1.1rem system-ui;display:flex;align-items:center;gap:.5rem;color:#fff;text-decoration:none}
+.logo i{width:30px;height:30px;border-radius:50%;background:var(--sun);display:inline-block;position:relative}
+.logo i:after{content:"";position:absolute;left:7px;right:7px;top:14px;height:8px;border-bottom:3px solid #12302f;border-radius:0 0 12px 12px}
+nav{display:flex;gap:.25rem;flex-wrap:wrap;margin-left:auto}
+nav a{color:#fff;text-decoration:none;padding:.4rem .8rem;border-radius:20px;font-size:.95rem}
+nav a.on,nav a:hover{background:rgba(255,255,255,.2)}
+main{max-width:980px;margin:auto;padding:1.5rem 1rem 3rem}
+section{display:none}section.on{display:block}
+.hero{padding:2.5rem 0 1.5rem}
+.hero h1{font-size:clamp(2.2rem,7vw,3.8rem);line-height:1.05;margin:0 0 1rem;max-width:14ch;letter-spacing:-.02em}
+.hero p{max-width:60ch;font-size:1.15rem;color:var(--mute)}
+.btn{background:var(--sun);color:#12302f;border:0;padding:.7rem 1.3rem;border-radius:8px;font-weight:700;font-size:1rem;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:transparent;border:2px solid var(--teal);color:var(--teal)}
+.btn.sm{padding:.3rem .7rem;font-size:.85rem;border-radius:6px}
+.btn.del{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.row{display:flex;gap:.7rem;flex-wrap:wrap;margin:1rem 0}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:1.2rem;margin:1rem 0}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+h2{font-size:1.7rem;margin:.2rem 0 .5rem}h3{margin:.2rem 0}
+label{display:block;font-weight:600;font-size:.9rem;margin:.8rem 0 .25rem}
+input,select,textarea{width:100%;padding:.65rem;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:1rem}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+.two{display:grid;gap:0 1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.msg{padding:.9rem 1rem;border-radius:8px;margin:1rem 0;border:1px solid var(--line);font-family:system-ui,sans-serif}
+.msg.ok{border-color:var(--ok);color:var(--ok)}.msg.bad{border-color:var(--bad);color:var(--bad)}.msg.wait{border-color:var(--wait);color:var(--wait)}
+.id{font:700 1.6rem ui-monospace,Menlo,monospace;letter-spacing:.05em;color:var(--teal)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line);white-space:nowrap}
+.tag{padding:.1rem .5rem;border-radius:10px;font-size:.78rem;border:1px solid currentColor}
+.stats{display:flex;gap:1rem;flex-wrap:wrap}.stats div{flex:1;min-width:100px}.stats b{font:700 1.8rem system-ui;display:block}
+.note{font-size:.85rem;color:var(--mute)}
+footer{text-align:center;color:var(--mute);padding:2rem 1rem;font-size:.9rem}
+@media(prefers-reduced-motion:no-preference){section.on{animation:f .25s}@keyframes f{from{opacity:0}}}
+</style>
 </head>
 <body>
+<header><div class="bar">
+<a class="logo" href="#home"><i></i>Share a Smile Club</a>
+<nav aria-label="Main">
+<a href="#home" data-p="home">Home</a><a href="#register" data-p="register">Join</a><a href="#verify" data-p="verify">Verify</a><a href="#exec" data-p="exec">Executive portal</a>
+</nav></div></header>
 
-  <div class="top-ribbon">
-    <span class="badge">Saturday Meeting</span>
-    <strong>Share a Smile Charity Club</strong> — General Meeting this <strong>Saturday, Nov 28, 2026</strong> at <strong>Serene Court Grounds (Nyumba Tatu)</strong> • 2027 Elections in late February 2027.
-  </div>
+<main>
+<!-- HOME -->
+<section id="home">
+<div class="hero">
+<h1>Small acts. Big smiles.</h1>
+<p>Share a Smile Club is the charity club of Laikipia University. We bring students together to give time, food, clothes and care to families and children who need them.</p>
+<div class="row"><a class="btn" href="#register">Become a member</a><a class="btn alt" href="#verify">Verify a member</a></div>
+</div>
+<div class="grid">
+<div class="card"><h3>Give</h3><p>Donation drives, school visits and community outreach across Laikipia.</p></div>
+<div class="card"><h3>Serve</h3><p>Volunteer with fellow students and build skills in leadership and teamwork.</p></div>
+<div class="card"><h3>Belong</h3><p>Every approved member gets a membership ID that anyone can verify online.</p></div>
+</div>
+<h2 style="margin-top:2rem">Our executive team</h2>
+<div id="team" class="grid"></div>
+</section>
 
-  <header class="site-nav">
-    <div class="container nav-wrap">
-      <a href="#who-we-are" class="brand">
-        <img src="logo scc.jpeg" alt="Share a Smile Logo" />
-        <span>Share a Smile</span>
-      </a>
-      <nav id="mainNavLinks" class="nav-links" aria-label="Main navigation">
-        <a href="#who-we-are">Who We Are</a>
-        <a href="#outreach-photos">Outreach</a>
-        <a href="#priorities">Priorities</a>
-        <a href="#club-calendar">Calendar &amp; Meetings</a>
-        <a href="#join">Join Us</a>
-        <a href="#verify-member">Verify</a>
-        <a href="https://chat.whatsapp.com/Dty1LdhdHwv1JTfGJETtdW" target="_blank" rel="noopener noreferrer" class="nav-wa-btn">WhatsApp Group</a>
-        <a href="#executive-portal" class="nav-portal-btn">Executive Portal</a>
-      </nav>
-      <button
-        type="button"
-        id="mobileMenuDotsBtn"
-        class="mobile-dots-btn"
-        aria-label="Open navigation menu"
-        aria-expanded="false"
-        aria-controls="mainNavLinks"
-        onclick="toggleMobileNav()"
-      >&#8942;</button>
-    </div>
-  </header>
+<!-- REGISTER -->
+<section id="register">
+<h2>Join the club</h2>
+<p class="note">Fill in your details. An executive member will review your application, and once approved your membership ID becomes verifiable.</p>
+<form id="regForm" class="card" autocomplete="on">
+<div class="two">
+<div><label for="rn">Full name</label><input id="rn" required></div>
+<div><label for="rr">Registration number</label><input id="rr" required placeholder="e.g. SC/123/2024"></div>
+<div><label for="re">Email</label><input id="re" type="email" required></div>
+<div><label for="rp">Phone</label><input id="rp" type="tel" required></div>
+<div><label for="rs">School / Faculty</label><input id="rs" required></div>
+<div><label for="ry">Year of study</label><select id="ry"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>Postgraduate</option></select></div>
+</div>
+<label for="rw">Why do you want to join?</label><textarea id="rw" rows="3"></textarea>
+<div class="row"><button class="btn" type="submit">Submit application</button></div>
+<div id="regOut" aria-live="polite"></div>
+</form>
+</section>
 
-  <!-- Hero -->
-  <section class="hero">
-    <div class="container hero-inner">
-      <div>
-        <span class="hero-kicker">Laikipia University Student Chapter</span>
-        <h1>Share a Smile Charity Club</h1>
-        <p>
-          Starting with who we are and the outreach moments that define us—bringing students together
-          for service, mentorship, member care, and accountable leadership.
-        </p>
-        <div class="hero-btns">
-          <a href="#join" class="btn btn-amber">Become a Member</a>
-          <a href="https://chat.whatsapp.com/Dty1LdhdHwv1JTfGJETtdW" target="_blank" rel="noopener noreferrer" class="btn btn-wa">WhatsApp Group</a>
-          <button type="button" class="btn btn-ghost-light" onclick="toggleChatbot(true)">Ask Club Chatbot</button>
-        </div>
-      </div>
+<!-- VERIFY -->
+<section id="verify">
+<h2>Verify a member</h2>
+<p class="note">Enter a membership ID (for example SAS-2026-0001) to check whether someone is an approved member.</p>
+<form id="verForm" class="card">
+<label for="vid">Membership ID</label><input id="vid" required placeholder="SAS-2026-0001" autocapitalize="characters">
+<div class="row"><button class="btn" type="submit">Verify</button></div>
+<div id="verOut" aria-live="polite"></div>
+</form>
+</section>
 
-      <div class="hero-side-card">
-        <h2>Section Flow &amp; Priorities</h2>
-        <ol>
-          <li>Who We Are &amp; Core Mission</li>
-          <li>Outreach Photos &amp; Field Action</li>
-          <li>Ordered Club Priorities &amp; Calendar</li>
-          <li>Member Sign-Up + WhatsApp Button</li>
-          <li>Executive Office Pop-Up Portal</li>
-        </ol>
-      </div>
-    </div>
-  </section>
+<!-- EXEC -->
+<section id="exec">
+<div id="execGate"></div>
+<div id="execApp" hidden>
+<div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Executive portal</h2><button class="btn alt sm" id="logout">Log out</button></div>
+<div class="card stats" id="stats"></div>
 
-  <!-- 1. WHO WE ARE -->
-  <section id="who-we-are" class="band white">
-    <div class="container">
-      <div class="band-head">
-        <span class="band-tag">01 • Who We Are</span>
-        <h2>Who We Are</h2>
-        <p>
-          Share a Smile Charity Club is a student-led initiative at Laikipia University dedicated to practical
-          compassion, youth mentorship, environmental care, and peer solidarity.
-        </p>
-      </div>
+<div class="card">
+<h3>Members</h3>
+<div class="row"><input id="q" placeholder="Search name, ID or reg. number" style="flex:1;min-width:200px"><select id="f" style="width:auto"><option value="">All</option><option>Pending</option><option>Approved</option><option>Revoked</option></select><button class="btn sm" id="csv">Export CSV</button></div>
+<div class="scroll"><table><thead><tr><th>ID</th><th>Name</th><th>Reg. no.</th><th>Contact</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div>
+</div>
 
-      <div class="grid-3">
-        <article class="card">
-          <h3>Compassion in Action</h3>
-          <p>We turn goodwill into organized outreach drives, supporting learners, families, and communities with dignity.</p>
-        </article>
-        <article class="card">
-          <h3>Student Mentorship</h3>
-          <p>We guide and encourage students through peer mentorship, academic support, and positive decision-making.</p>
-        </article>
-        <article class="card">
-          <h3>Comrade Solidarity</h3>
-          <p>We stand together as members during challenges and celebrations so every member feels supported.</p>
-        </article>
-      </div>
-    </div>
-  </section>
+<div class="card">
+<h3>Executive team (shown on home page)</h3>
+<form id="teamForm" class="two">
+<div><label for="tn">Name</label><input id="tn" required></div>
+<div><label for="tr">Role</label><input id="tr" required placeholder="e.g. Chairperson"></div>
+<div style="align-self:end"><button class="btn sm" type="submit">Add</button></div>
+</form>
+<div id="teamList"></div>
+</div>
 
-  <!-- 2. OUTREACH PHOTOS -->
-  <section id="outreach-photos" class="band">
-    <div class="container">
-      <div class="band-head">
-        <span class="band-tag">02 • Outreach Photos</span>
-        <h2>Outreach &amp; Field Moments</h2>
-        <p>Highlights from our community outreach, mentorship sessions, and sustainability efforts.</p>
-      </div>
+<div class="card">
+<h3>Change passcode</h3>
+<form id="pwForm" class="row"><input id="npw" type="password" minlength="6" placeholder="New passcode (6+ characters)" required style="flex:1;min-width:200px"><button class="btn sm">Save</button></form>
+</div>
+</div>
+</section>
+</main>
+<footer>Share a Smile Club · Laikipia University</footer>
 
-      <div class="grid-3">
-        <article class="card">
-          <img src="outreach.jpg" alt="Community outreach visit" class="photo" />
-          <h3>Community Outreach</h3>
-          <p>Mobilizing essentials, time, and care for beneficiaries and local households.</p>
-        </article>
-        <article class="card">
-          <img src="mentorship.jpg" alt="Student mentorship engagement" class="photo" />
-          <h3>Mentorship Sessions</h3>
-          <p>Interactive talks and guidance sessions empowering students and younger learners.</p>
-        </article>
-        <article class="card">
-          <img src="trees.jpg" alt="Environmental and tree care activity" class="photo" />
-          <h3>Green &amp; Service Drives</h3>
-          <p>Environmental stewardship and practical community service across our region.</p>
-        </article>
-      </div>
-    </div>
-  </section>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={
+ get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('Could not save data in this browser.')}}
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const members=()=>store.get('sas_members',[]),team=()=>store.get('sas_team',[]);
+let authed=sessionStorage.getItem('sas_auth')==='1';
 
-  <!-- 3. PRIORITIES -->
-  <section id="priorities" class="band white">
-    <div class="container">
-      <div class="band-head">
-        <span class="band-tag">03 • Club Priorities</span>
-        <h2>Our Priorities in Order</h2>
-        <p>Clear priorities keep our members, executives, and activities focused on what matters most.</p>
-      </div>
+/* routing */
+function route(){
+ const p=(location.hash||'#home').slice(1);const id=['home','register','verify','exec'].includes(p)?p:'home';
+ $$('section').forEach(s=>s.classList.toggle('on',s.id===id));
+ $$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===id));
+ if(id==='exec')renderExec();if(id==='home')renderTeam();
+ window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
 
-      <div class="priority-row">
-        <div class="priority-box">
-          <div class="priority-num">Priority 1</div>
-          <h3>Active Membership</h3>
-          <p>Onboarding new members smoothly and connecting them on WhatsApp right away.</p>
-        </div>
-        <div class="priority-box">
-          <div class="priority-num">Priority 2</div>
-          <h3>Outreach &amp; Mentorship</h3>
-          <p>Delivering timely community visits, mentorship talks, and service drives.</p>
-        </div>
-        <div class="priority-box">
-          <div class="priority-num">Priority 3</div>
-          <h3>Member Voice &amp; Care</h3>
-          <p>Listening to complaints and suggestions and acting on them fairly.</p>
-        </div>
-        <div class="priority-box">
-          <div class="priority-num">Priority 4</div>
-          <h3>Accountability</h3>
-          <p>Transparent executive coordination and preparation for the February 2027 elections.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+/* home team */
+function renderTeam(){
+ const t=team();
+ $('#team').innerHTML=t.length?t.map(m=>`<div class="card"><h3>${esc(m.name)}</h3><span class="note">${esc(m.role)}</span></div>`).join(''):'<p class="note">Our executive team will be listed here soon.</p>';
+}
 
-  <!-- 3B. CLUB CALENDAR & SATURDAY MEETING ANNOUNCEMENT -->
-  <section id="club-calendar" class="band">
-    <div class="container">
-      <div class="band-head">
-        <span class="band-tag">Calendar &amp; Announcements</span>
-        <h2>Club Calendar &amp; Saturday Meeting</h2>
-        <p>Upcoming club schedule, Saturday general meeting announcement, and key dates for the 2026/2027 academic year.</p>
-      </div>
+/* register */
+$('#regForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const all=members(),reg=$('#rr').value.trim().toUpperCase();
+ if(all.some(m=>m.reg===reg)){$('#regOut').innerHTML='<div class="msg bad">This registration number has already applied. Use Verify to check your status.</div>';return}
+ const yr=new Date().getFullYear();
+ const n=all.filter(m=>m.id.includes('-'+yr+'-')).length+1;
+ const m={id:`SAS-${yr}-${String(n).padStart(4,'0')}`,name:$('#rn').value.trim(),reg,email:$('#re').value.trim(),phone:$('#rp').value.trim(),school:$('#rs').value.trim(),year:$('#ry').value,why:$('#rw').value.trim(),status:'Pending',date:new Date().toISOString().slice(0,10)};
+ all.push(m);store.set('sas_members',all);e.target.reset();
+ $('#regOut').innerHTML=`<div class="msg ok">Application received. Keep your membership ID:<div class="id">${m.id}</div>It will verify as active once an executive member approves it.</div>`;
+});
 
-      <div class="card" style="margin-bottom: 22px; border-left: 5px solid var(--amber-500);">
-        <span class="badge" style="background: var(--amber-100); color: #92400e; margin-bottom: 8px; display: inline-block;">Meeting Announcement</span>
-        <h3>First General Meeting — Saturday, November 28, 2026</h3>
-        <p style="margin-bottom: 8px;">
-          All members and executive officials of <strong>Share a Smile Charity Club</strong> are invited to the First General Meeting
-          this <strong>Saturday, November 28, 2026</strong> at <strong>Serene Court Grounds, Nyumba Tatu</strong> (near Laikipia University).
-        </p>
-        <p style="font-size: 0.88rem; color: var(--ink-500);">
-          Agenda: Member onboarding, outreach &amp; mentorship planning, weekly executive reporting, and 2027 roadmap.
-        </p>
-      </div>
+/* verify */
+$('#verForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const id=$('#vid').value.trim().toUpperCase(),m=members().find(x=>x.id===id),o=$('#verOut');
+ if(!m)o.innerHTML='<div class="msg bad">No member found with that ID. Check the ID and try again.</div>';
+ else if(m.status==='Approved')o.innerHTML=`<div class="msg ok"><b>Verified active member</b><br>${esc(m.name)} · ${esc(m.school)}<br>ID ${m.id} · Joined ${m.date}</div>`;
+ else if(m.status==='Pending')o.innerHTML='<div class="msg wait">This application is still awaiting approval. The ID is not yet verified.</div>';
+ else o.innerHTML='<div class="msg bad">This membership is no longer active.</div>';
+});
 
-      <div class="grid-3">
-        <div class="card">
-          <div class="priority-num">Nov 25, 2026</div>
-          <h3>Registration Package Submitted</h3>
-          <p>Constitution, patron endorsement, and member list submitted to the Office of the Dean of Students.</p>
-        </div>
-        <div class="card">
-          <div class="priority-num">Sat, Nov 28, 2026</div>
-          <h3>Saturday General Meeting</h3>
-          <p>In-person club gathering at Serene Court Grounds, Nyumba Tatu for members and executives.</p>
-        </div>
-        <div class="card">
-          <div class="priority-num">Late Feb 2027</div>
-          <h3>Official Club Elections</h3>
-          <p>General executive elections for the next term as scheduled on the 2027 club calendar.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+/* executive portal */
+async function renderExec(){
+ const gate=$('#execGate'),app=$('#execApp'),h=store.get('sas_pw',null);
+ if(authed){gate.innerHTML='';app.hidden=false;renderMembers();renderTeamAdmin();return}
+ app.hidden=true;
+ gate.innerHTML=`<h2>Executive portal</h2><form id="gateForm" class="card"><p class="note">${h?'Enter the executive passcode to continue.':'First time here? Set a passcode for the executive portal (6+ characters). Share it only with office bearers.'}</p><label for="gp">${h?'Passcode':'New passcode'}</label><input id="gp" type="password" minlength="6" required><div class="row"><button class="btn">${h?'Log in':'Set passcode and log in'}</button></div><div id="gErr"></div></form>`;
+ $('#gateForm').onsubmit=async e=>{
+  e.preventDefault();const v=await hash($('#gp').value);
+  if(!h){store.set('sas_pw',v);authed=true}
+  else if(v===h)authed=true;
+  else{$('#gErr').innerHTML='<div class="msg bad">Wrong passcode. Try again.</div>';return}
+  sessionStorage.setItem('sas_auth','1');renderExec();
+ };
+}
+$('#logout').onclick=()=>{authed=false;sessionStorage.removeItem('sas_auth');renderExec()};
 
-  <!-- 4. JOIN US -->
-  <section id="join" class="band">
-    <div class="container">
-      <div class="band-head">
-        <span class="band-tag">04 • Join the Club</span>
-        <h2>New Member Registration &amp; Dues</h2>
-        <p>Register below. After submitting, a clean <strong>Join WhatsApp Group</strong> button appears right below.</p>
-      </div>
+function renderMembers(){
+ const all=members(),q=$('#q').value.toLowerCase(),f=$('#f').value;
+ $('#stats').innerHTML=['Pending','Approved','Revoked'].map(s=>`<div><b>${all.filter(m=>m.status===s).length}</b>${s}</div>`).join('')+`<div><b>${all.length}</b>Total</div>`;
+ const list=all.filter(m=>(!f||m.status===f)&&(!q||(m.name+m.id+m.reg).toLowerCase().includes(q)));
+ $('#rows').innerHTML=list.length?list.map(m=>`<tr><td>${m.id}</td><td>${esc(m.name)}<br><span class="note">${esc(m.school)}, Yr ${esc(m.year)}</span></td><td>${esc(m.reg)}</td><td>${esc(m.email)}<br>${esc(m.phone)}</td><td><span class="tag" style="color:var(--${m.status==='Approved'?'ok':m.status==='Pending'?'wait':'bad'})">${m.status}</span></td><td>${m.status!=='Approved'?`<button class="btn sm" data-a="Approved" data-i="${m.id}">Approve</button> `:`<button class="btn alt sm" data-a="Revoked" data-i="${m.id}">Revoke</button> `}<button class="btn del sm" data-a="del" data-i="${m.id}">Delete</button></td></tr>`).join(''):'<tr><td colspan="6" class="note">No members to show yet. New applications appear here.</td></tr>';
+}
+$('#rows').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ let all=members();
+ if(b.dataset.a==='del'){if(!confirm('Delete this member permanently?'))return;all=all.filter(m=>m.id!==b.dataset.i)}
+ else all.find(m=>m.id===b.dataset.i).status=b.dataset.a;
+ store.set('sas_members',all);renderMembers();
+});
+$('#q').oninput=renderMembers;$('#f').onchange=renderMembers;
+$('#csv').onclick=()=>{
+ const c=['ID','Name','Reg no','Email','Phone','School','Year','Status','Date'],r=members().map(m=>[m.id,m.name,m.reg,m.email,m.phone,m.school,m.year,m.status,m.date].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[c.join(','),...r].join('\n')],{type:'text/csv'}));a.download='share-a-smile-members.csv';a.click();
+};
 
-      <div class="grid-2" style="max-width: 720px; margin-bottom: 18px;">
-        <div class="card" style="border-top: 4px solid var(--amber-500);">
-          <div class="priority-num">One-Time Fee</div>
-          <h3>KES 100 Registration Fee</h3>
-          <p>A one-time registration fee of <strong>KES 100</strong> upon joining Share a Smile Charity Club.</p>
-        </div>
-        <div class="card" style="border-top: 4px solid var(--teal-600);">
-          <div class="priority-num">Semester Option</div>
-          <h3>KES 50 Subscription / Semester</h3>
-          <p>Optional recurring subscription of <strong>KES 50 per semester</strong> to support ongoing club activities.</p>
-        </div>
-      </div>
+function renderTeamAdmin(){
+ $('#teamList').innerHTML=team().map((m,i)=>`<div class="row" style="align-items:center;margin:.4rem 0"><span style="flex:1">${esc(m.name)} <span class="note">– ${esc(m.role)}</span></span><button class="btn del sm" data-t="${i}">Remove</button></div>`).join('');
+}
+$('#teamForm').onsubmit=e=>{e.preventDefault();const t=team();t.push({name:$('#tn').value.trim(),role:$('#tr').value.trim()});store.set('sas_team',t);e.target.reset();renderTeamAdmin()};
+$('#teamList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=team();t.splice(+b.dataset.t,1);store.set('sas_team',t);renderTeamAdmin()};
+$('#pwForm').onsubmit=async e=>{e.preventDefault();store.set('sas_pw',await hash($('#npw').value));e.target.reset();alert('Passcode updated.')};
 
-      <div class="card" style="max-width: 720px; margin-top: 20px; border-top: 4px solid var(--amber-500);">
-        <h3>Existing Members — Complete M-Pesa Payment</h3>
-        <p style="font-size: 0.9rem; color: var(--ink-700); margin-bottom: 14px;">
-          Already on the club register and haven&apos;t submitted an M-Pesa reference yet? Search your name, registration number, or phone number, select your fee plan, and enter your <strong>M-Pesa Reference Number</strong> to finish.
-        </p>
-
-        <form id="existingPayForm" class="form-grid" novalidate>
-          <div class="field full">
-            <label for="existingLookup">Find Existing Member (Name, Reg. No., or Phone) *</label>
-            <input type="text" id="existingLookup" placeholder="e.g. Cyprian King'oina or ED/ART/1713/24 or 0796580442" required />
-          </div>
-          <div class="field">
-            <label for="existingFeePlan">Fee / Subscription Option *</label>
-            <select id="existingFeePlan">
-              <option value="KES 100 One-Time Registration Fee" data-amount="KES 100">KES 100 One-Time Registration Fee</option>
-              <option value="KES 100 One-Time + KES 50 / Semester Subscription" data-amount="KES 150">KES 100 One-Time + KES 50 / Semester Subscription</option>
-              <option value="KES 50 / Semester Subscription Option" data-amount="KES 50">KES 50 / Semester Subscription Option</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="existingMpesaRef">M-Pesa Reference Number *</label>
-            <input type="text" id="existingMpesaRef" placeholder="e.g. TKL89ABC12" maxlength="14" style="text-transform: uppercase;" required />
-          </div>
-          <div class="field full">
-            <button type="submit" id="existingPayBtn" class="btn btn-amber">Submit M-Pesa Ref &amp; Mark Paid</button>
-          </div>
-        </form>
-        <div id="existingPayMsg" class="msg-note"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5. VERIFY MEMBER & MERCHANDISE -->
-  <section id="verify-member" class="band white">
-    <div class="container">
-      <div class="band-head">
-        <span class="band-tag">05 • Verification &amp; Merch</span>
-        <h2>Verify Membership &amp; Club Apparel</h2>
-        <p>Check a member's registration status by registration number, or view club apparel items.</p>
-      </div>
-
-      <div class="grid-2" style="margin-bottom: 24px;">
-        <div class="card">
-          <h3>Verify Member Status</h3>
-          <p style="margin-bottom: 12px;">Enter a registration number (or name / phone number) to check membership status privately.</p>
-          <form id="verifyMemberForm" onsubmit="return verifyMember(event);" style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <input type="text" id="verifyQuery" placeholder="e.g. ED/ART/1591/24 or REG-001/26" style="flex: 1; min-width: 180px;" />
-            <button type="submit" id="verifyMemberBtn" class="btn btn-teal">Verify</button>
-          </form>
-          <div id="verifyOut" class="msg-note" aria-live="polite" style="display:none;"></div>
-        </div>
-
-        <div class="card">
-          <h3>Official WhatsApp Group</h3>
-          <p style="margin-bottom: 14px;">Connect with members for meetings, outreach planning, and updates.</p>
-          <a
-            href="https://chat.whatsapp.com/Dty1LdhdHwv1JTfGJETtdW"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-wa"
-          >
-            Join WhatsApp Group
-          </a>
-        </div>
-      </div>
-
-      <div class="grid-3">
-        <div class="card">
-          <img src="shirt.jpg" alt="Club T-Shirt" class="photo" />
-          <h3>Club T-Shirt</h3>
-          <p>Lightweight shirt for campus days and outreach activities.</p>
-        </div>
-        <div class="card">
-          <img src="hoodie.jpg" alt="Club Hoodie" class="photo" />
-          <h3>Club Hoodie</h3>
-          <p>Warm hoodie suited for cool mornings and field trips.</p>
-        </div>
-        <div class="card">
-          <img src="tote.jpg" alt="Club Tote Bag" class="photo" />
-          <h3>Club Tote Bag</h3>
-          <p>Practical carry bag for outreach materials and everyday use.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. EXECUTIVE OFFICE PORTAL (Executives Only) -->
-  <section id="executive-portal" class="band white">
-    <div class="container">
-      <div class="colorful-por
+route();
+</script>
+</body>
+</html>
