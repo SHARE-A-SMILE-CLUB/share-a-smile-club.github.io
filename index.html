@@ -1350,7 +1350,7 @@
       <div class="nav-actions">
         <a href="#verify" class="btn btn-outline-forest" style="padding: 10px 16px;">Verify Status</a>
         <button type="button" onclick="openExecutivePortal()" class="btn btn-gold" style="padding: 10px 18px;">
-          <span>Executive Portal</span>
+          <span>Chairperson's Office</span>
         </button>
       </div>
 
@@ -1364,7 +1364,7 @@
       <a href="#verify" class="mob-link">Private Member Verification</a>
       <a href="#register" class="mob-link">Nationwide Student Registration</a>
       <a href="#support" class="mob-link">M-Pesa Support</a>
-      <button type="button" onclick="closeMobileDrawer(); openExecutivePortal();" class="btn btn-gold">Open Executive Portal</button>
+      <button type="button" onclick="closeMobileDrawer(); openExecutivePortal();" class="btn btn-gold">Open Chairperson's Office</button>
     </div>
   </header>
 
@@ -1521,14 +1521,14 @@
         </div>
       </div>
 
-      <!-- Full 10 Executive Committee Offices Table -->
+      <!-- Full 10 Executive Committee Offices Table (PINs withheld from public view) -->
       <div class="exec-panel-box">
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px;">
           <div>
             <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--forest);">2026/2027 Official Executive Committee Roster (10 Positions)</h3>
-            <p style="font-size: 0.8rem; color: var(--muted);">Each executive office holds an individual PIN (EXEC-01 through EXEC-10) managed inside the Executive Portal.</p>
+            <p style="font-size: 0.8rem; color: var(--muted);">Executive access PINs and member records are confidential and accessed strictly inside the Chairperson's Office.</p>
           </div>
-          <button type="button" onclick="openExecutivePortal()" class="btn btn-forest" style="padding: 9px 16px; font-size: 0.8rem;">Manage Executive PINs</button>
+          <button type="button" onclick="openExecutivePortal()" class="btn btn-forest" style="padding: 9px 16px; font-size: 0.8rem;">Chairperson's Office</button>
         </div>
 
         <div class="exec-table-wrap" style="max-height: none;">
@@ -1540,7 +1540,7 @@
                 <th>Full Name</th>
                 <th>Reg. Number</th>
                 <th>Phone No.</th>
-                <th>PIN Code</th>
+                <th>Access Control</th>
               </tr>
             </thead>
             <tbody id="public-exec-roster-tbody"></tbody>
@@ -1718,14 +1718,20 @@
             </div>
           </div>
 
-          <div style="margin-bottom: 16px;">
-            <label class="field-label" for="reg-focus">Primary Service Interest *</label>
-            <select name="Service_Interest" id="reg-focus" class="field-input">
-              <option value="Nationwide Children's Homes Outreach">Nationwide Children's Homes Outreach</option>
-              <option value="Student Welfare & Dignity Drives">Student Welfare &amp; Dignity Drives</option>
-              <option value="Tree Planting & Environmental Action">Tree Planting &amp; Environmental Action</option>
-              <option value="School Mentorship & Community Support">School Mentorship &amp; Community Support</option>
-            </select>
+          <div class="form-row-2">
+            <div>
+              <label class="field-label" for="reg-faculty">Faculty / School *</label>
+              <input type="text" name="Faculty_School" id="reg-faculty" class="field-input" required placeholder="e.g., School of Education & Human Sciences" />
+            </div>
+            <div>
+              <label class="field-label" for="reg-focus">Primary Service Interest *</label>
+              <select name="Service_Interest" id="reg-focus" class="field-input">
+                <option value="Nationwide Children's Homes Outreach">Nationwide Children's Homes Outreach</option>
+                <option value="Student Welfare & Dignity Drives">Student Welfare &amp; Dignity Drives</option>
+                <option value="Tree Planting & Environmental Action">Tree Planting &amp; Environmental Action</option>
+                <option value="School Mentorship & Community Support">School Mentorship &amp; Community Support</option>
+              </select>
+            </div>
           </div>
 
           <button type="submit" class="btn btn-forest" style="width: 100%; padding: 14px;">
@@ -1821,17 +1827,63 @@
             <li><a href="#nationwide">Nationwide Impact</a></li>
             <li><a href="#executive-board">2026/2027 Executive Board</a></li>
             <li><a href="#verify">Private Member Verification</a></li>
-            <li><button type="button" onclick="openExecutivePortal()" style="background: none; border: none; color: var(--gold-bright); font-weight: 800; cursor: pointer; padding: 0;">Executive Portal &amp; PINs →</button></li>
+            <li><button type="button" onclick="openExecutivePortal()" style="background: none; border: none; color: var(--gold-bright); font-weight: 800; cursor: pointer; padding: 0;">Chairperson's Office →</button></li>
           </ul>
         </div>
+  <!-- ==================== MODAL 2: CHAIRPERSON'S OFFICE (LOCKED BEHIND CHAIRPERSON PIN) ==================== -->
+  <div id="executive-portal-modal" class="modal-backdrop hidden">
+    <div class="modal-card wide">
+      <div class="exec-topbar">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div style="width: 42px; height: 42px; border-radius: 12px; background: var(--cream); padding: 2px;">
+            <svg style="width: 100%; height: 100%;" viewBox="0 0 240 230"><use href="#sas-official-logo"/></svg>
+          </div>
+          <div>
+            <h3 style="font-size: 1.08rem; font-weight: 800; line-height: 1.1;">Chairperson's Office</h3>
+            <span style="font-size: 0.74rem; color: var(--gold-bright);">Confidential Executive PIN Management, Member Records &amp; Club Controls</span>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('executive-portal-modal')" style="width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(255,255,255,0.18); color: white; font-weight: 800; cursor: pointer;">✕</button>
+      </div>
 
-        <div>
-          <h4 style="color: var(--gold-bright); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em;">Official Contacts</h4>
-          <ul class="footer-list">
-            <li><strong>Email:</strong> rooneyogongo343@gmail.com</li>
-            <li><strong>M-Pesa:</strong> 0769529801</li>
-            <li><strong>Coverage:</strong> All 47 Counties Across Kenya</li>
-          </ul>
+      <!-- Chairperson PIN Login Screen (No PIN hints or executive PINs shown publicly) -->
+      <div id="exec-login-screen" style="padding: 40px 24px; max-width: 460px; margin: 0 auto; text-align: center;">
+        <div style="width: 58px; height: 58px; border-radius: 18px; background: var(--gold-soft); border: 1.5px solid var(--gold-border); color: var(--forest); font-size: 1.3rem; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;">
+          PIN
+        </div>
+        <h4 style="font-size: 1.38rem; font-weight: 800; color: var(--forest);">Chairperson's Office Access</h4>
+        <p style="font-size: 0.84rem; color: var(--muted); margin: 8px 0 18px;">
+          Enter the <strong>Chairperson's PIN</strong> to access executive PIN assignments, member records, nationwide drives, and club branding settings.
+        </p>
+
+        <form id="exec-login-form">
+          <input
+            type="password"
+            id="exec-pin-input"
+            class="field-input"
+            style="text-align: center; font-family: monospace; font-size: 1.1rem; letter-spacing: 0.16em; margin-bottom: 12px;"
+            placeholder="Enter Chairperson PIN"
+            required
+          />
+          <p id="exec-pin-error" class="hidden" style="color: var(--gold); font-size: 0.8rem; font-weight: 800; margin-bottom: 10px;">
+            Invalid Chairperson PIN. Please try again.
+          </p>
+          <button type="submit" class="btn btn-forest" style="width: 100%;">Enter Chairperson's Office</button>
+        </form>
+      </div>
+
+      <!-- Unlocked Chairperson's Office Dashboard -->
+      <div id="exec-dashboard-screen" class="exec-body hidden">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px;">
+          <span id="exec-active-session-badge" class="badge badge-forest">Chairperson's Office • Authenticated</span>
+          <button type="button" onclick="lockExecutivePortal()" class="btn btn-outline-forest" style="padding: 7px 14px; font-size: 0.78rem;">Lock Office</button>
+        </div>
+
+        <div class="exec-tabs">
+          <button type="button" id="tab-btn-exec-pins" class="exec-tab-btn active" onclick="switchExecTab('exec-pins')">1. Executive PINs (10 Offices)</button>
+          <button type="button" id="tab-btn-members" class="exec-tab-btn" onclick="switchExecTab('members')">2. Member Records &amp; Lookup</button>
+          <button type="button" id="tab-btn-outreach" class="exec-tab-btn" onclick="switchExecTab('outreach')">3. Nationwide Drives &amp; Bulletin</button>
+          <button type="button" id="tab-btn-logo" class="exec-tab-btn" onclick="switchExecTab('logo')">4. Club Logo &amp; Chairperson PIN</button>
         </div>
       </div>
 
@@ -2124,13 +2176,13 @@
           </div>
 
           <div class="exec-panel-box" style="max-width: 480px;">
-            <h4 style="font-size: 1rem; font-weight: 800; color: var(--forest); margin-bottom: 6px;">Update Chairperson Master PIN</h4>
+            <h4 style="font-size: 1rem; font-weight: 800; color: var(--forest); margin-bottom: 6px;">Update Chairperson Office PIN</h4>
             <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 12px;">
-              Current default Chairperson Master PIN is <code>202600</code>.
+              Set a custom PIN for the Chairperson's Office (initial default PIN: <code>202600</code>).
             </p>
             <form id="exec-change-pin-form" style="display: flex; gap: 10px;">
-              <input type="text" id="exec-new-pin-input" class="field-input" required minlength="4" placeholder="Enter new Master PIN" style="font-family: monospace;" />
-              <button type="submit" class="btn btn-gold">Update Master PIN</button>
+              <input type="text" id="exec-new-pin-input" class="field-input" required minlength="4" placeholder="Enter new Chairperson PIN" style="font-family: monospace;" />
+              <button type="submit" class="btn btn-gold">Update Chairperson PIN</button>
             </form>
           </div>
         </div>
@@ -2315,7 +2367,7 @@
       if (hiddenEl) hiddenEl.value = nextId;
     }
 
-    // 4. EXECUTIVE ROSTER & INDIVIDUAL PINS
+    // 4. EXECUTIVE ROSTER (PUBLIC VIEW HIDES PINS; CHAIRPERSON'S OFFICE MANAGES PINS PRIVATELY)
     function renderPublicExecRoster() {
       const tbody = document.getElementById('public-exec-roster-tbody');
       if (!tbody) return;
@@ -2326,7 +2378,7 @@
           <td style="font-weight: 700;">${item.name}</td>
           <td style="font-family: monospace;">${item.regNo}</td>
           <td style="font-family: monospace;">${item.phone}</td>
-          <td><span class="pin-chip">${item.pin}</span></td>
+          <td><span class="badge badge-gold" style="padding: 4px 10px; font-size: 0.68rem;">Chairperson's Office</span></td>
         </tr>
       `).join('');
     }
@@ -2494,6 +2546,7 @@
       const regno = document.getElementById('reg-regno').value.trim().toUpperCase();
       const year = document.getElementById('reg-year').value;
       const county = document.getElementById('reg-county').value;
+      const faculty = document.getElementById('reg-faculty').value.trim();
       const focus = document.getElementById('reg-focus').value;
 
       const members = getMembers();
@@ -2505,7 +2558,7 @@
         name: name,
         phone: phone,
         role: `Member • ${focus}`,
-        cohort: `${county} County • ${year} (${regno})`
+        cohort: `${county} County • ${year} • ${faculty} (${regno})`
       };
 
       members.push(newMember);
@@ -2521,7 +2574,7 @@
       }, 250);
     });
 
-    // 7. EXECUTIVE PORTAL AUTHENTICATION (MASTER PIN 202600 + 10 EXEC PINs)
+    // 7. CHAIRPERSON'S OFFICE AUTHENTICATION (RESTRICTED TO CHAIRPERSON PIN)
     function openExecutivePortal() {
       document.getElementById('exec-pin-error').classList.add('hidden');
       document.getElementById('exec-pin-input').value = '';
@@ -2532,34 +2585,23 @@
       document.getElementById('exec-dashboard-screen').classList.add('hidden');
       document.getElementById('exec-login-screen').classList.remove('hidden');
       document.getElementById('exec-pin-input').value = '';
-      showToast('Executive Portal locked.');
+      showToast("Chairperson's Office locked.");
     }
 
     document.getElementById('exec-login-form').addEventListener('submit', function (e) {
       e.preventDefault();
       const entered = document.getElementById('exec-pin-input').value.trim();
-      const masterPin = localStorage.getItem(KEYS.MASTER_PIN) || '202600';
-      const execList = getExecCommittee();
+      const chairPin = localStorage.getItem(KEYS.MASTER_PIN) || '202600';
 
-      let sessionLabel = '';
-      if (entered === masterPin) {
-        sessionLabel = 'Chairperson Master Access (Rooney Ogongo)';
-      } else {
-        const matchedExec = execList.find(x => x.active && x.pin.toLowerCase() === entered.toLowerCase());
-        if (matchedExec) {
-          sessionLabel = `${matchedExec.position}: ${matchedExec.name} (${matchedExec.pin})`;
-        }
-      }
-
-      if (sessionLabel) {
-        document.getElementById('exec-active-session-badge').textContent = sessionLabel;
+      if (entered === chairPin) {
+        document.getElementById('exec-active-session-badge').textContent = "Chairperson's Office • Rooney Ogongo";
         document.getElementById('exec-login-screen').classList.add('hidden');
         document.getElementById('exec-dashboard-screen').classList.remove('hidden');
         renderExecPinsTable();
         renderExecDrivesList();
         document.getElementById('exec-bulletin-input').value =
           document.getElementById('hero-announcement-text').textContent.trim();
-        showToast(`Unlocked: ${sessionLabel}`);
+        showToast("Welcome to the Chairperson's Office.");
       } else {
         document.getElementById('exec-pin-error').classList.remove('hidden');
       }
@@ -2772,7 +2814,7 @@
         localStorage.setItem(KEYS.MASTER_PIN, newPin);
       } catch (e) {}
       this.reset();
-      showToast('Chairperson Master PIN updated.');
+      showToast("Chairperson's Office PIN updated.");
     });
 
     // 10. M-PESA & KES IMPACT CALCULATOR
