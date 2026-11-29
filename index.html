@@ -634,54 +634,88 @@ footer p{margin:5px 0;color:#c8d9cb;font-size:.9rem}
   });
 
   // PRIVATE MEMBERSHIP VERIFICATION
-  $("verifyForm").addEventListener("submit", event=>{
+  $("verifyForm").addEventListener("submit", event => {
     event.preventDefault();
-
+    const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.textContent = "Checking...";
     clearFeedback("verifyFeedback");
-    $("verifyResult").className="result";
-    $("verifyResult").textContent="";
+    $("verifyResult").className = "result";
+    $("verifyResult").textContent = "";
 
-    const id=clean($("verifyId").value).toUpperCase();
-    const phone=clean($("verifyPhone").value).replace(/\s+/g,"");
+    try {
+      const id = clean($("verifyId").value).toUpperCase();
+      const phone = clean($("verifyPhone").value).replace(/\s+/g, "");
 
-    const member=state.members.find(m=>
-      m.id.toUpperCase()===id &&
-      m.phone.replace(/\s+/g,"")===phone
-    );
+      if (!id || !phone) {
+        feedback("verifyFeedback", "Please enter both your registration number and registered phone number.", "error");
+        return;
+      }
 
-    if(!member){
-      feedback("verifyFeedback","No matching registration was found in this browser. Check the registration number and phone number.","error");
-      return;
+      const member = state.members.find(m =>
+        String(m.id || "").toUpperCase() === id &&
+        String(m.phone || "").replace(/\s+/g, "") === phone
+      );
+
+      if (!member) {
+        feedback("verifyFeedback", "Verification unsuccessful: no matching member record was found on this device. Check your details or contact the club executive.", "error");
+        return;
+      }
+
+      const status = String(member.status || "Pending");
+      feedback("verifyFeedback", "Verification complete. Your registration record was found.", "success");
+      $("verifyResult").innerHTML = "<strong>" + safeText(member.id) + "</strong><br>" +
+        "Name: " + safeText(member.name) + "<br>" +
+        "Membership status: <strong>" + safeText(status) + "</strong><br>" +
+        (status === "Approved / Cleared"
+          ? "Your membership has been approved. Welcome to Share a Smile Club!"
+          : status === "Rejected"
+            ? "Your registration was not approved. Please contact the club executive for assistance."
+            : "Your registration is on record and is awaiting executive review.");
+      $("verifyResult").className = "result show";
+    } catch (error) {
+      console.error("Membership verification error:", error);
+      feedback("verifyFeedback", "We couldn't complete verification because of a temporary browser error. Please try again. If it continues, contact the club executive.", "error");
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = "Verify Membership";
     }
-
-    feedback("verifyFeedback","A matching registration record was found.","success");
-
-    $("verifyResult").innerHTML=`
-      <strong>${safeText(member.id)}</strong><br>
-      Name: ${safeText(member.name)}<br>
-      Status: ${safeText(member.status)}<br>
-      Submitted: ${new Date(member.createdAt).toLocaleString()}
-    `;
-
-    $("verifyResult").className="result show";
   });
 
   // EXECUTIVE LOGIN
-  $("loginForm").addEventListener("submit",event=>{
+  $("loginForm").addEventListener("submit", event => {
     event.preventDefault();
-
-    if(clean($("execPin").value)!==DEMO_PIN){
-      feedback("loginFeedback","Incorrect PIN. Please check the demo PIN and try again.","error");
-      return;
-    }
-
+    const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.textContent = "Verifying PIN...";
     clearFeedback("loginFeedback");
-    $("loginPanel").classList.add("hidden");
-    $("workspace").classList.remove("hidden");
 
-    renderApprovals();
-    renderReports();
-    renderAnnouncements();
+    try {
+      const enteredPin = clean($("execPin").value);
+      if (!enteredPin) {
+        feedback("loginFeedback", "Please enter your executive PIN.", "error");
+        return;
+      }
+
+      if (enteredPin !== DEMO_PIN) {
+        feedback("loginFeedback", "Access denied: the PIN is incorrect. Please check it and try again.", "error");
+        $("execPin").focus();
+        return;
+      }
+
+      $("loginPanel").classList.add("hidden");
+      $("workspace").classList.remove("hidden");
+      renderApprovals();
+      renderReports();
+      renderAnnouncements();
+      feedback("execFeedback", "Executive PIN verified. Welcome to the Executive Workspace.", "success");
+    } catch (error) {
+      console.error("Executive verification error:", error);
+      feedback("loginFeedback", "We couldn't verify your PIN because of a temporary browser error. Please try again.", "error");
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = "Open Executive Workspace";
+    }
   });
 
   // EXECUTIVE LOGOUT
