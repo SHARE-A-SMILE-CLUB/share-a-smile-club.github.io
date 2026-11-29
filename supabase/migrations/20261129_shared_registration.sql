@@ -64,3 +64,9 @@ grant execute on function public.verify_member_registration(text,text) to anon, 
 
 -- Restrict anonymous table access; public callers must use the two RPCs above.
 revoke all on public.members from anon;
+
+-- Allow each signed-in executive to read only their own office assignment.
+drop policy if exists "Executives can read own profile" on public.executive_profiles;
+create policy "Executives can read own profile"
+on public.executive_profiles for select to authenticated
+using (user_id = (select auth.uid()));
