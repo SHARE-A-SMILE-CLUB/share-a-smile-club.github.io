@@ -853,6 +853,42 @@
       box-shadow: var(--shadow-sm);
     }
 
+    .exec-login-card {
+      background: var(--bg);
+      border: 2px solid var(--green);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pin-hint-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-family: system-ui, sans-serif;
+      font-size: 0.78rem;
+      color: var(--ink-700);
+    }
+
+    .pin-pill {
+      background: var(--sun-soft);
+      border: 1px solid var(--sun-dark);
+      color: var(--wait);
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .pin-manage-box {
+      background: var(--surf);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-top: 14px;
+    }
+
     .official-chips {
       display: flex;
       flex-wrap: wrap;
@@ -1456,99 +1492,102 @@
               <input type="text" id="joinName" placeholder="e.g. Grace Muthoni" required />
             </div>
 
-            <div class="field">
-              <label for="joinRegAdm">University Adm / Reg No. (Optional)</label>
-              <input type="text" id="joinRegAdm" placeholder="e.g. ED/ART/1905/24" />
-            </div>
-
-            <div class="field">
-              <label for="joinPhone">Phone Number *</label>
-              <input type="tel" id="joinPhone" placeholder="e.g. 0712345678" required />
-            </div>
-
-            <div class="field">
-              <label for="joinFeeOption">Fee / Subscription Option *</label>
-              <select id="joinFeeOption">
-                <option value="KES 100 One-Time Registration Fee">KES 100 One-Time Registration Fee</option>
-                <option value="KES 100 Registration + KES 50 Semester">KES 100 Registration + KES 50 Semester</option>
-                <option value="KES 50 Semester Subscription">KES 50 Semester Subscription</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="joinMpesaCode">M-Pesa Reference Code *</label>
-              <input
-                type="text"
-                id="joinMpesaCode"
-                placeholder="e.g. TKL89ABC12"
-                maxlength="12"
-                style="text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em;"
-                required
-              />
-            </div>
-
-            <div class="field full">
-              <button type="submit" class="btn btn-green">Register &amp; Generate Unique Reg No.</button>
-            </div>
-          </form>
-
-          <div id="joinFeedback" style="display: none;" class="notice-box"></div>
-
-          <div id="instantRegCard" class="instant-reg-box" aria-live="polite">
-            <div style="font-family: system-ui, sans-serif; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: var(--green-dark);">
-              Unique Club Registration Number Issued
-            </div>
-            <div class="reg-code-strip">
-              <span id="instantRegNumber" class="reg-code-num">SCC-2026-0000</span>
-              <button type="button" id="copyInstantRegBtn" class="btn btn-gold btn-sm" onclick="copyInstantReg()">Copy ID</button>
-            </div>
-            <p id="instantRegMeta" style="font-size: 0.88rem; color: var(--ink-700);"></p>
-            <p style="font-family: system-ui, sans-serif; font-size: 0.82rem; font-weight: 700; color: var(--wait); margin-top: 6px;">
-              &#128276; Chairperson &amp; Treasurer notified in the Executive Portal for M-Pesa approval.
-            </p>
-          </div>
-        </div>
-
-        <!-- Private Self-Service Verification & Merch Preview -->
-        <div class="card" style="border-top: 4px solid var(--sun);">
-          <h3>Private Self-Service Verification</h3>
-          <p style="font-size: 0.88rem; color: var(--ink-700); margin-bottom: 12px;">
-            Look up your own membership record using your <strong>Registration Number</strong> (e.g. <code>ED/ART/1713/24</code> or <code>SCC-2026-...</code>), <strong>Full Name</strong>, or <strong>Phone Number</strong>.
-          </p>
-
-          <form id="selfVerifyForm" onsubmit="return runSelfVerify(event);" style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <input
-              type="text"
-              id="selfVerifyQuery"
-              placeholder="Enter reg no., full name, or phone..."
-              style="flex: 1; min-width: 190px;"
-            />
-            <button type="submit" class="btn btn-gold">Verify Status</button>
-          </form>
-
-          <div id="selfVerifyResult" style="display: none;" class="notice-box"></div>
-
-          <div class="merch-preview-box">
-            <strong style="font-family: system-ui, sans-serif; color: var(--green-dark);">Club Apparel &amp; Merchandise Preview:</strong>
-            <p style="margin-top: 4px;">
-              Chapter T-Shirts, Hoodies, and Outreach Tote Bags are coordinated through club drives so members wear unified Share a Smile colors during outreach and campus days.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 8. Executive Portal Section (Chair & Treasurer Approvals, Dues, Reports & Noticeboard) -->
+  <!-- 8. Executive Portal Section (Unique Executive PIN Login + Chair & Treasurer Approvals) -->
   <section id="exec-portal" class="band alt">
     <div class="container">
       <div class="sec-head">
-        <span class="sec-kicker">05 • Executive Portal</span>
-        <h2>Chairperson &amp; Treasurer Approval Portal</h2>
+        <span class="sec-kicker">05 • Executive Login &amp; Approval Portal</span>
+        <h2>Executive Login Portal &amp; Approvals</h2>
         <p>
-          Review incoming M-Pesa registrations, record Chairperson and Treasurer sign-offs, monitor KES 100 dues ahead of
-          <strong>31st December, 2026</strong>, and post weekly docket reports or noticeboard updates.
+          Sign in with your assigned <strong>Executive Office PIN</strong> (or Chairperson Master PIN <code>2026</code>)
+          to unlock the Executive Workspace modal, manage custom 4–8 digit office PINs, and process Chairperson &amp; Treasurer approvals.
         </p>
+      </div>
+
+      <div class="exec-login-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <div>
+            <div class="vm-label">Unique Office PIN Authentication</div>
+            <h3 style="font-size:1.1rem; font-weight:800; color:var(--green-dark);">Executive Office Sign-In</h3>
+          </div>
+          <span id="execSessionIndicator" class="signoff-pill wait">Locked • PIN Required</span>
+        </div>
+
+        <form id="execPinLoginForm" class="form-grid" novalidate>
+          <div class="field">
+            <label for="execOfficeSelect">Executive Office *</label>
+            <select id="execOfficeSelect" onchange="syncSelectedOfficeHint()">
+              <option value="Chairperson">Chairperson</option>
+              <option value="Vice Chairperson">Vice Chairperson</option>
+              <option value="Secretary General">Secretary General</option>
+              <option value="Treasurer">Treasurer</option>
+              <option value="Organizing Secretary">Organizing Secretary</option>
+              <option value="Welfare & Mentorship Coordinator">Welfare &amp; Mentorship Coordinator</option>
+              <option value="Publicity & Media Lead">Publicity &amp; Media Lead</option>
+              <option value="Fundraising & Partnerships Lead">Fundraising &amp; Partnerships Lead</option>
+              <option value="Environmental & Outreach Lead">Environmental &amp; Outreach Lead</option>
+              <option value="Club Patron">Club Patron</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="execOfficePinInput">Personal Executive PIN *</label>
+            <input
+              type="password"
+              id="execOfficePinInput"
+              placeholder="Enter your personal 4–8 digit PIN"
+              maxlength="8"
+              inputmode="numeric"
+              required
+            />
+          </div>
+
+          <div class="field full" style="flex-direction:row; flex-wrap:wrap; gap:10px; align-items:center;">
+            <button type="submit" class="btn btn-green">Unlock Executive Workspace</button>
+            <button type="button" id="reopenWorkspaceBtn" class="btn btn-gold btn-sm" onclick="openExecWorkspaceModal()" style="display:none;">
+              Open Active Workspace Modal
+            </button>
+          </div>
+        </form>
+
+        <p class="note" style="margin-top:10px;">
+          Executive PINs are confidential and issued personally by the Chairperson after signing in.
+        </p>
+
+        <div id="execLoginFeedback" style="display:none;" class="notice-box"></div>
+
+        <div id="chairPinIssuancePanel" class="pin-manage-box" style="display:none;">
+          <div class="vm-label" style="margin-bottom:4px;">Chairperson Confidential PIN Issuance</div>
+          <p style="font-size:0.84rem; color:var(--ink-700); margin-bottom:10px;">
+            Issue or rotate a personal 4–8 digit PIN for <strong id="pinTargetOfficeLabel">Vice Chairperson</strong> to share privately with that official.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <select id="issueTargetOfficeSelect" style="max-width:250px; padding:7px 10px; font-size:0.86rem;" onchange="updateChairIssueLabel()">
+              <option value="Vice Chairperson">Vice Chairperson</option>
+              <option value="Secretary General">Secretary General</option>
+              <option value="Treasurer">Treasurer</option>
+              <option value="Organizing Secretary">Organizing Secretary</option>
+              <option value="Welfare & Mentorship Coordinator">Welfare &amp; Mentorship Coordinator</option>
+              <option value="Publicity & Media Lead">Publicity &amp; Media Lead</option>
+              <option value="Fundraising & Partnerships Lead">Fundraising &amp; Partnerships Lead</option>
+              <option value="Environmental & Outreach Lead">Environmental &amp; Outreach Lead</option>
+              <option value="Club Patron">Club Patron</option>
+              <option value="Chairperson">Chairperson</option>
+            </select>
+            <input
+              type="text"
+              id="newCustomPinInput"
+              placeholder="4–8 digit PIN"
+              maxlength="8"
+              inputmode="numeric"
+              style="max-width:140px; padding:7px 10px; font-size:0.86rem; font-family:monospace;"
+            />
+            <button type="button" class="btn btn-outline-green btn-sm" onclick="generateRandomPinForOfficial()">Generate PIN</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="updateOfficePin()">Issue PIN Personally</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" onclick="revokeIssuedPin()">Revoke Custom PIN</button>
+          </div>
+          <div id="pinManageFeedback" style="display:none;" class="notice-box"></div>
+        </div>
       </div>
 
       <div class="exec-banner">
@@ -1619,6 +1658,66 @@
       </div>
     </div>
   </section>
+
+  <!-- =========================================================
+       EXECUTIVE WORKSPACE MODAL (Chair & Treasurer Approvals)
+       ========================================================= -->
+  <div id="execWorkspaceModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="execWorkspaceTitle">
+    <div class="modal-card" style="max-width: 680px;">
+      <div class="modal-head">
+        <div>
+          <span style="font-family: system-ui, sans-serif; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sun);">
+            EXECUTIVE WORKSPACE • CHAIR &amp; TREASURER SIGN-OFFS
+          </span>
+          <h3 id="execWorkspaceTitle" style="font-size: 1.12rem; font-weight: 800;">Executive Approval Workspace</h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeExecWorkspaceModal()"
+          aria-label="Close executive workspace"
+          style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35); color:#fff; width:32px; height:32px; border-radius:50%; font-weight:800; cursor:pointer;"
+        >&times;</button>
+      </div>
+
+      <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
+        <div id="workspaceSessionBanner" class="notice-box notice-ok" style="margin-top:0; margin-bottom:14px;"></div>
+        <div id="modalChairIssuanceBox" class="pin-manage-box" style="display:none; margin-bottom:14px;">
+          <div class="vm-label" style="margin-bottom:4px;">Issue Personal Executive PINs (Chairperson Only)</div>
+          <p style="font-size:0.84rem; color:var(--ink-700); margin-bottom:10px;">
+            Select an executive office, generate or enter a 4–8 digit PIN, and issue it personally to that official.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <select id="modalIssueOfficeSelect" style="max-width:240px; padding:7px 10px; font-size:0.86rem;">
+              <option value="Vice Chairperson">Vice Chairperson</option>
+              <option value="Secretary General">Secretary General</option>
+              <option value="Treasurer">Treasurer</option>
+              <option value="Organizing Secretary">Organizing Secretary</option>
+              <option value="Welfare & Mentorship Coordinator">Welfare &amp; Mentorship Coordinator</option>
+              <option value="Publicity & Media Lead">Publicity &amp; Media Lead</option>
+              <option value="Fundraising & Partnerships Lead">Fundraising &amp; Partnerships Lead</option>
+              <option value="Environmental & Outreach Lead">Environmental &amp; Outreach Lead</option>
+              <option value="Club Patron">Club Patron</option>
+            </select>
+            <input
+              type="text"
+              id="modalIssuedPinInput"
+              placeholder="4–8 digit PIN"
+              maxlength="8"
+              inputmode="numeric"
+              style="max-width:140px; padding:7px 10px; font-size:0.86rem; font-family:monospace;"
+            />
+            <button type="button" class="btn btn-outline-green btn-sm" onclick="generateModalPin()">Generate PIN</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="issueModalPin()">Issue PIN</button>
+          </div>
+          <div id="modalPinIssueStatus" style="display:none;" class="notice-box"></div>
+        </div>
+        <div id="modalExecutiveQueueList"></div>
+        <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline-green btn-sm" onclick="closeExecWorkspaceModal()">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- =========================================================
        REGISTRATION FEE REQUIRED POP-UP MODAL
@@ -1777,30 +1876,46 @@
       },
       {
         pillar: "Youth & Student Mentorship",
-        title: "Peer Mentorship, Study Circles & Life Guidance",
-        body: "Pairing experienced university members with first-years and younger learners for academic encouragement, goal setting, and values-driven mentorship.",
-        outcome: "Focus: Student Growth & Youth Encouragement"
+        title: "Peer Guidance, Career Talks & Learner Encouragement",
+        body: "Mentoring university peers and local school learners with practical study habits, leadership encouragement, and supportive guidance.",
+        outcome: "Focus: Student & Youth Mentorship"
       },
       {
         pillar: "Green & Campus Service",
-        title: "Tree Planting & Campus Clean-Up Drives",
-        body: "Protecting our shared environment through tree care, campus clean-up days, and practical stewardship around Laikipia University and neighboring communities.",
-        outcome: "Focus: Environmental Stewardship & Campus Care"
+        title: "Campus Care, Tree Growing & Clean Environments",
+        body: "Mobilizing student volunteers for campus cleanups, tree planting, and environmental care around Laikipia University and nearby communities.",
+        outcome: "Focus: Environmental & Campus Stewardship"
       },
       {
         pillar: "Micro-Contribution Solidarity",
-        title: "10 / 20 / 30 / 50 KSH Challenges & Comrade Care",
-        body: "Turning small, consistent 10/20/30/50 KSH micro-challenges into pooled outreach funds while standing beside fellow members during personal and academic challenges.",
-        outcome: "Focus: Accessible Giving & Member Fellowship"
+        title: "10 / 20 / 30 / 50 KSH Solidarity Challenges",
+        body: "Making giving accessible to every comrade through small, consistent micro-contributions that pool into meaningful support for outreach drives and fellow members.",
+        outcome: "Focus: Inclusive Student Solidarity"
       }
     ];
+
+    const DEFAULT_OFFICE_PINS = {
+      "Chairperson": "1591",
+      "Vice Chairperson": "4377",
+      "Secretary General": "2840",
+      "Treasurer": "5192",
+      "Organizing Secretary": "6724",
+      "Welfare & Mentorship Coordinator": "7418",
+      "Publicity & Media Lead": "8305",
+      "Fundraising & Partnerships Lead": "9163",
+      "Environmental & Outreach Lead": "3582",
+      "Club Patron": "9901"
+    };
+    const CHAIR_MASTER_PIN = "2026";
+    const UNISSUED_PIN_SENTINEL = "__CHAIR_ISSUED_ONLY__";
 
     const KEYS = {
       MEMBERS: 'scc_full_private_members_v1',
       APPROVALS: 'scc_full_approvals_v1',
       SEQ: 'scc_full_reg_seq_v1',
       REPORTS: 'scc_full_docket_reports_v1',
-      NOTICES: 'scc_full_notices_v1'
+      NOTICES: 'scc_full_notices_v1',
+      PINS: 'scc_exec_office_pins_v1'
     };
 
     function readStorage(key, fallback) {
@@ -1811,6 +1926,49 @@
         return fallback;
       }
     }
+
+    let officePins = { ...DEFAULT_OFFICE_PINS, ...readStorage(KEYS.PINS, {}) };
+    let activeExecOffice = "";
+
+    function isChairpersonSignedIn() {
+      return activeExecOffice === 'Chairperson';
+    }
+
+    function updateChairPinPanelsVisibility() {
+      const show = isChairpersonSignedIn();
+      const mainPanel = document.getElementById('chairPinIssuancePanel');
+      const modalPanel = document.getElementById('modalChairIssuanceBox');
+      if (mainPanel) mainPanel.style.display = show ? 'block' : 'none';
+      if (modalPanel) modalPanel.style.display = show ? 'block' : 'none';
+      updateChairIssueLabel();
+    }
+
+    function updateChairIssueLabel() {
+      const sel = document.getElementById('issueTargetOfficeSelect');
+      const lbl = document.getElementById('pinTargetOfficeLabel');
+      if (sel && lbl) {
+        lbl.textContent = sel.value;
+      }
+    }
+
+    function generateSixDigitPin() {
+      const n = Math.floor(100000 + Math.random() * 900000);
+      return String(n);
+    }
+
+    function generateRandomPinForOfficial() {
+      const pin = generateSixDigitPin();
+      document.getElementById('newCustomPinInput').value = pin;
+    }
+
+    function generateModalPin() {
+      const pin = generateSixDigitPin();
+      document.getElementById('modalIssuedPinInput').value = pin;
+    }
+    }
+
+    let officePins = { ...DEFAULT_OFFICE_PINS, ...readStorage(KEYS.PINS, {}) };
+    let activeExecOffice = "";
 
     let privateMembers = readStorage(
       KEYS.MEMBERS,
@@ -1841,9 +1999,123 @@
         localStorage.setItem(KEYS.SEQ, String(regCounter));
         localStorage.setItem(KEYS.REPORTS, JSON.stringify(docketReports));
         localStorage.setItem(KEYS.NOTICES, JSON.stringify(executiveNotices));
+        localStorage.setItem(KEYS.PINS, JSON.stringify(officePins));
       } catch (err) {
         console.error('Error saving club data:', err);
       }
+    }
+
+    function syncSelectedOfficeHint() {
+      updateChairIssueLabel();
+    }
+
+    function isValidPinFormat(pin) {
+      return /^\d{4,8}$/.test(pin);
+    }
+
+    function openExecWorkspaceModal() {
+      if (!activeExecOffice) return;
+      document.getElementById('workspaceSessionBanner').textContent =
+        `Signed in as ${activeExecOffice}. Both Chairperson and Treasurer sign-offs are recorded below.`;
+      updateChairPinPanelsVisibility();
+      renderModalApprovalQueue();
+      document.getElementById('execWorkspaceModal').classList.add('open');
+    }
+
+    function closeExecWorkspaceModal() {
+      document.getElementById('execWorkspaceModal').classList.remove('open');
+    }
+
+    document.getElementById('execPinLoginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const office = document.getElementById('execOfficeSelect').value;
+      const enteredPin = document.getElementById('execOfficePinInput').value.trim();
+      const fb = document.getElementById('execLoginFeedback');
+      fb.style.display = 'block';
+
+      if (!isValidPinFormat(enteredPin)) {
+        fb.className = 'notice-box notice-err';
+        fb.textContent = 'Enter a valid 4–8 digit personal PIN.';
+        return;
+      }
+
+      const assignedPin = officePins[office];
+      const matchesOfficePin = Boolean(assignedPin) && assignedPin !== UNISSUED_PIN_SENTINEL && enteredPin === assignedPin;
+      const matchesChairMaster = office === 'Chairperson' && (enteredPin === CHAIR_MASTER_PIN || enteredPin === DEFAULT_OFFICE_PINS.Chairperson);
+
+      if (!matchesOfficePin && !matchesChairMaster) {
+        fb.className = 'notice-box notice-err';
+        fb.textContent = `Invalid PIN for ${office}. Request your personal PIN directly from the Chairperson.`;
+        return;
+      }
+
+      activeExecOffice = office;
+      document.getElementById('execOfficePinInput').value = '';
+      document.getElementById('execSessionIndicator').className = 'signoff-pill ok';
+      document.getElementById('execSessionIndicator').textContent = `Unlocked • ${office}`;
+      document.getElementById('reopenWorkspaceBtn').style.display = 'inline-flex';
+      updateChairPinPanelsVisibility();
+
+      fb.className = 'notice-box notice-ok';
+      fb.textContent = `Authenticated as ${office}. Opening Executive Workspace...`;
+      openExecWorkspaceModal();
+    });
+
+    function applyPinIssuance(office, newPin, statusEl) {
+      statusEl.style.display = 'block';
+      if (!isChairpersonSignedIn()) {
+        statusEl.className = 'notice-box notice-err';
+        statusEl.textContent = 'Only a signed-in Chairperson can issue or update executive PINs.';
+        return;
+      }
+      if (!isValidPinFormat(newPin)) {
+        statusEl.className = 'notice-box notice-err';
+        statusEl.textContent = 'Enter a 4 to 8 digit PIN (0–9) or click Generate PIN first.';
+        return;
+      }
+      officePins[office] = newPin;
+      persistAll();
+      statusEl.className = 'notice-box notice-ok';
+      statusEl.innerHTML = `Issued personal PIN <code>${newPin}</code> for <strong>${office}</strong>. Share this PIN privately with the official.`;
+    }
+
+    function updateOfficePin() {
+      const office = document.getElementById('issueTargetOfficeSelect').value;
+      const newPin = document.getElementById('newCustomPinInput').value.trim();
+      const fb = document.getElementById('pinManageFeedback');
+      applyPinIssuance(office, newPin, fb);
+      if (isChairpersonSignedIn() && isValidPinFormat(newPin)) {
+        document.getElementById('newCustomPinInput').value = '';
+      }
+    }
+
+    function issueModalPin() {
+      const office = document.getElementById('modalIssueOfficeSelect').value;
+      const newPin = document.getElementById('modalIssuedPinInput').value.trim();
+      const fb = document.getElementById('modalPinIssueStatus');
+      applyPinIssuance(office, newPin, fb);
+      if (isChairpersonSignedIn() && isValidPinFormat(newPin)) {
+        document.getElementById('modalIssuedPinInput').value = '';
+      }
+    }
+
+    function revokeIssuedPin() {
+      const office = document.getElementById('issueTargetOfficeSelect').value;
+      const fb = document.getElementById('pinManageFeedback');
+      fb.style.display = 'block';
+      if (!isChairpersonSignedIn()) {
+        fb.className = 'notice-box notice-err';
+        fb.textContent = 'Only a signed-in Chairperson can revoke executive PINs.';
+        return;
+      }
+      if (office === 'Chairperson') {
+        officePins.Chairperson = CHAIR_MASTER_PIN;
+      } else {
+        officePins[office] = UNISSUED_PIN_SENTINEL;
+      }
+      persistAll();
+      fb.className = 'notice-box notice-warn';
+      fb.innerHTML = `Access PIN for <strong>${office}</strong> has been revoked until re-issued by the Chairperson.`;
     }
 
     function toggleMobileNav() {
@@ -2134,20 +2406,23 @@
         : 'No pending M-Pesa sign-offs right now. New registrations automatically alert both Chairperson & Treasurer.';
 
       const listEl = document.getElementById('executiveQueueList');
+      const modalListEl = document.getElementById('modalExecutiveQueueList');
       const filtered = approvalQueue.filter(q => activeQueueFilter === 'ALL' || q.status === activeQueueFilter);
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `
+        const emptyHtml = `
           <div class="card">
             <p style="color: var(--mute);">
               No records in the <strong>${activeQueueFilter}</strong> view yet. When a member registers and pastes an M-Pesa code, their unique <code>SCC-2026-XXXX</code> record appears here for Chairperson and Treasurer approval.
             </p>
           </div>
         `;
+        listEl.innerHTML = emptyHtml;
+        if (modalListEl) modalListEl.innerHTML = emptyHtml;
         return;
       }
 
-      listEl.innerHTML = filtered.map(item => {
+      const cardsHtml = filtered.map(item => {
         const cls = item.status === 'Approved'
           ? 'approval-card approved'
           : item.status === 'Rejected'
@@ -2214,6 +2489,13 @@
           </div>
         `;
       }).join('');
+
+      listEl.innerHTML = cardsHtml;
+      if (modalListEl) modalListEl.innerHTML = cardsHtml;
+    }
+
+    function renderModalApprovalQueue() {
+      renderApprovalCards();
     }
 
     document.getElementById('docketReportForm').addEventListener('submit', function (e) {
@@ -2325,6 +2607,7 @@
     }
 
     // Initialize rich sections and executive state
+    syncSelectedOfficeHint();
     renderImpactCards();
     updateExecutiveUI();
   </script>
