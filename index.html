@@ -373,7 +373,7 @@ header.site-nav{top:58px}
             <option value="Club Patron">Club Patron</option>
           </select></div>
         <div class="field"><label for="execOfficePinInput">Personal Executive PIN *</label>
-          <input type="password" id="execOfficePinInput" placeholder="Enter your 4–8 digit PIN" maxlength="8" inputmode="numeric" required /></div>
+          <input type="password" id="execOfficePinInput" placeholder="Enter your strong 40-character office credential" maxlength="8" inputmode="numeric" required /></div>
         <div class="field full" style="flex-direction:row;flex-wrap:wrap;gap:10px;align-items:center">
           <button type="submit" class="btn btn-green">Unlock Executive Workspace</button>
           <button type="button" id="reopenWorkspaceBtn" class="btn btn-gold btn-sm" onclick="openExecWorkspaceModal()" style="display:none">Open Active Workspace Modal</button>
@@ -384,7 +384,7 @@ header.site-nav{top:58px}
 
       <div id="chairPinIssuancePanel" class="pin-manage-box" style="display:none">
         <div class="vm-label" style="margin-bottom:4px">Chairperson Confidential PIN Issuance</div>
-        <p style="font-size:.84rem;color:var(--ink-700);margin-bottom:10px">Issue or rotate a personal 4–8 digit PIN for <strong id="pinTargetOfficeLabel">Vice Chairperson</strong> to share privately with that official.</p>
+        <p style="font-size:.84rem;color:var(--ink-700);margin-bottom:10px">Issue or rotate a personal strong 40-character office credential for <strong id="pinTargetOfficeLabel">Vice Chairperson</strong> to share privately with that official.</p>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
           <select id="issueTargetOfficeSelect" style="max-width:250px;padding:7px 10px;font-size:.86rem" onchange="updateChairIssueLabel()">
             <option value="Vice Chairperson">Vice Chairperson</option>
@@ -398,7 +398,7 @@ header.site-nav{top:58px}
             <option value="Club Patron">Club Patron</option>
             <option value="Chairperson">Chairperson</option>
           </select>
-          <input type="text" id="newCustomPinInput" placeholder="4–8 digit PIN" maxlength="8" inputmode="numeric" style="max-width:140px;padding:7px 10px;font-size:.86rem;font-family:monospace" />
+          <input type="text" id="newCustomPinInput" placeholder="Generate a secure credential" maxlength="64" style="max-width:140px;padding:7px 10px;font-size:.86rem;font-family:monospace" />
           <button type="button" class="btn btn-outline-green btn-sm" onclick="generateRandomPinForOfficial()">Generate PIN</button>
           <button type="button" class="btn btn-gold btn-sm" onclick="updateOfficePin()">Issue PIN Personally</button>
           <button type="button" class="btn btn-danger-outline btn-sm" onclick="revokeIssuedPin()">Revoke Custom PIN</button>
@@ -480,7 +480,7 @@ header.site-nav{top:58px}
             <option value="Environmental & Outreach Lead">Environmental &amp; Outreach Lead</option>
             <option value="Club Patron">Club Patron</option>
           </select>
-          <input type="text" id="modalIssuedPinInput" placeholder="4–8 digit PIN" maxlength="8" inputmode="numeric" style="max-width:140px;padding:7px 10px;font-size:.86rem;font-family:monospace" />
+          <input type="text" id="modalIssuedPinInput" placeholder="Generate a secure credential" maxlength="64" style="max-width:140px;padding:7px 10px;font-size:.86rem;font-family:monospace" />
           <button type="button" class="btn btn-outline-green btn-sm" onclick="generateModalPin()">Generate PIN</button>
           <button type="button" class="btn btn-gold btn-sm" onclick="issueModalPin()">Issue PIN</button>
         </div>
@@ -648,7 +648,7 @@ document.getElementById('execPinLoginForm').addEventListener('submit', function 
 
   if (!isValidPinFormat(enteredPin)) {
     fb.className = 'notice-box notice-err';
-    fb.textContent = 'Enter a valid 4–8 digit personal PIN.';
+    fb.textContent = 'Enter a valid strong office credential.';
     return;
   }
   const assigned = officePins[office];
