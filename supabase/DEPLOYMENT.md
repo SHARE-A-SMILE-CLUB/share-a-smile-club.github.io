@@ -63,7 +63,7 @@ Official offices:
 
 ## 5. GitHub Pages
 
-In repository Settings → Pages, choose **Deploy from a branch**, branch `main`, folder `/(root)`, then Save. The public URL is https://share-a-smile-club.github.io/. Allow several minutes for the deployment to complete.
+A GitHub Actions deployment workflow is included at `.github/workflows/deploy-pages.yml`. In repository Settings → Pages, set **Build and deployment → Source** to **GitHub Actions**. The workflow deploys the root website on each push to `main`. The public URL is https://share-a-smile-club.github.io/. Allow several minutes for the first deployment to complete.
 
 ## 6. Go-live verification
 
