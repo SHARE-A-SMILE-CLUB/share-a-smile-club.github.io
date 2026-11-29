@@ -17,6 +17,8 @@ Node.js and npm are required. In Command Prompt:
 ```cmd
 mkdir C:\share-smile-portal
 cd C:\share-smile-portal
+git clone https://github.com/SHARE-A-SMILE-CLUB/share-a-smile-club.github.io.git
+cd share-a-smile-club.github.io
 npm install supabase --save-dev
 npx supabase --version
 npx supabase login
