@@ -1,2615 +1,775 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Share a Smile Charity Club — Laikipia University Student Chapter. Explore our vision, mission, core values, community impact, governance, instant registration, private verification, and executive portal." />
-  <meta name="theme-color" content="#2a7a32" />
-  <title>Share a Smile Charity Club — Laikipia University</title>
-  <style>
-    /* =========================================================
-       Design Tokens: #2a7a32 Forest Green, #fffaf0 Warm Cream,
-       and #f6b92b Gold Sun with Georgia + system-ui Typography
-       ========================================================= */
-    :root {
-      --bg: #fffaf0;
-      --surf: #ffffff;
-      --surf-warm: #f7f1e1;
-      --ink: #14301a;
-      --ink-700: #294830;
-      --mute: #5d745f;
-      --green: #2a7a32;
-      --green-dark: #1b5621;
-      --green-soft: #e6f4e7;
-      --sun: #f6b92b;
-      --sun-dark: #c68b05;
-      --sun-soft: #fef5d8;
-      --line: #d9e6d9;
-      --ok: #17794a;
-      --ok-soft: #dcfce7;
-      --bad: #b3261e;
-      --bad-soft: #fee2e2;
-      --wait: #8a5a00;
-      --radius-sm: 8px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
-      --shadow-sm: 0 2px 8px rgba(20, 48, 26, 0.06);
-      --shadow-md: 0 10px 26px rgba(20, 48, 26, 0.1);
-      --shadow-lg: 0 20px 44px rgba(20, 48, 26, 0.22);
-      --container: 1120px;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: Georgia, "Times New Roman", serif;
-      background-color: var(--bg);
-      color: var(--ink);
-      line-height: 1.62;
-      overflow-x: hidden;
-    }
-
-    h1, h2, h3, h4, nav, button, label, input, select, textarea, th, .sans {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .container {
-      width: 100%;
-      max-width: var(--container);
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    /* =========================================================
-       1. Sticky Top Announcement Ribbon (Bell Symbol + KES 100
-          Registration Fee by 31st December, 2026)
-       ========================================================= */
-    .top-bell-bar {
-      position: sticky;
-      top: 0;
-      z-index: 960;
-      background: linear-gradient(90deg, var(--green-dark) 0%, var(--green) 60%, #348d3d 100%);
-      color: #ffffff;
-      padding: 10px 16px;
-      font-size: 0.9rem;
-      text-align: center;
-      border-bottom: 3px solid var(--sun);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .top-bell-bar .bell-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--sun);
-      color: var(--ink);
-      font-size: 0.92rem;
-      margin-right: 7px;
-      vertical-align: middle;
-      animation: bellSwing 2.8s ease-in-out infinite;
-    }
-
-    @keyframes bellSwing {
-      0%, 100% { transform: rotate(0deg); }
-      6% { transform: rotate(14deg); }
-      12% { transform: rotate(-12deg); }
-      18% { transform: rotate(8deg); }
-      24% { transform: rotate(0deg); }
-    }
-
-    .top-bell-bar .notice-pill {
-      background: var(--sun);
-      color: var(--ink);
-      font-weight: 800;
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-right: 8px;
-    }
-
-    .top-bell-bar a.jump-pay {
-      display: inline-block;
-      margin-left: 8px;
-      padding: 2px 11px;
-      border-radius: 999px;
-      background: rgba(255, 250, 240, 0.16);
-      border: 1px solid var(--sun);
-      color: #ffe99e;
-      font-weight: 700;
-      font-size: 0.8rem;
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    .top-bell-bar a.jump-pay:hover {
-      background: var(--sun);
-      color: var(--ink);
-    }
-
-    /* =========================================================
-       2. Sticky Header Navigation
-       ========================================================= */
-    header.site-nav {
-      position: sticky;
-      top: 44px;
-      z-index: 910;
-      background: rgba(255, 250, 240, 0.96);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--line);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .nav-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      min-height: 66px;
-      padding: 8px 0;
-      position: relative;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 1rem;
-      color: var(--green);
-      flex-shrink: 0;
-    }
-
-    .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--green);
-      color: var(--sun);
-      border: 2px solid var(--sun);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 0.84rem;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-
-    .nav-links a {
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--ink-700);
-      padding: 6px 10px;
-      border-radius: var(--radius-sm);
-      transition: background-color 0.18s ease, color 0.18s ease;
-    }
-
-    .nav-links a:hover {
-      background: var(--green-soft);
-      color: var(--green);
-    }
-
-    .nav-links a.nav-exec-btn {
-      background: var(--green);
-      color: #ffffff;
-    }
-
-    .nav-links a.nav-exec-btn:hover {
-      background: var(--green-dark);
-    }
-
-    .queue-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 19px;
-      height: 19px;
-      padding: 0 5px;
-      border-radius: 999px;
-      background: var(--sun);
-      color: var(--ink);
-      font-size: 0.72rem;
-      font-weight: 800;
-      margin-left: 4px;
-    }
-
-    .mobile-dots-btn {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 40px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--line);
-      background: var(--surf);
-      color: var(--ink);
-      font-size: 1.35rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    /* =========================================================
-       Buttons, Sections & Cards
-       ========================================================= */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 10px 17px;
-      border-radius: var(--radius-sm);
-      font-size: 0.9rem;
-      font-weight: 700;
-      border: 2px solid transparent;
-      cursor: pointer;
-      transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease;
-    }
-
-    .btn:active {
-      transform: translateY(1px);
-    }
-
-    .btn-gold {
-      background: var(--sun);
-      color: var(--ink);
-      border-color: var(--sun-dark);
-    }
-
-    .btn-gold:hover {
-      background: #e6a91b;
-    }
-
-    .btn-green {
-      background: var(--green);
-      color: #ffffff;
-      border-color: var(--green);
-    }
-
-    .btn-green:hover {
-      background: var(--green-dark);
-    }
-
-    .btn-outline-green {
-      background: transparent;
-      color: var(--green);
-      border-color: var(--green);
-    }
-
-    .btn-outline-green:hover {
-      background: var(--green-soft);
-    }
-
-    .btn-outline-light {
-      background: rgba(255, 250, 240, 0.08);
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.45);
-    }
-
-    .btn-outline-light:hover {
-      background: rgba(255, 250, 240, 0.18);
-    }
-
-    .btn-danger-outline {
-      background: transparent;
-      color: var(--bad);
-      border-color: var(--bad);
-    }
-
-    .btn-danger-outline:hover {
-      background: var(--bad-soft);
-    }
-
-    .btn-sm {
-      padding: 6px 12px;
-      font-size: 0.8rem;
-    }
-
-    section.band {
-      padding: 56px 0;
-      border-bottom: 1px solid var(--line);
-    }
-
-    section.band.alt {
-      background: var(--surf);
-    }
-
-    .sec-head {
-      margin-bottom: 26px;
-      max-width: 74ch;
-    }
-
-    .sec-kicker {
-      display: inline-block;
-      font-size: 0.74rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: var(--green-soft);
-      color: var(--green);
-      border: 1px solid var(--line);
-      margin-bottom: 8px;
-    }
-
-    .sec-head h2 {
-      font-size: clamp(1.5rem, 2.7vw, 2.05rem);
-      font-weight: 800;
-      color: var(--ink);
-      margin-bottom: 6px;
-    }
-
-    .sec-head p {
-      color: var(--ink-700);
-      font-size: 1rem;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-    }
-
-    .card {
-      background: var(--surf);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    section.band.alt .card {
-      background: var(--bg);
-    }
-
-    /* =========================================================
-       3. Hero Section with Motto & Quick-Jump Card
-       ========================================================= */
-    .hero {
-      background: linear-gradient(125deg, #123816 0%, var(--green) 56%, #236c2b 100%);
-      color: #ffffff;
-      padding: 58px 0;
-      border-bottom: 4px solid var(--sun);
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.32fr 0.68fr;
-      gap: 28px;
-      align-items: center;
-    }
-
-    .chapter-pill {
-      display: inline-block;
-      background: rgba(246, 185, 43, 0.2);
-      border: 1px solid var(--sun);
-      color: #ffe99e;
-      font-size: 0.76rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-
-    .hero h1 {
-      font-size: clamp(2.05rem, 4.1vw, 2.9rem);
-      line-height: 1.12;
-      font-weight: 800;
-      margin-bottom: 10px;
-    }
-
-    .motto-quote {
-      font-family: Georgia, "Times New Roman", serif;
-      font-style: italic;
-      font-size: 1.15rem;
-      color: var(--sun);
-      margin-bottom: 14px;
-      font-weight: 700;
-    }
-
-    .hero p.lead {
-      color: #ebf7ec;
-      font-size: 1rem;
-      max-width: 60ch;
-      margin-bottom: 22px;
-    }
-
-    .hero-btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .hero-jump-card {
-      background: rgba(14, 35, 17, 0.68);
-      border: 1.5px solid rgba(246, 185, 43, 0.5);
-      border-radius: var(--radius-md);
-      padding: 20px;
-    }
-
-    .hero-jump-card h2 {
-      font-size: 1rem;
-      color: var(--sun);
-      margin-bottom: 12px;
-    }
-
-    .jump-list {
-      list-style: none;
-      display: grid;
-      gap: 8px;
-    }
-
-    .jump-list a {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 12px;
-      border-radius: var(--radius-sm);
-      background: rgba(255, 250, 240, 0.08);
-      color: #f3fbf4;
-      font-family: system-ui, sans-serif;
-      font-size: 0.86rem;
-      font-weight: 600;
-      transition: background-color 0.16s ease, color 0.16s ease;
-    }
-
-    .jump-list a:hover {
-      background: var(--sun);
-      color: var(--ink);
-    }
-
-    /* =========================================================
-       4. About, Vision & Mission (Constitution & Handbook)
-       ========================================================= */
-    .vm-card {
-      border-top: 4px solid var(--green);
-    }
-
-    .vm-card.vision {
-      border-top-color: var(--sun);
-    }
-
-    .vm-label {
-      font-family: system-ui, sans-serif;
-      font-size: 0.74rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--green);
-      margin-bottom: 6px;
-    }
-
-    .vm-quote {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.03rem;
-      color: var(--ink);
-      margin-top: 6px;
-    }
-
-    .value-tile {
-      background: var(--surf);
-      border: 1px solid var(--line);
-      border-left: 4px solid var(--sun);
-      border-radius: var(--radius-sm);
-      padding: 15px;
-    }
-
-    section.band.alt .value-tile {
-      background: var(--bg);
-    }
-
-    .value-tile h4 {
-      font-size: 0.98rem;
-      font-weight: 800;
-      color: var(--green-dark);
-      margin-bottom: 4px;
-    }
-
-    .value-tile p {
-      font-size: 0.9rem;
-      color: var(--ink-700);
-    }
-
-    .obj-list {
-      list-style: none;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-top: 12px;
-    }
-
-    .obj-list li {
-      background: var(--green-soft);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      font-size: 0.92rem;
-      color: var(--ink);
-    }
-
-    .obj-list li strong {
-      color: var(--green-dark);
-      font-family: system-ui, sans-serif;
-    }
-
-    /* =========================================================
-       5. Interactive Impact & Field Work Explorer
-       ========================================================= */
-    .impact-metrics {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .metric-box {
-      background: var(--surf);
-      border: 1px solid var(--line);
-      border-bottom: 4px solid var(--green);
-      border-radius: var(--radius-md);
-      padding: 18px;
-      text-align: center;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .metric-box:nth-child(even) {
-      border-bottom-color: var(--sun);
-    }
-
-    .metric-val {
-      font-family: system-ui, sans-serif;
-      font-size: 1.75rem;
-      font-weight: 800;
-      color: var(--green-dark);
-      line-height: 1.15;
-    }
-
-    .metric-lbl {
-      font-family: system-ui, sans-serif;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--mute);
-      text-transform: uppercase;
-      margin-top: 4px;
-    }
-
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 20px;
-    }
-
-    .filter-btn {
-      padding: 8px 15px;
-      border-radius: 999px;
-      border: 1.5px solid var(--green);
-      background: var(--surf);
-      color: var(--green);
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-
-    .filter-btn.active, .filter-btn:hover {
-      background: var(--green);
-      color: #ffffff;
-    }
-
-    .impact-story-card {
-      background: var(--surf);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .story-tag {
-      display: inline-block;
-      font-family: system-ui, sans-serif;
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: var(--sun-soft);
-      color: var(--wait);
-      border: 1px solid #ebd082;
-      margin-bottom: 8px;
-    }
-
-    .story-card-foot {
-      font-family: system-ui, sans-serif;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--green);
-      padding-top: 10px;
-      border-top: 1px solid var(--line);
-    }
-
-    /* =========================================================
-       6. How We Operate & Governance (4-Step Framework, Code of
-          Conduct & 2026-2027 Milestones)
-       ========================================================= */
-    .step-card {
-      background: var(--surf);
-      border: 1px solid var(--line);
-      border-top: 4px solid var(--sun);
-      border-radius: var(--radius-md);
-      padding: 18px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    section.band.alt .step-card {
-      background: var(--bg);
-    }
-
-    .step-num {
-      font-family: system-ui, sans-serif;
-      font-size: 0.75rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--green);
-      margin-bottom: 4px;
-    }
-
-    .conduct-list {
-      list-style: none;
-      display: grid;
-      gap: 8px;
-      margin-top: 10px;
-      font-size: 0.92rem;
-      color: var(--ink-700);
-    }
-
-    .conduct-list li::before {
-      content: "• ";
-      color: var(--green);
-      font-weight: 800;
-    }
-
-    .milestone-date {
-      font-family: system-ui, sans-serif;
-      font-size: 0.76rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--wait);
-      background: var(--sun-soft);
-      display: inline-block;
-      padding: 2px 9px;
-      border-radius: 999px;
-      margin-bottom: 6px;
-    }
-
-    /* =========================================================
-       7. Privacy-First Join & Verify + Instant Reg No.
-       ========================================================= */
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field.full {
-      grid-column: 1 / -1;
-    }
-
-    label {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--ink-700);
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid var(--line);
-      border-radius: var(--radius-sm);
-      font-size: 0.92rem;
-      background: var(--bg);
-      color: var(--ink);
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: 3px solid rgba(246, 185, 43, 0.45);
-      border-color: var(--green);
-      background: #ffffff;
-    }
-
-    .instant-reg-box {
-      margin-top: 16px;
-      background: var(--green-soft);
-      border: 2px solid var(--green);
-      border-radius: var(--radius-md);
-      padding: 16px;
-      display: none;
-    }
-
-    .instant-reg-box.show {
-      display: block;
-    }
-
-    .reg-code-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin: 8px 0;
-      padding: 10px 14px;
-      background: #ffffff;
-      border: 1px dashed var(--green);
-      border-radius: var(--radius-sm);
-    }
-
-    .reg-code-num {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1.28rem;
-      font-weight: 800;
-      color: var(--green);
-      letter-spacing: 0.04em;
-    }
-
-    .notice-box {
-      padding: 11px 14px;
-      border-radius: var(--radius-sm);
-      font-family: system-ui, sans-serif;
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin-top: 12px;
-    }
-
-    .notice-ok {
-      background: var(--ok-soft);
-      border: 1px solid var(--ok);
-      color: var(--ok);
-    }
-
-    .notice-err {
-      background: var(--bad-soft);
-      border: 1px solid var(--bad);
-      color: var(--bad);
-    }
-
-    .notice-warn {
-      background: var(--sun-soft);
-      border: 1px solid var(--sun-dark);
-      color: var(--wait);
-    }
-
-    .merch-preview-box {
-      background: var(--surf-warm);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      margin-top: 14px;
-      font-size: 0.88rem;
-      color: var(--ink-700);
-    }
-
-    /* =========================================================
-       8. Executive Portal (Chair & Treasurer Approvals, Dues,
-          Weekly Docket Reports & Noticeboard)
-       ========================================================= */
-    .exec-banner {
-      background: linear-gradient(95deg, var(--green) 0%, var(--green-dark) 100%);
-      color: #ffffff;
-      border: 2px solid var(--sun);
-      border-radius: var(--radius-md);
-      padding: 18px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-bottom: 20px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .exec-login-card {
-      background: var(--bg);
-      border: 2px solid var(--green);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      margin-bottom: 22px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .pin-hint-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-      font-family: system-ui, sans-serif;
-      font-size: 0.78rem;
-      color: var(--ink-700);
-    }
-
-    .pin-pill {
-      background: var(--sun-soft);
-      border: 1px solid var(--sun-dark);
-      color: var(--wait);
-      font-weight: 700;
-      padding: 2px 9px;
-      border-radius: 999px;
-    }
-
-    .pin-manage-box {
-      background: var(--surf);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-sm);
-      padding: 14px;
-      margin-top: 14px;
-    }
-
-    .official-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .official-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255, 250, 240, 0.14);
-      border: 1px solid rgba(246, 185, 43, 0.55);
-      font-family: system-ui, sans-serif;
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 4px 11px;
-      border-radius: 999px;
-    }
-
-    .official-chip .num-pill {
-      background: var(--sun);
-      color: var(--ink);
-      font-weight: 800;
-      font-size: 0.72rem;
-      padding: 1px 7px;
-      border-radius: 999px;
-    }
-
-    .approval-card {
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-left: 5px solid var(--sun);
-      border-radius: var(--radius-md);
-      padding: 16px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .approval-card.approved {
-      border-left-color: var(--ok);
-      background: #f4fbf6;
-    }
-
-    .approval-card.rejected {
-      border-left-color: var(--bad);
-      background: #fff6f5;
-    }
-
-    .signoff-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 10px 0 12px;
-      font-family: system-ui, sans-serif;
-      font-size: 0.8rem;
-    }
-
-    .signoff-pill {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 700;
-      border: 1px solid var(--line);
-      background: var(--surf);
-    }
-
-    .signoff-pill.ok {
-      background: var(--ok-soft);
-      border-color: var(--ok);
-      color: var(--ok);
-    }
-
-    .signoff-pill.wait {
-      background: var(--sun-soft);
-      border-color: var(--sun-dark);
-      color: var(--wait);
-    }
-
-    .signoff-pill.bad {
-      background: var(--bad-soft);
-      border-color: var(--bad);
-      color: var(--bad);
-    }
-
-    .feed-item {
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-left: 4px solid var(--green);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      margin-bottom: 10px;
-    }
-
-    .feed-meta {
-      font-family: system-ui, sans-serif;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--mute);
-      margin-bottom: 4px;
-    }
-
-    /* =========================================================
-       9. Registration Fee Required Modal + Floating Chatbot
-       ========================================================= */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(20, 48, 26, 0.75);
-      backdrop-filter: blur(4px);
-      z-index: 1600;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 530px;
-      background: var(--surf);
-      border-radius: var(--radius-lg);
-      border: 3px solid var(--sun);
-      box-shadow: var(--shadow-lg);
-      overflow: hidden;
-    }
-
-    .modal-head {
-      background: linear-gradient(90deg, var(--green-dark) 0%, var(--green) 100%);
-      color: #ffffff;
-      padding: 15px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      border-bottom: 3px solid var(--sun);
-    }
-
-    .modal-body {
-      padding: 20px;
-    }
-
-    #clubBotFab {
-      position: fixed;
-      right: 18px;
-      bottom: 18px;
-      z-index: 1200;
-      background: var(--sun);
-      color: var(--ink);
-      border: 2px solid var(--green-dark);
-      border-radius: 999px;
-      padding: 11px 18px;
-      font-size: 0.9rem;
-      font-weight: 800;
-      box-shadow: var(--shadow-lg);
-      cursor: pointer;
-    }
-
-    #clubBotDrawer {
-      position: fixed;
-      right: 18px;
-      bottom: 72px;
-      z-index: 1200;
-      width: min(94vw, 365px);
-      background: var(--surf);
-      color: var(--ink);
-      border: 2px solid var(--green);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-lg);
-      display: none;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    #clubBotDrawer.open {
-      display: flex;
-    }
-
-    .bot-top {
-      background: var(--green);
-      color: #ffffff;
-      padding: 11px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: system-ui, sans-serif;
-      font-weight: 700;
-      font-size: 0.92rem;
-      border-bottom: 2px solid var(--sun);
-    }
-
-    .bot-log {
-      height: 255px;
-      overflow-y: auto;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      background: var(--bg);
-      font-family: system-ui, sans-serif;
-      font-size: 0.87rem;
-    }
-
-    .bot-msg {
-      max-width: 88%;
-      padding: 8px 12px;
-      border-radius: 12px;
-      line-height: 1.45;
-    }
-
-    .bot-msg.bot {
-      align-self: flex-start;
-      background: var(--surf);
-      border: 1px solid var(--line);
-      color: var(--ink);
-    }
-
-    .bot-msg.user {
-      align-self: flex-end;
-      background: var(--sun);
-      color: var(--ink);
-      font-weight: 600;
-    }
-
-    .bot-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 8px 12px;
-      background: var(--surf);
-      border-top: 1px solid var(--line);
-    }
-
-    .bot-chip {
-      background: var(--green-soft);
-      border: 1px solid var(--green);
-      color: var(--green-dark);
-      border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .bot-form {
-      display: flex;
-      gap: 6px;
-      padding: 10px;
-      background: var(--surf);
-      border-top: 1px solid var(--line);
-    }
-
-    .bot-form input {
-      padding: 8px 10px;
-      font-size: 0.86rem;
-    }
-
-    footer.site-footer {
-      background: var(--green-dark);
-      color: #ebf7ec;
-      padding: 26px 0;
-      font-size: 0.88rem;
-      border-top: 4px solid var(--sun);
-    }
-
-    .footer-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    @media (max-width: 940px) {
-      header.site-nav {
-        top: 58px;
-      }
-
-      .hero-grid, .grid-2, .grid-3, .grid-4, .impact-metrics, .obj-list, .form-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .mobile-dots-btn {
-        display: inline-flex;
-      }
-
-      .nav-links {
-        display: none;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        background: var(--surf);
-        border: 1px solid var(--line);
-        border-radius: var(--radius-md);
-        box-shadow: var(--shadow-lg);
-        padding: 12px;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 6px;
-        z-index: 950;
-      }
-
-      .nav-links.open {
-        display: flex;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Share a Smile Charity Club — Laikipia University Student Chapter.">
+<meta name="theme-color" content="#1f6b35">
+<title>Share a Smile Charity Club | Laikipia University</title>
+<style>
+:root{--green:#1f6b35;--deep:#154b28;--gold:#f2bd36;--cream:#fffaf0;--ink:#183322;--muted:#647568;--line:#dce7dc;--white:#fff;--red:#a82b25;--shadow:0 12px 34px #173d2412}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1120px,92%);margin:auto}
+.noticebar{background:var(--deep);color:white;text-align:center;padding:9px 14px;border-bottom:3px solid var(--gold);font-size:.92rem}
+header{background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px #163d2410}
+.nav{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:850;color:var(--deep)}
+.logo{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--gold);font-size:22px}
+.links{display:flex;gap:20px;align-items:center;flex-wrap:wrap;font-size:.92rem}
+.links a:hover{color:var(--green)}
+.hero{padding:76px 0 68px;background:linear-gradient(115deg,#174e2c,#2d813f);color:white}
+.hero-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:38px;align-items:center}
+.eyebrow{color:#ffe49a;text-transform:uppercase;letter-spacing:.12em;font-weight:800;font-size:.78rem}
+.hero h1{font-size:clamp(2.3rem,5vw,4rem);line-height:1.08;margin:12px 0}
+.hero p{max-width:680px;color:#edf6ee}
+.motto{font-family:Georgia,serif;font-style:italic;color:#ffe49a!important;font-size:1.2rem}
+.hero-panel{background:#ffffff12;border:1px solid #ffffff35;border-radius:20px;padding:24px}
+.hero-panel h2{margin-top:0}
+.hero-panel li{margin:9px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;padding:11px 17px;font-weight:750;cursor:pointer;background:var(--green);color:white;font:inherit;font-weight:750}
+.btn.gold{background:var(--gold);color:#26351f}
+.btn.light{background:white;color:var(--deep)}
+.btn.outline{background:transparent;border:1px solid #ffffffa8;color:white}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+section{padding:66px 0}
+.alt{background:#f2f7f0}
+.section-head{max-width:720px;margin-bottom:28px}
+.kicker{font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:var(--green);font-weight:850}
+.section-head h2{font-size:clamp(1.8rem,3vw,2.5rem);line-height:1.15;margin:7px 0 10px}
+.section-head p,.muted{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 8px}
+.card p{margin:7px 0}
+.tag{display:inline-block;background:#e8f4e8;color:var(--deep);font-size:.78rem;font-weight:800;padding:4px 9px;border-radius:30px;margin-bottom:8px}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.pillar{padding:16px;background:#fff;border:1px solid var(--line);border-radius:13px}
+.pillar strong{display:block;color:var(--green)}
+.steps{counter-reset:step}
+.step{position:relative;padding-left:52px}
+.step:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:0;background:var(--gold);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900}
+form{display:grid;gap:13px}
+.field{display:grid;gap:5px}
+.field label{font-weight:750;font-size:.9rem}
+.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #cbd9cc;border-radius:9px;background:white;font:inherit;color:var(--ink)}
+.field textarea{min-height:110px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:3px solid #1f6b3522;border-color:var(--green)}
+.help{font-size:.82rem;color:var(--muted)}
+.feedback{display:none;border-radius:10px;padding:12px 14px;margin-top:12px;font-weight:650;overflow-wrap:anywhere}
+.feedback.show{display:block}
+.feedback.success{background:#e2f5e7;color:#175c2b;border:1px solid #a8d9b2}
+.feedback.error{background:#fff0ef;color:#92251f;border:1px solid #efc0bd}
+.feedback.info{background:#eef4ff;color:#244d85;border:1px solid #c7d8f5}
+.result{border:1px dashed #83b58c;background:#f2fbf3;padding:14px;border-radius:10px;margin-top:12px;display:none}
+.result.show{display:block}
+.result strong{font-size:1.25rem;color:var(--deep)}
+.status-list{display:grid;gap:10px;margin-top:16px}
+.record{padding:13px;border:1px solid var(--line);border-radius:10px;background:white}
+.record small{display:block;color:var(--muted)}
+.portal{background:#f0f5ef}
+.portal-box{max-width:760px}
+.hidden{display:none!important}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.record-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.btn.small{padding:7px 11px;font-size:.85rem}
+.btn.reject{background:#a82b25}
+.btn.secondary{background:#e8efe8;color:var(--deep)}
+footer{background:#143c24;color:#e8f2e8;padding:28px 0}
+footer p{margin:5px 0;color:#c8d9cb;font-size:.9rem}
+@media(max-width:760px){
+  .nav{padding:12px 0;align-items:flex-start;flex-direction:column}
+  .links{gap:12px}
+  .hero-grid,.grid2,.grid3{grid-template-columns:1fr}
+  .pillars{grid-template-columns:repeat(2,1fr)}
+  section{padding:48px 0}
+}
+@media(max-width:420px){
+  .pillars{grid-template-columns:1fr}
+  .actions .btn{width:100%}
+}
+</style>
 </head>
+
 <body>
 
-  <!-- 1. Sticky Top Announcement Ribbon with Bell Icon -->
-  <div class="top-bell-bar" role="region" aria-label="Member Registration Fee Announcement">
-    <span class="bell-badge" aria-hidden="true">&#128276;</span>
-    <span class="notice-pill">Registration Notice</span>
-    Every member is required to complete the <strong>KES 100 registration fee</strong> by <strong>31st December, 2026</strong>.
-    <a href="#join-verify" class="jump-pay">Register &amp; Verify &rarr;</a>
+<div class="noticebar">
+  KES 100 membership registration fee deadline:
+  <strong>31 December 2026</strong>
+</div>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#home">
+      <span class="logo">☺</span>
+      <span>Share a Smile<br><small>Charity Club</small></span>
+    </a>
+    <nav class="links" aria-label="Main navigation">
+      <a href="#about">About</a>
+      <a href="#impact">Our Impact</a>
+      <a href="#governance">Governance</a>
+      <a href="#join">Join &amp; Verify</a>
+      <a href="#executive">Executive Portal</a>
+    </nav>
   </div>
+</header>
 
-  <!-- 2. Sticky Navigation Bar -->
-  <header class="site-nav">
-    <div class="container nav-wrap">
-      <a href="#top" class="brand">
-        <span class="brand-icon">SCC</span>
-        <span>Share a Smile Club</span>
-      </a>
+<main>
 
-      <nav id="mainNavLinks" class="nav-links" aria-label="Main Navigation">
-        <a href="#about-vision-mission">Vision &amp; Mission</a>
-        <a href="#our-impact">Our Impact</a>
-        <a href="#governance">Governance</a>
-        <a href="#join-verify">Join &amp; Verify</a>
-        <a href="#exec-portal" class="nav-exec-btn">
-          Executive Portal <span id="navQueueBadge" class="queue-badge">0</span>
-        </a>
-      </nav>
-
-      <button
-        type="button"
-        id="mobileMenuBtn"
-        class="mobile-dots-btn"
-        aria-label="Open menu"
-        aria-expanded="false"
-        aria-controls="mainNavLinks"
-        onclick="toggleMobileNav()"
-      >&#8942;</button>
-    </div>
-  </header>
-
-  <!-- 3. Hero Section -->
-  <section id="top" class="hero">
-    <div class="container hero-grid">
-      <div>
-        <span class="chapter-pill">Laikipia University Student Chapter</span>
-        <h1>Share a Smile Charity Club</h1>
-        <p class="motto-quote">&ldquo;Let&apos;s keep the spirit alive and share more smiles!&rdquo;</p>
-        <p class="lead">
-          A student-led philanthropic and leadership movement turning compassion, peer mentorship, campus service,
-          and collective micro-giving into tangible hope for children&apos;s homes, special schools, and vulnerable neighbors.
-        </p>
-        <div class="hero-btns">
-          <a href="#about-vision-mission" class="btn btn-gold">Explore Mission &amp; Impact</a>
-          <a href="#join-verify" class="btn btn-outline-light">Join &amp; Verify</a>
-          <button type="button" class="btn btn-outline-light" onclick="toggleClubBot(true)">Ask Club Chatbot</button>
-        </div>
-      </div>
-
-      <div class="hero-jump-card">
-        <h2>Quick-Jump Overview</h2>
-        <ul class="jump-list">
-          <li><a href="#about-vision-mission"><span>Vision, Mission &amp; Values</span><span>&rarr;</span></a></li>
-          <li><a href="#our-impact"><span>Impact &amp; Field Work</span><span>&rarr;</span></a></li>
-          <li><a href="#governance"><span>4-Step Planning &amp; Milestones</span><span>&rarr;</span></a></li>
-          <li><a href="#join-verify"><span>Instant Reg No. &amp; Verification</span><span>&rarr;</span></a></li>
-          <li><a href="#exec-portal"><span>Chair &amp; Treasurer Approvals (<span id="heroQueueBadge">0</span>)</span><span>&rarr;</span></a></li>
-        </ul>
+<section class="hero" id="home">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Laikipia University Student Chapter</div>
+      <h1>Share a Smile Charity Club</h1>
+      <p class="motto">“Let's keep the spirit alive and share more smiles!”</p>
+      <p>A student-led philanthropic and leadership movement turning compassion, peer mentorship, campus service and collective micro-giving into tangible hope for children's homes, special schools and vulnerable neighbours.</p>
+      <div class="actions">
+        <a class="btn gold" href="#join">Become a Member</a>
+        <a class="btn outline" href="#impact">Explore Our Impact</a>
       </div>
     </div>
-  </section>
 
-  <!-- 4. About, Vision & Mission (Constitution & Handbook) -->
-  <section id="about-vision-mission" class="band alt">
-    <div class="container">
-      <div class="sec-head">
-        <span class="sec-kicker">01 • Constitution &amp; Handbook</span>
-        <h2>About, Vision &amp; Mission</h2>
-        <p>
-          Grounded in the Share a Smile Charity Club Constitution &amp; Handbook at Laikipia University, our chapter
-          unites students around structured charity visits, mentorship, member solidarity, and accountable stewardship.
-        </p>
+    <aside class="hero-panel">
+      <h2>Our promise</h2>
+      <p>We bring students together to serve with compassion, act responsibly and make community support practical and accountable.</p>
+      <ul>
+        <li>Structured charity visits</li>
+        <li>Student and youth mentorship</li>
+        <li>Campus and community service</li>
+        <li>Transparent member contributions</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">01 · Who we are</span>
+      <h2>About, Vision &amp; Mission</h2>
+      <p>Share a Smile Charity Club at Laikipia University unites students around structured charity visits, mentorship, member solidarity and accountable stewardship.</p>
+    </div>
+
+    <div class="grid2">
+      <article class="card">
+        <span class="tag">Our Vision</span>
+        <h3>No vulnerable community forgotten</h3>
+        <p>To ensure that no children's home, special school or vulnerable group in our community feels forgotten.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Our Mission</span>
+        <h3>Mobilising student compassion into action</h3>
+        <p>To mobilise student volunteers and campus resources through structured charity visits, campus service and fellowship.</p>
+      </article>
+    </div>
+
+    <h3 style="margin:28px 0 12px">Our Core Values</h3>
+    <div class="pillars">
+      <div class="pillar">
+        <strong>Compassion</strong>
+        <span class="muted">Serve people with empathy and dignity.</span>
       </div>
-
-      <div class="grid-2" style="margin-bottom: 22px;">
-        <article class="card vm-card vision">
-          <div class="vm-label">Our Vision</div>
-          <h3>No Vulnerable Community Forgotten</h3>
-          <p class="vm-quote">
-            &ldquo;To be a recognized, vibrant student-led philanthropic and leadership club ensuring that no children&apos;s home,
-            special school, or vulnerable group in our community feels forgotten.&rdquo;
-          </p>
-        </article>
-
-        <article class="card vm-card">
-          <div class="vm-label">Our Mission</div>
-          <h3>Mobilizing Student Compassion Into Action</h3>
-          <p class="vm-quote">
-            &ldquo;To mobilize student volunteers and campus resources to support, mentor, and bring joy to children in
-            vulnerable situations through structured charity visits, campus service, and member fellowship.&rdquo;
-          </p>
-        </article>
+      <div class="pillar">
+        <strong>Transparency</strong>
+        <span class="muted">Keep contributions and decisions accountable.</span>
       </div>
-
-      <h3 style="font-size: 1.1rem; font-weight: 800; color: var(--green-dark); margin-bottom: 10px;">Core Values</h3>
-      <div class="grid-4" style="margin-bottom: 24px;">
-        <div class="value-tile">
-          <h4>Compassion</h4>
-          <p>Meeting children, special learners, and neighbors with genuine empathy, warmth, and practical care.</p>
-        </div>
-        <div class="value-tile">
-          <h4>Transparency</h4>
-          <p>Keeping member contributions, M-Pesa records, and outreach budgets clear and verifiable.</p>
-        </div>
-        <div class="value-tile">
-          <h4>Unity</h4>
-          <p>Building strong comrade fellowship across faculties so members lift one another in good and hard times.</p>
-        </div>
-        <div class="value-tile">
-          <h4>Respect</h4>
-          <p>Upholding the dignity, privacy, and voice of every beneficiary, host institution, and club member.</p>
-        </div>
+      <div class="pillar">
+        <strong>Unity</strong>
+        <span class="muted">Work together in a spirit of fellowship.</span>
       </div>
-
-      <div class="card">
-        <div class="vm-label">Core Constitutional Objectives</div>
-        <h3 style="margin-bottom: 4px;">What We Exist to Achieve</h3>
-        <ul class="obj-list">
-          <li><strong>Structured Charity Visits:</strong> Organize regular, well-planned visits to children&apos;s homes, special schools, and vulnerable households.</li>
-          <li><strong>Youth &amp; Peer Mentorship:</strong> Inspire learners through guidance, encouragement, and positive student role models.</li>
-          <li><strong>Collective Micro-Giving:</strong> Pool accessible student contributions so everyday members can drive meaningful impact.</li>
-          <li><strong>Campus Service &amp; Care:</strong> Champion environmental drives, student welfare, and responsible leadership.</li>
-        </ul>
+      <div class="pillar">
+        <strong>Respect</strong>
+        <span class="muted">Protect the dignity and privacy of everyone.</span>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- 5. Interactive Impact & Field Work Showcase -->
-  <section id="our-impact" class="band">
-    <div class="container">
-      <div class="sec-head">
-        <span class="sec-kicker">02 • Impact &amp; Field Work</span>
-        <h2>Our Impact &amp; Field Work</h2>
-        <p>
-          Explore how student volunteers translate empathy into action across children&apos;s homes (including Talithakum
-          outreach and local homes across Laikipia &amp; Nyandarua), mentorship, green drives, and micro-contribution solidarity.
-        </p>
-      </div>
-
-      <div class="impact-metrics">
-        <div class="metric-box">
-          <div class="metric-val" id="metricMembersCount">148+</div>
-          <div class="metric-lbl">Active Chapter Members</div>
-        </div>
-        <div class="metric-box">
-          <div class="metric-val">12+</div>
-          <div class="metric-lbl">Outreach &amp; Home Drives</div>
-        </div>
-        <div class="metric-box">
-          <div class="metric-val">350+</div>
-          <div class="metric-lbl">Children &amp; Learners Reached</div>
-        </div>
-        <div class="metric-box">
-          <div class="metric-val">10/20/30/50</div>
-          <div class="metric-lbl">KSH Solidarity Challenges</div>
-        </div>
-      </div>
-
-      <div class="filter-bar" role="tablist" aria-label="Filter Impact Stories">
-        <button type="button" class="filter-btn active" onclick="filterImpact('ALL', this)">All Impact Pillars</button>
-        <button type="button" class="filter-btn" onclick="filterImpact('Children Homes & Outreach', this)">Children&apos;s Homes &amp; Outreach</button>
-        <button type="button" class="filter-btn" onclick="filterImpact('Youth & Student Mentorship', this)">Youth &amp; Student Mentorship</button>
-        <button type="button" class="filter-btn" onclick="filterImpact('Green & Campus Service', this)">Green &amp; Campus Service</button>
-        <button type="button" class="filter-btn" onclick="filterImpact('Micro-Contribution Solidarity', this)">Micro-Contribution Solidarity</button>
-      </div>
-
-      <div id="impactStoriesGrid" class="grid-2"></div>
+<section class="alt" id="impact">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">02 · Community service</span>
+      <h2>Our Impact &amp; Field Work</h2>
+      <p>Our activities focus on meaningful support, practical service and lasting relationships with the communities we visit.</p>
     </div>
-  </section>
 
-  <!-- 6. How We Operate & Governance -->
-  <section id="governance" class="band alt">
-    <div class="container">
-      <div class="sec-head">
-        <span class="sec-kicker">03 • Operations &amp; Governance</span>
-        <h2>How We Operate &amp; Governance</h2>
-        <p>
-          Every outreach drive and club activity follows a clear 4-step planning framework, a member Code of Conduct,
-          and transparent academic-year milestones.
-        </p>
-      </div>
+    <div class="grid3">
+      <article class="card">
+        <span class="tag">Outreach</span>
+        <h3>Children's Homes &amp; Special Schools</h3>
+        <p>Coordinate visits and support with food packs, school supplies, warm clothing and joyful fellowship, including outreach across Laikipia and Nyandarua.</p>
+      </article>
 
-      <h3 style="font-size: 1.1rem; font-weight: 800; color: var(--green-dark); margin-bottom: 12px;">
-        4-Step Event Planning &amp; Logistics Framework
-      </h3>
-      <div class="grid-4" style="margin-bottom: 24px;">
-        <div class="step-card">
-          <div class="step-num">Step 01</div>
-          <h3>Location Scouting &amp; Outreach</h3>
-          <p style="font-size: 0.9rem; color: var(--ink-700);">
-            Coordinate with children&apos;s homes, special schools, and local hosts across Laikipia &amp; Nyandarua to confirm real needs.
-          </p>
-        </div>
-        <div class="step-card">
-          <div class="step-num">Step 02</div>
-          <h3>Registration &amp; Roster</h3>
-          <p style="font-size: 0.9rem; color: var(--ink-700);">
-            Confirm participating members, assign roles, and verify dues and safety readiness ahead of travel.
-          </p>
-        </div>
-        <div class="step-card">
-          <div class="step-num">Step 03</div>
-          <h3>Fundraising Challenges</h3>
-          <p style="font-size: 0.9rem; color: var(--ink-700);">
-            Run accessible 10/20/30/50 KSH micro-challenges, in-kind drives, and transparent treasury tracking.
-          </p>
-        </div>
-        <div class="step-card">
-          <div class="step-num">Step 04</div>
-          <h3>Execution &amp; Review</h3>
-          <p style="font-size: 0.9rem; color: var(--ink-700);">
-            Deliver joyful, respectful field sessions, post-visit accountability notes, and member feedback.
-          </p>
-        </div>
-      </div>
+      <article class="card">
+        <span class="tag">Mentorship</span>
+        <h3>Youth &amp; Student Mentorship</h3>
+        <p>Encourage peer learning, positive leadership, confidence and supportive relationships among young people.</p>
+      </article>
 
-      <div class="grid-2">
-        <div class="card">
-          <div class="vm-label">Member Code of Conduct</div>
-          <h3>Standards of Fellowship &amp; Service</h3>
-          <ul class="conduct-list">
-            <li>Treat children, special-needs learners, and host guardians with patience, kindness, and dignity.</li>
-            <li>Represent Laikipia University and Share a Smile Charity Club responsibly on and off campus.</li>
-            <li>Uphold financial honesty—submit accurate M-Pesa references and honor the <strong>31st December, 2026</strong> KES 100 registration fee deadline.</li>
-            <li>Keep member personal records private; use self-service verification rather than public rosters.</li>
-          </ul>
-        </div>
-
-        <div class="card">
-          <div class="vm-label">2026–2027 Chapter Milestones</div>
-          <h3>Key Governance Dates</h3>
-          <div style="margin-top: 10px; display: grid; gap: 12px;">
-            <div>
-              <span class="milestone-date">November 25, 2026</span>
-              <p style="font-size: 0.9rem; color: var(--ink-700);">
-                <strong>Dean of Students Registration Package:</strong> Constitution, patron endorsement, and member documentation submitted.
-              </p>
-            </div>
-            <div>
-              <span class="milestone-date">December 31, 2026</span>
-              <p style="font-size: 0.9rem; color: var(--ink-700);">
-                <strong>KES 100 Registration Fee Deadline:</strong> Mandatory deadline for every member to complete registration fee clearance.
-              </p>
-            </div>
-            <div>
-              <span class="milestone-date">Late February 2027</span>
-              <p style="font-size: 0.9rem; color: var(--ink-700);">
-                <strong>Official Club Elections:</strong> General executive elections conducted transparently under club governance guidelines.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <article class="card">
+        <span class="tag">Environment</span>
+        <h3>Green &amp; Campus Service</h3>
+        <p>Mobilise volunteers for campus cleanups, tree planting and environmental care around the university and nearby communities.</p>
+      </article>
     </div>
-  </section>
 
-  <!-- 7. Privacy-First Join & Verify Section (No Public Member List) -->
-  <section id="join-verify" class="band">
-    <div class="container">
-      <div class="sec-head">
-        <span class="sec-kicker">04 • Privacy-First Join &amp; Self-Service Verify</span>
-        <h2>Join the Club &amp; Verify Membership</h2>
-        <p>
-          For member privacy, we do <strong>not</strong> display a public list of member names on the open page.
-          Register with your M-Pesa code for an immediate unique <code>SCC-2026-XXXX</code> registration number, or verify privately below.
-        </p>
-      </div>
+    <article class="card" style="margin-top:18px">
+      <span class="tag">Solidarity</span>
+      <h3>Micro-Contribution Solidarity</h3>
+      <p>Build a culture of collective giving through modest contributions, honest records and clear communication about how resources are used.</p>
+    </article>
+  </div>
+</section>
 
-      <div class="grid-2">
-        <!-- Instant Registration Form -->
-        <div class="card" style="border-top: 4px solid var(--green);">
-          <h3>Register &amp; Get Instant Unique Reg No.</h3>
-          <p style="font-size: 0.88rem; color: var(--ink-700); margin-bottom: 12px;">
-            KES 100 registration fee due by <strong>31st December, 2026</strong>. Paste your M-Pesa code (8–12 alphanumeric characters) to receive your unique ID and notify the <strong>Chairperson</strong> and <strong>Treasurer</strong>.
-          </p>
+<section id="governance">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">03 · How we work</span>
+      <h2>Governance &amp; Accountability</h2>
+      <p>Activities follow a practical cycle so that outreach is planned, resources are tracked and members can review the work.</p>
+    </div>
 
-          <form id="joinForm" class="form-grid" novalidate>
-            <div class="field full">
-              <label for="joinName">Full Name *</label>
-              <input type="text" id="joinName" placeholder="e.g. Grace Muthoni" required />
-            </div>
+    <div class="grid2">
+      <article class="card step">
+        <h3>Location Scouting &amp; Outreach</h3>
+        <p>Coordinate with children's homes, special schools and local hosts across Laikipia and Nyandarua to confirm needs.</p>
+      </article>
 
-  <!-- 8. Executive Portal Section (Unique Executive PIN Login + Chair & Treasurer Approvals) -->
-  <section id="exec-portal" class="band alt">
-    <div class="container">
-      <div class="sec-head">
-        <span class="sec-kicker">05 • Executive Login &amp; Approval Portal</span>
-        <h2>Executive Login Portal &amp; Approvals</h2>
-        <p>
-          Sign in with your assigned <strong>Executive Office PIN</strong> (or Chairperson Master PIN <code>2026</code>)
-          to unlock the Executive Workspace modal, manage custom 4–8 digit office PINs, and process Chairperson &amp; Treasurer approvals.
-        </p>
-      </div>
+      <article class="card step">
+        <h3>Registration &amp; Roster</h3>
+        <p>Maintain member registration and private verification while respecting personal information.</p>
+      </article>
 
-      <div class="exec-login-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-          <div>
-            <div class="vm-label">Unique Office PIN Authentication</div>
-            <h3 style="font-size:1.1rem; font-weight:800; color:var(--green-dark);">Executive Office Sign-In</h3>
-          </div>
-          <span id="execSessionIndicator" class="signoff-pill wait">Locked • PIN Required</span>
-        </div>
+      <article class="card step">
+        <h3>Fundraising Challenges</h3>
+        <p>Organise collective giving and record contributions transparently.</p>
+      </article>
 
-        <form id="execPinLoginForm" class="form-grid" novalidate>
+      <article class="card step">
+        <h3>Execution &amp; Review</h3>
+        <p>Deliver respectful field sessions, record post-visit accountability notes and gather member feedback.</p>
+      </article>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h3>Member Code of Conduct</h3>
+      <ul>
+        <li>Treat children, special-needs learners and host guardians with patience, kindness and dignity.</li>
+        <li>Represent Laikipia University and the club responsibly.</li>
+        <li>Uphold financial honesty and submit accurate M-Pesa references.</li>
+        <li>Keep member records private; use self-service verification rather than public rosters.</li>
+      </ul>
+    </div>
+
+    <div class="grid2" style="margin-top:20px">
+      <article class="card">
+        <h3>Key Chapter Milestones</h3>
+        <p><strong>25 November 2026:</strong> Dean of Students registration package submission.</p>
+        <p><strong>31 December 2026:</strong> KES 100 registration fee deadline.</p>
+        <p><strong>Late February 2027:</strong> Official club elections.</p>
+      </article>
+
+      <article class="card">
+        <h3>Membership Fee</h3>
+        <p><strong>KES 100</strong> registration fee per member, due by <strong>31 December 2026</strong>. Enter your M-Pesa transaction reference when registering. Keep your transaction confirmation for your records.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="join">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">04 · Membership</span>
+      <h2>Join the Club &amp; Verify Membership</h2>
+      <p>Submit your details and M-Pesa reference to create a registration record. Your details are not shown in a public member directory.</p>
+    </div>
+
+    <div class="grid2">
+      <article class="card">
+        <h3>Member Registration</h3>
+        <p class="muted">KES 100 registration fee. All fields marked * are required.</p>
+
+        <form id="joinForm">
           <div class="field">
-            <label for="execOfficeSelect">Executive Office *</label>
-            <select id="execOfficeSelect" onchange="syncSelectedOfficeHint()">
-              <option value="Chairperson">Chairperson</option>
-              <option value="Vice Chairperson">Vice Chairperson</option>
-              <option value="Secretary General">Secretary General</option>
-              <option value="Treasurer">Treasurer</option>
-              <option value="Organizing Secretary">Organizing Secretary</option>
-              <option value="Welfare & Mentorship Coordinator">Welfare &amp; Mentorship Coordinator</option>
-              <option value="Publicity & Media Lead">Publicity &amp; Media Lead</option>
-              <option value="Fundraising & Partnerships Lead">Fundraising &amp; Partnerships Lead</option>
-              <option value="Environmental & Outreach Lead">Environmental &amp; Outreach Lead</option>
-              <option value="Club Patron">Club Patron</option>
-            </select>
+            <label for="fullName">Full name *</label>
+            <input id="fullName" name="fullName" autocomplete="name" required maxlength="100" placeholder="Your full name">
           </div>
 
           <div class="field">
-            <label for="execOfficePinInput">Personal Executive PIN *</label>
-            <input
-              type="password"
-              id="execOfficePinInput"
-              placeholder="Enter your personal 4–8 digit PIN"
-              maxlength="8"
-              inputmode="numeric"
-              required
-            />
+            <label for="studentId">Admission / Student number *</label>
+            <input id="studentId" name="studentId" required maxlength="40" placeholder="Your student number">
           </div>
 
-          <div class="field full" style="flex-direction:row; flex-wrap:wrap; gap:10px; align-items:center;">
-            <button type="submit" class="btn btn-green">Unlock Executive Workspace</button>
-            <button type="button" id="reopenWorkspaceBtn" class="btn btn-gold btn-sm" onclick="openExecWorkspaceModal()" style="display:none;">
-              Open Active Workspace Modal
-            </button>
+          <div class="field">
+            <label for="email">Email address *</label>
+            <input id="email" name="email" type="email" required maxlength="120" placeholder="you@example.com">
           </div>
+
+          <div class="field">
+            <label for="phone">Phone number *</label>
+            <input id="phone" name="phone" type="tel" required maxlength="25" placeholder="07xx xxx xxx">
+          </div>
+
+          <div class="field">
+            <label for="mpesa">M-Pesa transaction code *</label>
+            <input id="mpesa" name="mpesa" required minlength="8" maxlength="12" pattern="[A-Za-z0-9]{8,12}" placeholder="e.g. QAB12CDEF3">
+            <span class="help">Enter 8–12 letters or numbers exactly as shown in your M-Pesa confirmation.</span>
+          </div>
+
+          <button class="btn" type="submit">Submit Registration</button>
         </form>
 
-        <p class="note" style="margin-top:10px;">
-          Executive PINs are confidential and issued personally by the Chairperson after signing in.
-        </p>
+        <div id="joinFeedback" class="feedback" role="status" aria-live="polite"></div>
+        <div id="joinResult" class="result" aria-live="polite"></div>
+      </article>
 
-        <div id="execLoginFeedback" style="display:none;" class="notice-box"></div>
+      <article class="card">
+        <h3>Private Membership Verification</h3>
+        <p class="muted">Enter your registration number and the phone number you used when registering.</p>
 
-        <div id="chairPinIssuancePanel" class="pin-manage-box" style="display:none;">
-          <div class="vm-label" style="margin-bottom:4px;">Chairperson Confidential PIN Issuance</div>
-          <p style="font-size:0.84rem; color:var(--ink-700); margin-bottom:10px;">
-            Issue or rotate a personal 4–8 digit PIN for <strong id="pinTargetOfficeLabel">Vice Chairperson</strong> to share privately with that official.
-          </p>
-          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <select id="issueTargetOfficeSelect" style="max-width:250px; padding:7px 10px; font-size:0.86rem;" onchange="updateChairIssueLabel()">
-              <option value="Vice Chairperson">Vice Chairperson</option>
-              <option value="Secretary General">Secretary General</option>
-              <option value="Treasurer">Treasurer</option>
-              <option value="Organizing Secretary">Organizing Secretary</option>
-              <option value="Welfare & Mentorship Coordinator">Welfare &amp; Mentorship Coordinator</option>
-              <option value="Publicity & Media Lead">Publicity &amp; Media Lead</option>
-              <option value="Fundraising & Partnerships Lead">Fundraising &amp; Partnerships Lead</option>
-              <option value="Environmental & Outreach Lead">Environmental &amp; Outreach Lead</option>
-              <option value="Club Patron">Club Patron</option>
-              <option value="Chairperson">Chairperson</option>
-            </select>
-            <input
-              type="text"
-              id="newCustomPinInput"
-              placeholder="4–8 digit PIN"
-              maxlength="8"
-              inputmode="numeric"
-              style="max-width:140px; padding:7px 10px; font-size:0.86rem; font-family:monospace;"
-            />
-            <button type="button" class="btn btn-outline-green btn-sm" onclick="generateRandomPinForOfficial()">Generate PIN</button>
-            <button type="button" class="btn btn-gold btn-sm" onclick="updateOfficePin()">Issue PIN Personally</button>
-            <button type="button" class="btn btn-danger-outline btn-sm" onclick="revokeIssuedPin()">Revoke Custom PIN</button>
+        <form id="verifyForm">
+          <div class="field">
+            <label for="verifyId">Registration number *</label>
+            <input id="verifyId" required placeholder="SCC-2026-0001">
           </div>
-          <div id="pinManageFeedback" style="display:none;" class="notice-box"></div>
-        </div>
-      </div>
 
-      <div class="exec-banner">
-        <div>
-          <div style="font-family: system-ui, sans-serif; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sun);">
-            &#128276; Executive Approval Queue Status
+          <div class="field">
+            <label for="verifyPhone">Registered phone number *</label>
+            <input id="verifyPhone" required type="tel" placeholder="Your registered phone">
           </div>
-          <div id="execSummaryLine" style="font-family: system-ui, sans-serif; font-size: 0.96rem; font-weight: 700; margin-top: 2px;">
-            0 pending registrations awaiting Chairperson &amp; Treasurer approval.
-          </div>
-          <div class="official-chips">
-            <span class="official-chip">Chairperson Queue <span id="chairBadgeNum" class="num-pill">0</span></span>
-            <span class="official-chip">Treasurer Queue <span id="treasurerBadgeNum" class="num-pill">0</span></span>
-            <span class="official-chip">Total Approved <span id="approvedBadgeNum" class="num-pill">0</span></span>
-          </div>
-        </div>
 
-        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-          <button type="button" class="btn btn-gold btn-sm" onclick="setQueueFilter('ALL')">All (<span id="filterAllNum">0</span>)</button>
-          <button type="button" class="btn btn-outline-light btn-sm" onclick="setQueueFilter('Pending')">Pending (<span id="filterPendingNum">0</span>)</button>
-          <button type="button" class="btn btn-outline-light btn-sm" onclick="setQueueFilter('Approved')">Approved (<span id="filterApprovedNum">0</span>)</button>
-        </div>
-      </div>
+          <button class="btn secondary" type="submit">Verify Membership</button>
+        </form>
 
-      <div id="executiveQueueList" style="margin-bottom: 24px;"></div>
-
-      <div class="grid-2">
-        <!-- Weekly Docket Report -->
-        <div class="card">
-          <div class="vm-label">Weekly Docket Accountability</div>
-          <h3 style="margin-bottom: 8px;">Log Weekly Executive Report</h3>
-          <form id="docketReportForm" class="form-grid" novalidate>
-            <div class="field">
-              <label for="docketRole">Executive Docket</label>
-              <select id="docketRole">
-                <option value="Chairperson">Chairperson</option>
-                <option value="Treasurer">Treasurer</option>
-                <option value="Secretary General">Secretary General</option>
-                <option value="Organizing Secretary">Organizing Secretary</option>
-                <option value="Welfare & Mentorship Lead">Welfare &amp; Mentorship Lead</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="docketFocus">Focus Area</label>
-              <input type="text" id="docketFocus" placeholder="e.g. KES 100 Dues & Outreach Prep" required />
-            </div>
-            <div class="field full">
-              <label for="docketNotes">Summary &amp; Next Steps</label>
-              <textarea id="docketNotes" rows="2" placeholder="Share weekly progress and action items..." required></textarea>
-            </div>
-            <div class="field full">
-              <button type="submit" class="btn btn-green btn-sm">Publish Weekly Report</button>
-            </div>
-          </form>
-          <div id="docketReportsFeed" style="margin-top: 14px;"></div>
-        </div>
-
-        <!-- Executive Noticeboard -->
-        <div class="card">
-          <div class="vm-label">Official Noticeboard</div>
-          <h3 style="margin-bottom: 8px;">Executive Announcements &amp; Reminders</h3>
-          <form id="noticeboardForm" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;" novalidate>
-            <input type="text" id="noticeboardText" placeholder="Post an executive note or deadline reminder..." style="flex: 1; min-width: 190px;" required />
-            <button type="submit" class="btn btn-gold btn-sm">Post Notice</button>
-          </form>
-          <div id="noticeboardFeed"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =========================================================
-       EXECUTIVE WORKSPACE MODAL (Chair & Treasurer Approvals)
-       ========================================================= -->
-  <div id="execWorkspaceModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="execWorkspaceTitle">
-    <div class="modal-card" style="max-width: 680px;">
-      <div class="modal-head">
-        <div>
-          <span style="font-family: system-ui, sans-serif; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sun);">
-            EXECUTIVE WORKSPACE • CHAIR &amp; TREASURER SIGN-OFFS
-          </span>
-          <h3 id="execWorkspaceTitle" style="font-size: 1.12rem; font-weight: 800;">Executive Approval Workspace</h3>
-        </div>
-        <button
-          type="button"
-          onclick="closeExecWorkspaceModal()"
-          aria-label="Close executive workspace"
-          style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35); color:#fff; width:32px; height:32px; border-radius:50%; font-weight:800; cursor:pointer;"
-        >&times;</button>
-      </div>
-
-      <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
-        <div id="workspaceSessionBanner" class="notice-box notice-ok" style="margin-top:0; margin-bottom:14px;"></div>
-        <div id="modalChairIssuanceBox" class="pin-manage-box" style="display:none; margin-bottom:14px;">
-          <div class="vm-label" style="margin-bottom:4px;">Issue Personal Executive PINs (Chairperson Only)</div>
-          <p style="font-size:0.84rem; color:var(--ink-700); margin-bottom:10px;">
-            Select an executive office, generate or enter a 4–8 digit PIN, and issue it personally to that official.
-          </p>
-          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <select id="modalIssueOfficeSelect" style="max-width:240px; padding:7px 10px; font-size:0.86rem;">
-              <option value="Vice Chairperson">Vice Chairperson</option>
-              <option value="Secretary General">Secretary General</option>
-              <option value="Treasurer">Treasurer</option>
-              <option value="Organizing Secretary">Organizing Secretary</option>
-              <option value="Welfare & Mentorship Coordinator">Welfare &amp; Mentorship Coordinator</option>
-              <option value="Publicity & Media Lead">Publicity &amp; Media Lead</option>
-              <option value="Fundraising & Partnerships Lead">Fundraising &amp; Partnerships Lead</option>
-              <option value="Environmental & Outreach Lead">Environmental &amp; Outreach Lead</option>
-              <option value="Club Patron">Club Patron</option>
-            </select>
-            <input
-              type="text"
-              id="modalIssuedPinInput"
-              placeholder="4–8 digit PIN"
-              maxlength="8"
-              inputmode="numeric"
-              style="max-width:140px; padding:7px 10px; font-size:0.86rem; font-family:monospace;"
-            />
-            <button type="button" class="btn btn-outline-green btn-sm" onclick="generateModalPin()">Generate PIN</button>
-            <button type="button" class="btn btn-gold btn-sm" onclick="issueModalPin()">Issue PIN</button>
-          </div>
-          <div id="modalPinIssueStatus" style="display:none;" class="notice-box"></div>
-        </div>
-        <div id="modalExecutiveQueueList"></div>
-        <div style="margin-top:14px; display:flex; justify-content:flex-end;">
-          <button type="button" class="btn btn-outline-green btn-sm" onclick="closeExecWorkspaceModal()">Done</button>
-        </div>
-      </div>
+        <div id="verifyFeedback" class="feedback" role="status" aria-live="polite"></div>
+        <div id="verifyResult" class="result" aria-live="polite"></div>
+        <p class="help" style="margin-top:16px">For privacy, verification details are only displayed in this browser after a matching record is found.</p>
+      </article>
     </div>
   </div>
+</section>
 
-  <!-- =========================================================
-       REGISTRATION FEE REQUIRED POP-UP MODAL
-       ========================================================= -->
-  <div id="feeRequiredModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="feeRequiredTitle">
-    <div class="modal-card">
-      <div class="modal-head">
-        <div>
-          <span style="font-family: system-ui, sans-serif; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sun);">
-            MEMBER FOUND • SELF-SERVICE CHECK
-          </span>
-          <h3 id="feeRequiredTitle" style="font-size: 1.1rem; font-weight: 800;">Registration Fee Required</h3>
-        </div>
-        <button
-          type="button"
-          onclick="closeFeeRequiredModal()"
-          aria-label="Close modal"
-          style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35); color:#fff; width:32px; height:32px; border-radius:50%; font-weight:800; cursor:pointer;"
-        >&times;</button>
-      </div>
+<section class="portal" id="executive">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">05 · Club administration</span>
+      <h2>Executive Portal</h2>
+      <p>Executive workspace for registration review, weekly reports and club announcements.</p>
+    </div>
 
-      <div class="modal-body">
-        <div style="background: var(--green-soft); border: 1.5px solid var(--green); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 12px;">
-          <div style="font-family: system-ui, sans-serif; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: var(--green-dark);">
-            MEMBER FOUND
+    <div class="card portal-box">
+      <div id="loginPanel">
+        <h3>Executive Sign In</h3>
+        <p class="muted">Enter the Chairperson demo PIN to open this local preview.</p>
+
+        <form id="loginForm">
+          <div class="field">
+            <label for="execPin">Chairperson PIN</label>
+            <input id="execPin" type="password" inputmode="numeric" required placeholder="Enter PIN">
           </div>
-          <div id="modalFoundTitle" style="font-family: system-ui, sans-serif; font-size: 1rem; font-weight: 800; color: var(--ink); margin-top: 2px;"></div>
-          <div id="modalFoundMeta" style="font-family: system-ui, sans-serif; font-size: 0.84rem; color: var(--ink-700); margin-top: 3px;"></div>
+          <button class="btn" type="submit">Open Executive Workspace</button>
+        </form>
+
+        <div id="loginFeedback" class="feedback" role="status" aria-live="polite"></div>
+        <p class="help">Demo PIN: <strong>2026</strong>. Change this before any real deployment. This is not secure authentication.</p>
+      </div>
+
+      <div id="workspace" class="hidden">
+        <div class="row" style="justify-content:space-between">
+          <h3>Executive Workspace</h3>
+          <button id="logoutBtn" class="btn secondary small" type="button">Sign Out</button>
         </div>
 
-        <div id="modalFeePromptAlert" class="notice-box notice-warn" style="margin-top: 0; margin-bottom: 14px;">
-          <strong>Registration Fee Required:</strong> Every member must complete the <strong>KES 100 registration fee</strong> on or before <strong>31st December, 2026</strong>.
+        <div id="execFeedback" class="feedback" role="status" aria-live="polite"></div>
+
+        <h3 style="margin-top:20px">Registration Approval Queue <span id="pendingCount" class="tag">0 pending</span></h3>
+        <div id="approvalList" class="status-list">
+          <p class="muted">No registrations yet.</p>
         </div>
 
-        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-          <a href="#join-verify" class="btn btn-gold btn-sm" onclick="jumpToPaymentFromModal()">Jump to Registration &amp; M-Pesa Payment</a>
-          <button type="button" class="btn btn-outline-green btn-sm" onclick="closeFeeRequiredModal()">Close</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       FLOATING CLUB CHATBOT
-       ========================================================= -->
-  <button type="button" id="clubBotFab" onclick="toggleClubBot()">Ask Club Chatbot</button>
-
-  <div id="clubBotDrawer" aria-label="Share a Smile Club Chatbot">
-    <div class="bot-top">
-      <span>Share a Smile Guide</span>
-      <button type="button" onclick="toggleClubBot(false)" aria-label="Close chatbot" style="background:none; border:none; color:#fff; font-size:1.2rem; font-weight:800; cursor:pointer;">&times;</button>
-    </div>
-
-    <div id="botMessages" class="bot-log">
-      <div class="bot-msg bot">
-        <em>&ldquo;Let&apos;s keep the spirit alive and share more smiles!&rdquo;</em><br />
-        Ask me about our <strong>vision &amp; mission</strong>, <strong>impact &amp; outreach</strong>, the <strong>KES 100 registration fee (31st Dec 2026)</strong>, or <strong>membership verification</strong>.
-      </div>
-    </div>
-
-    <div class="bot-chips">
-      <button type="button" class="bot-chip" onclick="askBotTopic('Vision & Mission')">Vision &amp; Mission</button>
-      <button type="button" class="bot-chip" onclick="askBotTopic('Impact & Outreach')">Impact &amp; Outreach</button>
-      <button type="button" class="bot-chip" onclick="askBotTopic('KES 100 fee deadline')">KES 100 Deadline</button>
-      <button type="button" class="bot-chip" onclick="askBotTopic('How to verify & register')">Verify &amp; Register</button>
-    </div>
-
-    <form class="bot-form" onsubmit="handleBotFormSubmit(event)">
-      <input type="text" id="botInput" placeholder="Ask a question..." required />
-      <button type="submit" class="btn btn-green btn-sm">Send</button>
-    </form>
-  </div>
-
-  <!-- Footer -->
-  <footer class="site-footer">
-    <div class="container footer-row">
-      <div>
-        <strong>Share a Smile Charity Club</strong> • Laikipia University Student Chapter • <em>&ldquo;Let&apos;s keep the spirit alive and share more smiles!&rdquo;</em>
-      </div>
-      <div>
-        KES 100 Registration Fee by <strong>31st December, 2026</strong> • Elections: Late February 2027
-      </div>
-    </div>
-  </footer>
-
-  <script>
-    /* =========================================================
-       1. Private Verification Pool (Used Only for Self-Service
-          Lookup — Never Rendered as a Public Member Directory)
-       ========================================================= */
-    const PRIVATE_SEED_MEMBERS = [
-      { name: "Abigael Wanjuru", phone: "0798196693", regNo: "REG-010/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Brian James", phone: "0741447412", regNo: "REG-011/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Caleb Mbata Orobo", phone: "0115940377", regNo: "REG-012/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Caren Chebet", phone: "0115066240", regNo: "REG-013/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Catherine Wangui", phone: "0111484928", regNo: "REG-014/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Collens Nyamwaka", phone: "0790424231", regNo: "REG-015/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Cyprian King'oina", phone: "0796580442", regNo: "ED/ART/1713/24", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Damaris Molyne", phone: "0706846072", regNo: "REG-016/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Dancan Njiri", phone: "0718192841", regNo: "REG-017/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Diana Muya", phone: "0714094800", regNo: "REG-018/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Douglas Yego", phone: "+254792206238", regNo: "REG-019/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Ebenezer Kiprutoh", phone: "0113466743", regNo: "REG-020/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Elvins Otieno Odeyo", phone: "0705759257", regNo: "REG-021/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Ezekiel Kipsang", phone: "0111234550", regNo: "REG-022/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Faith Kwamboka Matongo", phone: "0714388618", regNo: "ED/ART/1593/24", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Festus Kirui", phone: "0745120943", regNo: "ED/ART/3611/24", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Hellen Mokeira", phone: "0701496869", regNo: "ED/ART/1793/24", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Immanuel Mesocho", phone: "0758523759", regNo: "REG-023/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Ivy Bundi", phone: "0725729609", regNo: "REG-024/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Jamesdavidson Mukhwana", phone: "0712729894", regNo: "REG-025/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Jimmie Kamau", phone: "0104420148", regNo: "REG-026/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Joseph Gitahi", phone: "0706009086", regNo: "REG-027/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Joshua Mark", phone: "0759689909", regNo: "REG-028/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Joshua Ndiema", phone: "0795287293", regNo: "REG-029/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Kipkemoi Rotich", phone: "0707917434", regNo: "REG-030/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Kiplagat Ethel", phone: "0745049553", regNo: "REG-031/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Korir Wilfred", phone: "0794284441", regNo: "ED/ART/1219/24", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Lavender Akinyi", phone: "0745263552", regNo: "REG-032/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Lee Bungei", phone: "0723617436", regNo: "REG-033/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Lewis Ogachi", phone: "0758712751", regNo: "REG-034/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Lucas Okeyo Oganda", phone: "0708417079", regNo: "ED/ART/1678/24", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Maria Juma", phone: "0797072362", regNo: "REG-035/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Melvin Goga", phone: "0758037007", regNo: "REG-036/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Mical Jepchumba", phone: "0721949720", regNo: "REG-037/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Millicent Wambui", phone: "0141035290", regNo: "REG-038/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Ndanu Destiny", phone: "0111656853", regNo: "REG-039/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Phineas Muriungi", phone: "0703705572", regNo: "REG-040/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Risper Mukami", phone: "0758251169", regNo: "REG-041/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Rooney David Ogongo", phone: "0769529801", regNo: "ED/ART/1591/24", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Rose Khaemba", phone: "0798872049", regNo: "ED/ART/0931/24", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Rutto Mark", phone: "0792816731", regNo: "REG-042/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Saviour Oboo", phone: "0742067820", regNo: "REG-043/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Sharon Wanjiku", phone: "0727043186", regNo: "REG-044/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Sharon Moraa", phone: "0705607529", regNo: "REG-045/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Sheila Moraa", phone: "0106538141", regNo: "REG-046/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Sophia Kerubo", phone: "0741474320", regNo: "ED/ART/1792/24", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Stephen Okoth", phone: "0712209796", regNo: "REG-047/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Susan Cherotich", phone: "0792462443", regNo: "REG-048/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Sylvia Osore", phone: "0708563143", regNo: "REG-049/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Valeria Mokamba", phone: "0715844880", regNo: "REG-050/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Vincent Kipkemboi", phone: "0793533271", regNo: "REG-051/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Wakili Zablon", phone: "0748797476", regNo: "REG-052/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Yvonne Mueni", phone: "0110169774", regNo: "REG-053/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Yvonne Ndanu", phone: "0111656853", regNo: "REG-054/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Zawadii Njeri", phone: "0717174096", regNo: "REG-055/26", section: "November 2026 Intake", mpesaCode: "", status: "Registration Fee Required" },
-      { name: "Lewis Gaitho Weru", phone: "0113622752", regNo: "ED/ART/3644/24", section: "Founding & Early Cohort", mpesaCode: "", status: "Registration Fee Required" }
-    ];
-
-    const IMPACT_STORIES = [
-      {
-        pillar: "Children Homes & Outreach",
-        title: "Talithakum Outreach & Local Children's Homes",
-        body: "Coordinating structured charity visits—including Talithakum outreach and children's homes across Laikipia and Nyandarua—to share food packs, school supplies, warm clothing, and joyful fellowship.",
-        outcome: "Focus: Children's Homes & Special Schools"
-      },
-      {
-        pillar: "Youth & Student Mentorship",
-        title: "Peer Guidance, Career Talks & Learner Encouragement",
-        body: "Mentoring university peers and local school learners with practical study habits, leadership encouragement, and supportive guidance.",
-        outcome: "Focus: Student & Youth Mentorship"
-      },
-      {
-        pillar: "Green & Campus Service",
-        title: "Campus Care, Tree Growing & Clean Environments",
-        body: "Mobilizing student volunteers for campus cleanups, tree planting, and environmental care around Laikipia University and nearby communities.",
-        outcome: "Focus: Environmental & Campus Stewardship"
-      },
-      {
-        pillar: "Micro-Contribution Solidarity",
-        title: "10 / 20 / 30 / 50 KSH Solidarity Challenges",
-        body: "Making giving accessible to every comrade through small, consistent micro-contributions that pool into meaningful support for outreach drives and fellow members.",
-        outcome: "Focus: Inclusive Student Solidarity"
-      }
-    ];
-
-    const DEFAULT_OFFICE_PINS = {
-      "Chairperson": "1591",
-      "Vice Chairperson": "4377",
-      "Secretary General": "2840",
-      "Treasurer": "5192",
-      "Organizing Secretary": "6724",
-      "Welfare & Mentorship Coordinator": "7418",
-      "Publicity & Media Lead": "8305",
-      "Fundraising & Partnerships Lead": "9163",
-      "Environmental & Outreach Lead": "3582",
-      "Club Patron": "9901"
-    };
-    const CHAIR_MASTER_PIN = "2026";
-    const UNISSUED_PIN_SENTINEL = "__CHAIR_ISSUED_ONLY__";
-
-    const KEYS = {
-      MEMBERS: 'scc_full_private_members_v1',
-      APPROVALS: 'scc_full_approvals_v1',
-      SEQ: 'scc_full_reg_seq_v1',
-      REPORTS: 'scc_full_docket_reports_v1',
-      NOTICES: 'scc_full_notices_v1',
-      PINS: 'scc_exec_office_pins_v1'
-    };
-
-    function readStorage(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (err) {
-        return fallback;
-      }
-    }
-
-    let officePins = { ...DEFAULT_OFFICE_PINS, ...readStorage(KEYS.PINS, {}) };
-    let activeExecOffice = "";
-
-    function isChairpersonSignedIn() {
-      return activeExecOffice === 'Chairperson';
-    }
-
-    function updateChairPinPanelsVisibility() {
-      const show = isChairpersonSignedIn();
-      const mainPanel = document.getElementById('chairPinIssuancePanel');
-      const modalPanel = document.getElementById('modalChairIssuanceBox');
-      if (mainPanel) mainPanel.style.display = show ? 'block' : 'none';
-      if (modalPanel) modalPanel.style.display = show ? 'block' : 'none';
-      updateChairIssueLabel();
-    }
-
-    function updateChairIssueLabel() {
-      const sel = document.getElementById('issueTargetOfficeSelect');
-      const lbl = document.getElementById('pinTargetOfficeLabel');
-      if (sel && lbl) {
-        lbl.textContent = sel.value;
-      }
-    }
-
-    function generateSixDigitPin() {
-      const n = Math.floor(100000 + Math.random() * 900000);
-      return String(n);
-    }
-
-    function generateRandomPinForOfficial() {
-      const pin = generateSixDigitPin();
-      document.getElementById('newCustomPinInput').value = pin;
-    }
-
-    function generateModalPin() {
-      const pin = generateSixDigitPin();
-      document.getElementById('modalIssuedPinInput').value = pin;
-    }
-    }
-
-    let officePins = { ...DEFAULT_OFFICE_PINS, ...readStorage(KEYS.PINS, {}) };
-    let activeExecOffice = "";
-
-    let privateMembers = readStorage(
-      KEYS.MEMBERS,
-      PRIVATE_SEED_MEMBERS.map((m, idx) => ({ ...m, id: `priv-${idx + 1}` }))
-    );
-    let approvalQueue = readStorage(KEYS.APPROVALS, []);
-    let regCounter = Number(localStorage.getItem(KEYS.SEQ) || '1050');
-    let docketReports = readStorage(KEYS.REPORTS, [
-      {
-        role: "Organizing Secretary",
-        focus: "Outreach & Member Engagement",
-        notes: "46 members gathered for club coordination; following up on KES 100 registration fee before 31st December, 2026.",
-        date: "Nov 2026"
-      }
-    ]);
-    let executiveNotices = readStorage(KEYS.NOTICES, [
-      "Reminder: Every member is required to pay the KES 100 registration fee on or before 31st December, 2026.",
-      "Official club elections are scheduled for late February 2027."
-    ]);
-
-    let activeImpactFilter = 'ALL';
-    let activeQueueFilter = 'ALL';
-
-    function persistAll() {
-      try {
-        localStorage.setItem(KEYS.MEMBERS, JSON.stringify(privateMembers));
-        localStorage.setItem(KEYS.APPROVALS, JSON.stringify(approvalQueue));
-        localStorage.setItem(KEYS.SEQ, String(regCounter));
-        localStorage.setItem(KEYS.REPORTS, JSON.stringify(docketReports));
-        localStorage.setItem(KEYS.NOTICES, JSON.stringify(executiveNotices));
-        localStorage.setItem(KEYS.PINS, JSON.stringify(officePins));
-      } catch (err) {
-        console.error('Error saving club data:', err);
-      }
-    }
-
-    function syncSelectedOfficeHint() {
-      updateChairIssueLabel();
-    }
-
-    function isValidPinFormat(pin) {
-      return /^\d{4,8}$/.test(pin);
-    }
-
-    function openExecWorkspaceModal() {
-      if (!activeExecOffice) return;
-      document.getElementById('workspaceSessionBanner').textContent =
-        `Signed in as ${activeExecOffice}. Both Chairperson and Treasurer sign-offs are recorded below.`;
-      updateChairPinPanelsVisibility();
-      renderModalApprovalQueue();
-      document.getElementById('execWorkspaceModal').classList.add('open');
-    }
-
-    function closeExecWorkspaceModal() {
-      document.getElementById('execWorkspaceModal').classList.remove('open');
-    }
-
-    document.getElementById('execPinLoginForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const office = document.getElementById('execOfficeSelect').value;
-      const enteredPin = document.getElementById('execOfficePinInput').value.trim();
-      const fb = document.getElementById('execLoginFeedback');
-      fb.style.display = 'block';
-
-      if (!isValidPinFormat(enteredPin)) {
-        fb.className = 'notice-box notice-err';
-        fb.textContent = 'Enter a valid 4–8 digit personal PIN.';
-        return;
-      }
-
-      const assignedPin = officePins[office];
-      const matchesOfficePin = Boolean(assignedPin) && assignedPin !== UNISSUED_PIN_SENTINEL && enteredPin === assignedPin;
-      const matchesChairMaster = office === 'Chairperson' && (enteredPin === CHAIR_MASTER_PIN || enteredPin === DEFAULT_OFFICE_PINS.Chairperson);
-
-      if (!matchesOfficePin && !matchesChairMaster) {
-        fb.className = 'notice-box notice-err';
-        fb.textContent = `Invalid PIN for ${office}. Request your personal PIN directly from the Chairperson.`;
-        return;
-      }
-
-      activeExecOffice = office;
-      document.getElementById('execOfficePinInput').value = '';
-      document.getElementById('execSessionIndicator').className = 'signoff-pill ok';
-      document.getElementById('execSessionIndicator').textContent = `Unlocked • ${office}`;
-      document.getElementById('reopenWorkspaceBtn').style.display = 'inline-flex';
-      updateChairPinPanelsVisibility();
-
-      fb.className = 'notice-box notice-ok';
-      fb.textContent = `Authenticated as ${office}. Opening Executive Workspace...`;
-      openExecWorkspaceModal();
-    });
-
-    function applyPinIssuance(office, newPin, statusEl) {
-      statusEl.style.display = 'block';
-      if (!isChairpersonSignedIn()) {
-        statusEl.className = 'notice-box notice-err';
-        statusEl.textContent = 'Only a signed-in Chairperson can issue or update executive PINs.';
-        return;
-      }
-      if (!isValidPinFormat(newPin)) {
-        statusEl.className = 'notice-box notice-err';
-        statusEl.textContent = 'Enter a 4 to 8 digit PIN (0–9) or click Generate PIN first.';
-        return;
-      }
-      officePins[office] = newPin;
-      persistAll();
-      statusEl.className = 'notice-box notice-ok';
-      statusEl.innerHTML = `Issued personal PIN <code>${newPin}</code> for <strong>${office}</strong>. Share this PIN privately with the official.`;
-    }
-
-    function updateOfficePin() {
-      const office = document.getElementById('issueTargetOfficeSelect').value;
-      const newPin = document.getElementById('newCustomPinInput').value.trim();
-      const fb = document.getElementById('pinManageFeedback');
-      applyPinIssuance(office, newPin, fb);
-      if (isChairpersonSignedIn() && isValidPinFormat(newPin)) {
-        document.getElementById('newCustomPinInput').value = '';
-      }
-    }
-
-    function issueModalPin() {
-      const office = document.getElementById('modalIssueOfficeSelect').value;
-      const newPin = document.getElementById('modalIssuedPinInput').value.trim();
-      const fb = document.getElementById('modalPinIssueStatus');
-      applyPinIssuance(office, newPin, fb);
-      if (isChairpersonSignedIn() && isValidPinFormat(newPin)) {
-        document.getElementById('modalIssuedPinInput').value = '';
-      }
-    }
-
-    function revokeIssuedPin() {
-      const office = document.getElementById('issueTargetOfficeSelect').value;
-      const fb = document.getElementById('pinManageFeedback');
-      fb.style.display = 'block';
-      if (!isChairpersonSignedIn()) {
-        fb.className = 'notice-box notice-err';
-        fb.textContent = 'Only a signed-in Chairperson can revoke executive PINs.';
-        return;
-      }
-      if (office === 'Chairperson') {
-        officePins.Chairperson = CHAIR_MASTER_PIN;
-      } else {
-        officePins[office] = UNISSUED_PIN_SENTINEL;
-      }
-      persistAll();
-      fb.className = 'notice-box notice-warn';
-      fb.innerHTML = `Access PIN for <strong>${office}</strong> has been revoked until re-issued by the Chairperson.`;
-    }
-
-    function toggleMobileNav() {
-      const links = document.getElementById('mainNavLinks');
-      const btn = document.getElementById('mobileMenuBtn');
-      const open = links.classList.toggle('open');
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    }
-
-    /* =========================================================
-       2. Impact Section Filter Rendering
-       ========================================================= */
-    function filterImpact(pillar, btn) {
-      activeImpactFilter = pillar;
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      renderImpactCards();
-    }
-
-    function renderImpactCards() {
-      const grid = document.getElementById('impactStoriesGrid');
-      const list = IMPACT_STORIES.filter(item => activeImpactFilter === 'ALL' || item.pillar === activeImpactFilter);
-      grid.innerHTML = list.map(item => `
-        <article class="impact-story-card">
+        <div class="grid2" style="margin-top:22px">
           <div>
-            <span class="story-tag">${item.pillar}</span>
-            <h3 style="font-size: 1.12rem; font-weight: 800; color: var(--ink); margin-bottom: 6px;">${item.title}</h3>
-            <p style="font-size: 0.94rem; color: var(--ink-700);">${item.body}</p>
+            <h3>Submit Weekly Executive Report</h3>
+            <form id="reportForm">
+              <div class="field">
+                <label for="reportRole">Office *</label>
+                <select id="reportRole" required>
+                  <option>Chairperson</option>
+                  <option>Vice Chairperson</option>
+                  <option>Secretary</option>
+                  <option>Treasurer</option>
+                  <option>Organising Secretary</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="reportFocus">Report focus *</label>
+                <input id="reportFocus" required placeholder="e.g. Outreach preparation">
+              </div>
+
+              <div class="field">
+                <label for="reportNotes">Report summary *</label>
+                <textarea id="reportNotes" required placeholder="What was completed, issues and next steps"></textarea>
+              </div>
+
+              <button class="btn" type="submit">Submit Weekly Report</button>
+            </form>
+
+            <div id="reportFeedback" class="feedback" role="status" aria-live="polite"></div>
+            <div id="reportFeed" class="status-list"></div>
           </div>
-          <div class="story-card-foot">${item.outcome}</div>
-        </article>
-      `).join('');
+
+          <div>
+            <h3>Post Club Announcement</h3>
+            <form id="announcementForm">
+              <div class="field">
+                <label for="announcementText">Announcement *</label>
+                <textarea id="announcementText" required placeholder="Write an announcement or reminder"></textarea>
+              </div>
+              <button class="btn" type="submit">Post Announcement</button>
+            </form>
+
+            <div id="announcementFeedback" class="feedback" role="status" aria-live="polite"></div>
+            <div id="announcementFeed" class="status-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="help" style="max-width:760px;margin-top:16px">
+      <strong>Important:</strong> This standalone HTML saves records only in the browser's local storage. It does not send submissions to club officials, email, SMS or another device. A shared backend/database and notification service must be connected for real remote submissions and approvals.
+    </p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <strong>Share a Smile Charity Club</strong> · Laikipia University Student Chapter
+    <p>“Let's keep the spirit alive and share more smiles!”</p>
+    <p>Membership registration fee: KES 100 · Deadline: 31 December 2026</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const STORAGE_KEY = "shareASmileCleanSiteV1";
+  const DEMO_PIN = "2026";
+  const emptyState = {members:[], reports:[], announcements:[]};
+
+  function loadState(){
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      return saved && Array.isArray(saved.members)
+        ? {...emptyState,...saved}
+        : {...emptyState};
+    } catch(error) {
+      return {...emptyState};
     }
+  }
 
-    /* =========================================================
-       3. Instant Unique Reg No. + Chair & Treasurer Notification
-       ========================================================= */
-    function validMpesa(code) {
-      return /^[A-Z0-9]{8,12}$/.test(code);
-    }
+  let state = loadState();
 
-    function nextUniqueRegNo() {
-      const taken = new Set(privateMembers.map(m => m.regNo.toUpperCase()));
-      let code = '';
-      do {
-        regCounter += 1;
-        code = `SCC-2026-${String(regCounter).padStart(4, '0')}`;
-      } while (taken.has(code));
-      return code;
-    }
-
-    function queueChairAndTreasurerApproval(member, mpesaCode, feeOption) {
-      const existingIndex = approvalQueue.findIndex(q => q.memberId === member.id);
-      const entry = {
-        id: existingIndex >= 0 ? approvalQueue[existingIndex].id : `req-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-        memberId: member.id,
-        memberName: member.name,
-        phone: member.phone,
-        regNo: member.regNo,
-        feeOption: feeOption,
-        mpesaCode: mpesaCode,
-        chairApproved: false,
-        treasurerApproved: false,
-        rejected: false,
-        status: 'Pending',
-        timestamp: new Date().toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' })
-      };
-
-      if (existingIndex >= 0) {
-        approvalQueue[existingIndex] = entry;
-      } else {
-        approvalQueue.unshift(entry);
-      }
-    }
-
-    document.getElementById('joinForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const name = document.getElementById('joinName').value.trim();
-      const adm = document.getElementById('joinRegAdm').value.trim().toUpperCase();
-      const phone = document.getElementById('joinPhone').value.trim();
-      const feeOption = document.getElementById('joinFeeOption').value;
-      const mpesaCode = document.getElementById('joinMpesaCode').value.trim().toUpperCase();
-
-      const fb = document.getElementById('joinFeedback');
-      const card = document.getElementById('instantRegCard');
-
-      if (!name || !phone || !mpesaCode) {
-        fb.style.display = 'block';
-        fb.className = 'notice-box notice-err';
-        fb.textContent = 'Please fill in your Full Name, Phone Number, and M-Pesa Reference Code.';
-        card.classList.remove('show');
-        return;
-      }
-
-      if (!validMpesa(mpesaCode)) {
-        fb.style.display = 'block';
-        fb.className = 'notice-box notice-err';
-        fb.textContent = 'Please paste a valid 8–12 character alphanumeric M-Pesa code (e.g. TKL89ABC12).';
-        card.classList.remove('show');
-        return;
-      }
-
-      const generatedRegNo = nextUniqueRegNo();
-      const newRec = {
-        id: `priv-${Date.now()}`,
-        name,
-        phone,
-        regNo: generatedRegNo,
-        admNo: adm || 'Pending Assignment',
-        section: 'New Member Intake (2026)',
-        feeOption,
-        mpesaCode,
-        status: 'Pending Executive Approval'
-      };
-
-      privateMembers.unshift(newRec);
-      queueChairAndTreasurerApproval(newRec, mpesaCode, feeOption);
-      persistAll();
-
-      fb.style.display = 'block';
-      fb.className = 'notice-box notice-ok';
-      fb.textContent = `Registration complete! Your unique registration number is ${generatedRegNo}, and both the Chairperson & Treasurer have been notified.`;
-
-      document.getElementById('instantRegNumber').textContent = generatedRegNo;
-      document.getElementById('instantRegMeta').textContent =
-        `${name} • Phone: ${phone} • Plan: ${feeOption} • M-Pesa: ${mpesaCode}`;
-      card.classList.add('show');
-
-      this.reset();
-      updateExecutiveUI();
-    });
-
-    function copyInstantReg() {
-      const text = document.getElementById('instantRegNumber').textContent.trim();
-      const btn = document.getElementById('copyInstantRegBtn');
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text);
-        } else {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-        }
-        const orig = btn.textContent;
-        btn.textContent = 'Copied!';
-        setTimeout(() => { btn.textContent = orig; }, 1500);
-      } catch (err) {
-        btn.textContent = 'Copy ID';
-      }
-    }
-
-    /* =========================================================
-       4. Private Self-Service Verification + Fee Required Modal
-       ========================================================= */
-    function runSelfVerify(e) {
-      e.preventDefault();
-      const q = document.getElementById('selfVerifyQuery').value.trim().toLowerCase();
-      const resBox = document.getElementById('selfVerifyResult');
-      resBox.style.display = 'block';
-
-      if (!q) {
-        resBox.className = 'notice-box notice-err';
-        resBox.textContent = 'Enter your registration number, full name, or phone number to check your status.';
-        return false;
-      }
-
-      const found = privateMembers.find(m =>
-        m.regNo.toLowerCase().includes(q) ||
-        m.name.toLowerCase().includes(q) ||
-        m.phone.toLowerCase().includes(q)
-      );
-
-      if (!found) {
-        resBox.className = 'notice-box notice-err';
-        resBox.textContent = `No private record matched "${q}". You can register with your M-Pesa code on the left.`;
-        return false;
-      }
-
-      resBox.className = found.status === 'Approved / Cleared' ? 'notice-box notice-ok' : 'notice-box notice-warn';
-      resBox.innerHTML = `
-        <strong>MEMBER FOUND:</strong> ${found.name} • Reg. No: <code>${found.regNo}</code> • Phone: <strong>${found.phone}</strong> • Status: <strong>${found.status}</strong>.
-      `;
-
-      document.getElementById('modalFoundTitle').textContent = `${found.name} — ${found.regNo}`;
-      document.getElementById('modalFoundMeta').textContent =
-        `Phone: ${found.phone} • Status: ${found.status}${found.mpesaCode ? ' • M-Pesa Code: ' + found.mpesaCode : ''}`;
-
-      const modalAlert = document.getElementById('modalFeePromptAlert');
-      if (found.status === 'Approved / Cleared') {
-        modalAlert.className = 'notice-box notice-ok';
-        modalAlert.innerHTML = `<strong>Membership Cleared:</strong> ${found.name} (${found.regNo}) is approved and cleared (M-Pesa: <code>${found.mpesaCode || 'Verified'}</code>).`;
-      } else if (found.status === 'Pending Executive Approval') {
-        modalAlert.className = 'notice-box notice-warn';
-        modalAlert.innerHTML = `<strong>Awaiting Executive Approval:</strong> M-Pesa code <code>${found.mpesaCode}</code> is in the Chairperson &amp; Treasurer queue. KES 100 registration fee deadline: <strong>31st December, 2026</strong>.`;
-      } else {
-        modalAlert.className = 'notice-box notice-warn';
-        modalAlert.innerHTML = `<strong>Registration Fee Required:</strong> Please complete your <strong>KES 100 registration fee</strong> by <strong>31st December, 2026</strong> and submit your M-Pesa code.`;
-      }
-
-      document.getElementById('feeRequiredModal').classList.add('open');
+  const saveState = () => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
+    } catch(error) {
       return false;
     }
+  };
 
-    function closeFeeRequiredModal() {
-      document.getElementById('feeRequiredModal').classList.remove('open');
+  const clean = value => String(value || "").trim();
+
+  function feedback(id, message, type="success"){
+    const el = $(id);
+    el.textContent = message;
+    el.className = "feedback show " + type;
+  }
+
+  function clearFeedback(id){
+    const el=$(id);
+    el.textContent="";
+    el.className="feedback";
+  }
+
+  function makeId(){
+    const next = state.members.length
+      ? Math.max(...state.members.map(m => Number(m.sequence)||0))+1
+      : 1;
+
+    return {
+      sequence:next,
+      id:"SCC-2026-"+String(next).padStart(4,"0")
+    };
+  }
+
+  function safeText(value){
+    return String(value).replace(/[&<>"']/g, c => ({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[c]));
+  }
+
+  function renderApprovals(){
+    const pending=state.members.filter(m=>m.status==="Pending");
+    $("pendingCount").textContent=pending.length+" pending";
+
+    const list=$("approvalList");
+
+    if(!state.members.length){
+      list.innerHTML='<p class="muted">No registrations have been submitted in this browser.</p>';
+      return;
     }
 
-    function jumpToPaymentFromModal() {
-      closeFeeRequiredModal();
-      const input = document.getElementById('joinName');
-      if (input) input.focus();
-    }
-
-    /* =========================================================
-       5. Executive Portal: Chair & Treasurer Approval Queue,
-          Weekly Docket Reports & Noticeboard
-       ========================================================= */
-    function setQueueFilter(filterVal) {
-      activeQueueFilter = filterVal;
-      renderApprovalCards();
-    }
-
-    function approveByOfficial(reqId, officialRole) {
-      const item = approvalQueue.find(q => q.id === reqId);
-      if (!item) return;
-
-      item.rejected = false;
-      if (officialRole === 'CHAIR') {
-        item.chairApproved = true;
-      } else if (officialRole === 'TREASURER') {
-        item.treasurerApproved = true;
-      }
-
-      const member = privateMembers.find(m => m.id === item.memberId);
-      if (item.chairApproved && item.treasurerApproved) {
-        item.status = 'Approved';
-        if (member) {
-          member.status = 'Approved / Cleared';
-          member.mpesaCode = item.mpesaCode;
-        }
-      } else {
-        item.status = 'Pending';
-        if (member) {
-          member.status = 'Pending Executive Approval';
-        }
-      }
-
-      persistAll();
-      updateExecutiveUI();
-    }
-
-    function rejectByOfficial(reqId) {
-      const item = approvalQueue.find(q => q.id === reqId);
-      if (!item) return;
-
-      item.rejected = true;
-      item.chairApproved = false;
-      item.treasurerApproved = false;
-      item.status = 'Rejected';
-
-      const member = privateMembers.find(m => m.id === item.memberId);
-      if (member) {
-        member.status = 'Registration Fee Required';
-      }
-
-      persistAll();
-      updateExecutiveUI();
-    }
-
-    function renderApprovalCards() {
-      const pending = approvalQueue.filter(q => q.status === 'Pending');
-      const approved = approvalQueue.filter(q => q.status === 'Approved');
-
-      document.getElementById('navQueueBadge').textContent = pending.length;
-      document.getElementById('heroQueueBadge').textContent = pending.length;
-      document.getElementById('chairBadgeNum').textContent = pending.length;
-      document.getElementById('treasurerBadgeNum').textContent = pending.length;
-      document.getElementById('approvedBadgeNum').textContent = approved.length;
-      document.getElementById('filterAllNum').textContent = approvalQueue.length;
-      document.getElementById('filterPendingNum').textContent = pending.length;
-      document.getElementById('filterApprovedNum').textContent = approved.length;
-
-      document.getElementById('execSummaryLine').textContent = pending.length > 0
-        ? `${pending.length} member registration(s) with M-Pesa code awaiting Chairperson & Treasurer sign-off.`
-        : 'No pending M-Pesa sign-offs right now. New registrations automatically alert both Chairperson & Treasurer.';
-
-      const listEl = document.getElementById('executiveQueueList');
-      const modalListEl = document.getElementById('modalExecutiveQueueList');
-      const filtered = approvalQueue.filter(q => activeQueueFilter === 'ALL' || q.status === activeQueueFilter);
-
-      if (filtered.length === 0) {
-        const emptyHtml = `
-          <div class="card">
-            <p style="color: var(--mute);">
-              No records in the <strong>${activeQueueFilter}</strong> view yet. When a member registers and pastes an M-Pesa code, their unique <code>SCC-2026-XXXX</code> record appears here for Chairperson and Treasurer approval.
-            </p>
-          </div>
-        `;
-        listEl.innerHTML = emptyHtml;
-        if (modalListEl) modalListEl.innerHTML = emptyHtml;
-        return;
-      }
-
-      const cardsHtml = filtered.map(item => {
-        const cls = item.status === 'Approved'
-          ? 'approval-card approved'
-          : item.status === 'Rejected'
-            ? 'approval-card rejected'
-            : 'approval-card';
-
-        const chairPill = item.rejected
-          ? '<span class="signoff-pill bad">Chairperson: Rejected</span>'
-          : item.chairApproved
-            ? '<span class="signoff-pill ok">Chairperson: Approved ✓</span>'
-            : '<span class="signoff-pill wait">Chairperson: Notified (Pending)</span>';
-
-        const treasPill = item.rejected
-          ? '<span class="signoff-pill bad">Treasurer: Rejected</span>'
-          : item.treasurerApproved
-            ? '<span class="signoff-pill ok">Treasurer: Approved ✓</span>'
-            : '<span class="signoff-pill wait">Treasurer: Notified (Pending)</span>';
-
-        return `
-          <div class="${cls}">
-            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-              <div>
-                <strong style="font-family:system-ui,sans-serif; font-size:1rem;">${item.memberName}</strong>
-                <span style="font-family:monospace; color:var(--green); font-weight:700;">(${item.regNo})</span>
-                <div style="font-size:0.84rem; color:var(--ink-700); margin-top:2px;">
-                  Phone: <strong>${item.phone}</strong> • Fee Option: ${item.feeOption || 'KES 100 Registration'} • ${item.timestamp}
-                </div>
-              </div>
-              <span style="font-family:monospace; background:var(--sun-soft); border:1px solid var(--sun-dark); padding:3px 9px; border-radius:6px; font-weight:800; font-size:0.82rem; align-self:flex-start;">
-                M-Pesa: ${item.mpesaCode}
-              </span>
-            </div>
-
-            <div class="signoff-pills">
-              ${chairPill}
-              ${treasPill}
-            </div>
-
-            <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              <button
-                type="button"
-                class="btn btn-green btn-sm"
-                onclick="approveByOfficial('${item.id}', 'CHAIR')"
-                ${item.chairApproved && !item.rejected ? 'disabled' : ''}
-              >
-                Chair Approve
-              </button>
-              <button
-                type="button"
-                class="btn btn-gold btn-sm"
-                onclick="approveByOfficial('${item.id}', 'TREASURER')"
-                ${item.treasurerApproved && !item.rejected ? 'disabled' : ''}
-              >
-                Treasurer Approve
-              </button>
-              <button
-                type="button"
-                class="btn btn-danger-outline btn-sm"
-                onclick="rejectByOfficial('${item.id}')"
-              >
-                Reject
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      listEl.innerHTML = cardsHtml;
-      if (modalListEl) modalListEl.innerHTML = cardsHtml;
-    }
-
-    function renderModalApprovalQueue() {
-      renderApprovalCards();
-    }
-
-    document.getElementById('docketReportForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const role = document.getElementById('docketRole').value;
-      const focus = document.getElementById('docketFocus').value.trim();
-      const notes = document.getElementById('docketNotes').value.trim();
-      if (!focus || !notes) return;
-
-      docketReports.unshift({
-        role,
-        focus,
-        notes,
-        date: new Date().toLocaleDateString('en-KE', { dateStyle: 'medium' })
-      });
-      persistAll();
-      renderDocketReports();
-      this.reset();
-    });
-
-    function renderDocketReports() {
-      const el = document.getElementById('docketReportsFeed');
-      el.innerHTML = docketReports.map(r => `
-        <div class="feed-item">
-          <div class="feed-meta">${r.role} • ${r.focus} • ${r.date}</div>
-          <p style="font-size:0.88rem; color:var(--ink-700);">${r.notes}</p>
+    list.innerHTML=state.members.slice().reverse().map(m=>`
+      <div class="record">
+        <strong>${safeText(m.name)}</strong>
+        <small>${safeText(m.id)} · ${safeText(m.studentId)} · ${safeText(m.phone)}</small>
+        <small>M-Pesa: ${safeText(m.mpesa)} · ${safeText(m.status)}</small>
+        <div class="record-actions">
+          ${m.status==="Pending" ? `
+            <button class="btn small" type="button" data-approve="${safeText(m.id)}">Approve</button>
+            <button class="btn small reject" type="button" data-reject="${safeText(m.id)}">Reject</button>
+          ` : ""}
         </div>
-      `).join('');
+      </div>
+    `).join("");
+  }
+
+  function renderReports(){
+    $("reportFeed").innerHTML=state.reports.length
+      ? state.reports.map(r=>`
+          <div class="record">
+            <strong>${safeText(r.focus)}</strong>
+            <small>${safeText(r.role)} · ${safeText(r.date)}</small>
+            <p>${safeText(r.notes)}</p>
+          </div>
+        `).join("")
+      : '<p class="muted">No reports submitted yet.</p>';
+  }
+
+  function renderAnnouncements(){
+    $("announcementFeed").innerHTML=state.announcements.length
+      ? state.announcements.map(a=>`
+          <div class="record">
+            <p>${safeText(a.text)}</p>
+            <small>${safeText(a.date)}</small>
+          </div>
+        `).join("")
+      : '<p class="muted">No announcements posted yet.</p>';
+  }
+
+  // MEMBER REGISTRATION
+  $("joinForm").addEventListener("submit", event=>{
+    event.preventDefault();
+
+    clearFeedback("joinFeedback");
+    $("joinResult").className="result";
+    $("joinResult").textContent="";
+
+    const name=clean($("fullName").value);
+    const studentId=clean($("studentId").value);
+    const email=clean($("email").value);
+    const phone=clean($("phone").value);
+    const mpesa=clean($("mpesa").value).toUpperCase();
+
+    if(!event.currentTarget.reportValidity()) return;
+
+    if(!/^[A-Z0-9]{8,12}$/.test(mpesa)){
+      feedback("joinFeedback","Please enter a valid M-Pesa code containing 8–12 letters or numbers.","error");
+      return;
     }
 
-    document.getElementById('noticeboardForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const text = document.getElementById('noticeboardText').value.trim();
-      if (!text) return;
-
-      executiveNotices.unshift(text);
-      persistAll();
-      renderExecutiveNotices();
-      this.reset();
-    });
-
-    function renderExecutiveNotices() {
-      const el = document.getElementById('noticeboardFeed');
-      el.innerHTML = executiveNotices.map(n => `
-        <div class="feed-item" style="border-left-color: var(--sun);">
-          <p style="font-size:0.89rem; color:var(--ink);">${n}</p>
-        </div>
-      `).join('');
+    if(state.members.some(m=>m.mpesa===mpesa)){
+      feedback("joinFeedback","This M-Pesa transaction code has already been used in this browser. Check your registration details or contact the club executive.","error");
+      return;
     }
 
-    function updateExecutiveUI() {
-      renderApprovalCards();
-      renderDocketReports();
-      renderExecutiveNotices();
+    const identity=makeId();
+
+    const record={
+      ...identity,
+      name,
+      studentId,
+      email,
+      phone,
+      mpesa,
+      status:"Pending",
+      createdAt:new Date().toISOString()
+    };
+
+    state.members.push(record);
+
+    if(!saveState()){
+      state.members.pop();
+      feedback("joinFeedback","Your browser could not save this registration. Check browser storage settings and try again.","error");
+      return;
     }
 
-    /* =========================================================
-       6. Floating Club Chatbot
-       ========================================================= */
-    function toggleClubBot(forceOpen) {
-      const drawer = document.getElementById('clubBotDrawer');
-      if (typeof forceOpen === 'boolean') {
-        drawer.classList.toggle('open', forceOpen);
-      } else {
-        drawer.classList.toggle('open');
-      }
+    feedback("joinFeedback","Registration received successfully in this browser. Your record is awaiting executive review.","success");
+
+    $("joinResult").innerHTML=`
+      Your registration number is
+      <strong>${safeText(record.id)}</strong><br>
+      Please save this number for private membership verification.
+    `;
+
+    $("joinResult").className="result show";
+
+    event.currentTarget.reset();
+    renderApprovals();
+  });
+
+  // PRIVATE MEMBERSHIP VERIFICATION
+  $("verifyForm").addEventListener("submit", event=>{
+    event.preventDefault();
+
+    clearFeedback("verifyFeedback");
+    $("verifyResult").className="result";
+    $("verifyResult").textContent="";
+
+    const id=clean($("verifyId").value).toUpperCase();
+    const phone=clean($("verifyPhone").value).replace(/\s+/g,"");
+
+    const member=state.members.find(m=>
+      m.id.toUpperCase()===id &&
+      m.phone.replace(/\s+/g,"")===phone
+    );
+
+    if(!member){
+      feedback("verifyFeedback","No matching registration was found in this browser. Check the registration number and phone number.","error");
+      return;
     }
 
-    function appendBotBubble(htmlText, sender) {
-      const log = document.getElementById('botMessages');
-      const div = document.createElement('div');
-      div.className = `bot-msg ${sender}`;
-      div.innerHTML = htmlText;
-      log.appendChild(div);
-      log.scrollTop = log.scrollHeight;
+    feedback("verifyFeedback","A matching registration record was found.","success");
+
+    $("verifyResult").innerHTML=`
+      <strong>${safeText(member.id)}</strong><br>
+      Name: ${safeText(member.name)}<br>
+      Status: ${safeText(member.status)}<br>
+      Submitted: ${new Date(member.createdAt).toLocaleString()}
+    `;
+
+    $("verifyResult").className="result show";
+  });
+
+  // EXECUTIVE LOGIN
+  $("loginForm").addEventListener("submit",event=>{
+    event.preventDefault();
+
+    if(clean($("execPin").value)!==DEMO_PIN){
+      feedback("loginFeedback","Incorrect PIN. Please check the demo PIN and try again.","error");
+      return;
     }
 
-    function craftBotAnswer(q) {
-      const s = q.toLowerCase();
-      if (s.includes('vision') || s.includes('mission') || s.includes('value') || s.includes('about')) {
-        return 'Our <strong>Vision</strong> is ensuring no children\'s home, special school, or vulnerable group in our community feels forgotten. Our <strong>Mission</strong> is mobilizing student volunteers and campus resources through structured charity visits, campus service, and fellowship, guided by <strong>Compassion, Transparency, Unity, and Respect</strong>.';
-      }
-      if (s.includes('impact') || s.includes('outreach') || s.includes('talithakum') || s.includes('10') || s.includes('50')) {
-        return 'We run children\'s home and special school visits (including Talithakum outreach and local homes across Laikipia & Nyandarua), peer mentorship, tree/campus care, and <strong>10/20/30/50 KSH</strong> micro-contribution solidarity challenges.';
-      }
-      if (s.includes('100') || s.includes('fee') || s.includes('deadline') || s.includes('december') || s.includes('mpesa')) {
-        return 'Every member must complete the <strong>KES 100 registration fee</strong> by <strong>31st December, 2026</strong>. When you register and paste your M-Pesa code in <em>Join &amp; Verify</em>, you receive an instant <code>SCC-2026-XXXX</code> number and notify both the <strong>Chairperson</strong> and <strong>Treasurer</strong>.';
-      }
-      if (s.includes('verify') || s.includes('register') || s.includes('privacy')) {
-        return 'For member privacy, we do not publish a public list of member names. Enter your registration number, name, or phone in <em>Private Self-Service Verification</em> to check your status.';
-      }
-      return 'Our motto is <em>&ldquo;Let&apos;s keep the spirit alive and share more smiles!&rdquo;</em> Ask me about our vision &amp; mission, outreach impact, the <strong>31st December, 2026</strong> KES 100 registration fee deadline, or membership verification.';
+    clearFeedback("loginFeedback");
+    $("loginPanel").classList.add("hidden");
+    $("workspace").classList.remove("hidden");
+
+    renderApprovals();
+    renderReports();
+    renderAnnouncements();
+  });
+
+  // EXECUTIVE LOGOUT
+  $("logoutBtn").addEventListener("click",()=>{
+    $("workspace").classList.add("hidden");
+    $("loginPanel").classList.remove("hidden");
+    $("execPin").value="";
+  });
+
+  // APPROVE OR REJECT REGISTRATIONS
+  $("approvalList").addEventListener("click",event=>{
+    const approve=event.target.closest("[data-approve]");
+    const reject=event.target.closest("[data-reject]");
+
+    const id=approve?.dataset.approve || reject?.dataset.reject;
+
+    if(!id) return;
+
+    const member=state.members.find(m=>m.id===id);
+    if(!member) return;
+
+    member.status=approve ? "Approved / Cleared" : "Rejected";
+
+    if(!saveState()){
+      feedback("execFeedback","Could not save this decision in browser storage.","error");
+      return;
     }
 
-    function handleBotFormSubmit(e) {
-      e.preventDefault();
-      const input = document.getElementById('botInput');
-      const val = input.value.trim();
-      if (!val) return;
-      appendBotBubble(val, 'user');
-      input.value = '';
-      setTimeout(() => appendBotBubble(craftBotAnswer(val), 'bot'), 220);
+    feedback("execFeedback",`${id} marked ${member.status.toLowerCase()}.`,"success");
+    renderApprovals();
+  });
+
+  // WEEKLY EXECUTIVE REPORT
+  $("reportForm").addEventListener("submit",event=>{
+    event.preventDefault();
+
+    if(!event.currentTarget.reportValidity()) return;
+
+    const report={
+      role:$("reportRole").value,
+      focus:clean($("reportFocus").value),
+      notes:clean($("reportNotes").value),
+      date:new Date().toLocaleString()
+    };
+
+    state.reports.unshift(report);
+
+    if(!saveState()){
+      state.reports.shift();
+      feedback("reportFeedback","Report could not be saved. Check browser storage and try again.","error");
+      return;
     }
 
-    function askBotTopic(topic) {
-      toggleClubBot(true);
-      appendBotBubble(topic, 'user');
-      setTimeout(() => appendBotBubble(craftBotAnswer(topic), 'bot'), 220);
+    event.currentTarget.reset();
+
+    feedback("reportFeedback","Weekly report submitted and saved in this browser. It is now shown below.","success");
+
+    renderReports();
+  });
+
+  // CLUB ANNOUNCEMENT
+  $("announcementForm").addEventListener("submit",event=>{
+    event.preventDefault();
+
+    if(!event.currentTarget.reportValidity()) return;
+
+    const announcement={
+      text:clean($("announcementText").value),
+      date:new Date().toLocaleString()
+    };
+
+    state.announcements.unshift(announcement);
+
+    if(!saveState()){
+      state.announcements.shift();
+      feedback("announcementFeedback","Announcement could not be saved. Check browser storage and try again.","error");
+      return;
     }
 
-    // Initialize rich sections and executive state
-    syncSelectedOfficeHint();
-    renderImpactCards();
-    updateExecutiveUI();
-  </script>
+    event.currentTarget.reset();
+
+    feedback("announcementFeedback","Announcement posted and saved in this browser. It is now shown below.","success");
+
+    renderAnnouncements();
+  });
+
+})();
+</script>
+
 </body>
 </html>
