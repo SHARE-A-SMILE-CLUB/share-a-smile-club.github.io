@@ -542,27 +542,7 @@ header.site-nav{top:58px}
 <script>
 /* ---------- Data ---------- */
 const N = 'November 2026 Intake';
-const SEED = [
- ["Abigael Wanjuru","0798196693","REG-010/26"],["Brian James","0741447412","REG-011/26"],["Caleb Mbata Orobo","0115940377","REG-012/26"],
- ["Caren Chebet","0115066240","REG-013/26"],["Catherine Wangui","0111484928","REG-014/26"],["Collens Nyamwaka","0790424231","REG-015/26"],
- ["Cyprian King'oina","0796580442","ED/ART/1713/24"],["Damaris Molyne","0706846072","REG-016/26"],["Dancan Njiri","0718192841","REG-017/26"],
- ["Diana Muya","0714094800","REG-018/26"],["Douglas Yego","+254792206238","REG-019/26"],["Ebenezer Kiprutoh","0113466743","REG-020/26"],
- ["Elvins Otieno Odeyo","0705759257","REG-021/26"],["Ezekiel Kipsang","0111234550","REG-022/26"],["Faith Kwamboka Matongo","0714388618","ED/ART/1593/24"],
- ["Festus Kirui","0745120943","ED/ART/3611/24"],["Hellen Mokeira","0701496869","ED/ART/1793/24"],["Immanuel Mesocho","0758523759","REG-023/26"],
- ["Ivy Bundi","0725729609","REG-024/26"],["Jamesdavidson Mukhwana","0712729894","REG-025/26"],["Jimmie Kamau","0104420148","REG-026/26"],
- ["Joseph Gitahi","0706009086","REG-027/26"],["Joshua Mark","0759689909","REG-028/26"],["Joshua Ndiema","0795287293","REG-029/26"],
- ["Kipkemoi Rotich","0707917434","REG-030/26"],["Kiplagat Ethel","0745049553","REG-031/26"],["Korir Wilfred","0794284441","ED/ART/1219/24"],
- ["Lavender Akinyi","0745263552","REG-032/26"],["Lee Bungei","0723617436","REG-033/26"],["Lewis Ogachi","0758712751","REG-034/26"],
- ["Lucas Okeyo Oganda","0708417079","ED/ART/1678/24"],["Maria Juma","0797072362","REG-035/26"],["Melvin Goga","0758037007","REG-036/26"],
- ["Mical Jepchumba","0721949720","REG-037/26"],["Millicent Wambui","0141035290","REG-038/26"],["Ndanu Destiny","0111656853","REG-039/26"],
- ["Phineas Muriungi","0703705572","REG-040/26"],["Risper Mukami","0758251169","REG-041/26"],["Rooney David Ogongo","0769529801","ED/ART/1591/24"],
- ["Rose Khaemba","0798872049","ED/ART/0931/24"],["Rutto Mark","0792816731","REG-042/26"],["Saviour Oboo","0742067820","REG-043/26"],
- ["Sharon Wanjiku","0727043186","REG-044/26"],["Sharon Moraa","0705607529","REG-045/26"],["Sheila Moraa","0106538141","REG-046/26"],
- ["Sophia Kerubo","0741474320","ED/ART/1792/24"],["Stephen Okoth","0712209796","REG-047/26"],["Susan Cherotich","0792462443","REG-048/26"],
- ["Sylvia Osore","0708563143","REG-049/26"],["Valeria Mokamba","0715844880","REG-050/26"],["Vincent Kipkemboi","0793533271","REG-051/26"],
- ["Wakili Zablon","0748797476","REG-052/26"],["Yvonne Mueni","0110169774","REG-053/26"],["Yvonne Ndanu","0111656853","REG-054/26"],
- ["Zawadii Njeri","0717174096","REG-055/26"],["Lewis Gaitho Weru","0113622752","ED/ART/3644/24","Founding & Early Cohort"]
-];
+const SEED = [];
 const PRIVATE_SEED_MEMBERS = SEED.map((m, i) => ({
   id: 'priv-' + (i + 1), name: m[0], phone: m[1], regNo: m[2], section: m[3] || N, mpesaCode: '', status: 'Registration Fee Required'
 }));
@@ -574,12 +554,8 @@ const IMPACT_STORIES = [
   { pillar: "Micro-Contribution Solidarity", title: "10 / 20 / 30 / 50 KSH Solidarity Challenges", body: "Making giving accessible to every comrade through small, consistent micro-contributions that pool into meaningful support for outreach drives and fellow members.", outcome: "Focus: Inclusive Student Solidarity" }
 ];
 
-const DEFAULT_OFFICE_PINS = {
-  "Chairperson": "1591", "Vice Chairperson": "4377", "Secretary General": "2840", "Treasurer": "5192",
-  "Organizing Secretary": "6724", "Welfare & Mentorship Coordinator": "7418", "Publicity & Media Lead": "8305",
-  "Fundraising & Partnerships Lead": "9163", "Environmental & Outreach Lead": "3582", "Club Patron": "9901"
-};
-const CHAIR_MASTER_PIN = "2026";
+const DEFAULT_OFFICE_PINS = {};
+const CHAIR_MASTER_PIN = "";
 const UNISSUED_PIN_SENTINEL = "__CHAIR_ISSUED_ONLY__";
 
 const KEYS = {
@@ -660,6 +636,11 @@ function closeExecWorkspaceModal() { document.getElementById('execWorkspaceModal
 
 document.getElementById('execPinLoginForm').addEventListener('submit', function (e) {
   e.preventDefault();
+  const fb = document.getElementById('execLoginFeedback');
+  fb.style.display = 'block';
+  fb.className = 'notice-box notice-warn';
+  fb.textContent = 'Executive sign-in is temporarily offline while secure server-side authentication is being deployed. Contact the Chairperson for official access arrangements.';
+  return;
   const office = document.getElementById('execOfficeSelect').value;
   const enteredPin = document.getElementById('execOfficePinInput').value.trim();
   const fb = document.getElementById('execLoginFeedback');
@@ -781,6 +762,12 @@ function queueChairAndTreasurerApproval(member, mpesaCode, feeOption) {
 
 document.getElementById('joinForm').addEventListener('submit', function (e) {
   e.preventDefault();
+  const unavailable = document.getElementById('joinFeedback');
+  unavailable.style.display = 'block';
+  unavailable.className = 'notice-box notice-warn';
+  unavailable.textContent = 'Online registration is temporarily unavailable while the secure shared membership service is being connected. Please contact the Club office for registration assistance.';
+  document.getElementById('instantRegCard').classList.remove('show');
+  return;
   const name = document.getElementById('joinName').value.trim();
   const adm = document.getElementById('joinRegAdm').value.trim().toUpperCase();
   const phone = document.getElementById('joinPhone').value.trim();
@@ -840,6 +827,11 @@ function copyInstantReg() {
 /* ---------- Self-service verification ---------- */
 function runSelfVerify(e) {
   e.preventDefault();
+  const unavailable = document.getElementById('selfVerifyResult');
+  unavailable.style.display = 'block';
+  unavailable.className = 'notice-box notice-warn';
+  unavailable.textContent = 'Online membership verification is temporarily unavailable while the secure shared membership service is being connected. Please contact the Club office for assistance.';
+  return false;
   const q = document.getElementById('selfVerifyQuery').value.trim().toLowerCase();
   const resBox = document.getElementById('selfVerifyResult');
   resBox.style.display = 'block';
