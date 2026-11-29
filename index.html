@@ -365,7 +365,7 @@ footer p{margin:5px 0;color:#c8d9cb;font-size:.9rem}
     <div class="card portal-box">
       <div id="loginPanel">
         <h3>Executive Sign In</h3>
-        <p class="muted">Enter the Chairperson demo PIN to open this local preview.</p>
+        <p class="muted">Executive access is temporarily locked while secure authentication is being deployed.</p>
 
         <form id="loginForm">
           <div class="field">
@@ -376,7 +376,7 @@ footer p{margin:5px 0;color:#c8d9cb;font-size:.9rem}
         </form>
 
         <div id="loginFeedback" class="feedback" role="status" aria-live="polite"></div>
-        <p class="help">Demo PIN: <strong>2026</strong>. Change this before any real deployment. This is not secure authentication.</p>
+        <p class="help">Security notice: Executive sign-in is disabled until the central authentication service is deployed and tested.</p>
       </div>
 
       <div id="workspace" class="hidden">
@@ -463,7 +463,7 @@ footer p{margin:5px 0;color:#c8d9cb;font-size:.9rem}
 
   const $ = id => document.getElementById(id);
   const STORAGE_KEY = "shareASmileCleanSiteV1";
-  const DEMO_PIN = "2026";
+  const DEMO_PIN = "__DISABLED_UNTIL_SECURE_AUTH_IS_DEPLOYED__";
   const emptyState = {members:[], reports:[], announcements:[]};
 
   function loadState(){
