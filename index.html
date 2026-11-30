@@ -3,39 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Share a Smile Charity Club — Laikipia University | Serving All 47 Counties of Kenya</title>
-  <meta name="description" content="Official website & Executive Portal for Share a Smile Charity Club at Laikipia University. Serving communities across all 47 counties of Kenya." />
-
-  <!-- Inline Official Logo Favicon (3-Color Palette: Deep Forest Green, Warm Gold, Crisp Cream) -->
-  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='58' fill='%23FAF8F5' stroke='%23D97706' stroke-width='4'/%3E%3Cpath d='M25 56 A 35 35 0 1 1 95 56' fill='none' stroke='%23F59E0B' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M60 66 C44 54 37 42 45 34 C51 28 57 32 60 37 C63 32 69 28 75 34 C83 42 76 54 60 66 Z' fill='%23114232'/%3E%3Cpath d='M52 46 Q60 54 68 46' stroke='%23FAF8F5' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3Cpath d='M22 62 C20 84 36 100 58 104 C50 93 47 81 49 69 Z' fill='%23D97706'/%3E%3Cpath d='M98 62 C100 84 84 100 62 104 C70 93 73 81 71 69 Z' fill='%23114232'/%3E%3C/svg%3E" />
-
-  <!-- Google Fonts -->
+  <title>Share a Smile Charity Club • Laikipia University</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,600;0,700;0,800;1,700&display=swap" rel="stylesheet" />
-
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 230'%3E%3Ccircle cx='120' cy='96' r='68' fill='none' stroke='%23D97706' stroke-width='8'/%3E%3Cpath d='M120 72c-16-24-52-14-52 14 0 23 30 41 52 58 22-17 52-35 52-58 0-28-36-38-52-14z' fill='%23E63946'/%3E%3Cpath d='M120 152c-22-22-56-16-62 6 18 8 42 4 62-6z' fill='%23114232'/%3E%3Cpath d='M120 152c22-22 56-16 62 6-18 8-42 4-62-6z' fill='%23114232'/%3E%3C/svg%3E" />
   <style>
-    /* ==================== STRICT 3-COLOR INSTITUTIONAL PALETTE ==================== */
+    /* =========================================================================
+       OFFICIAL 3-COLOR INSTITUTIONAL PALETTE
+       Primary: Deep Forest Green (#114232)
+       Secondary Accent: Warm Gold (#D97706 / #F59E0B)
+       Neutral Surface: Crisp Cream & Off-White (#FAF8F5 / #FFFFFF)
+       Coral Red (#E63946) reserved strictly inside the official SVG emblem
+       ========================================================================= */
     :root {
       --forest: #114232;
       --forest-dark: #0b2d22;
-      --forest-soft: #eef5f1;
-      --forest-border: #c6ddd2;
+      --forest-soft: rgba(17, 66, 50, 0.08);
+      --forest-border: rgba(17, 66, 50, 0.22);
+
       --gold: #D97706;
       --gold-bright: #F59E0B;
-      --gold-soft: #fef6e7;
-      --gold-border: #f3d19e;
+      --gold-soft: rgba(217, 119, 6, 0.11);
+      --gold-border: rgba(217, 119, 6, 0.32);
+
       --cream: #FAF8F5;
       --white: #FFFFFF;
-      --ink: #111827;
-      --muted: #4b5563;
-      --border: #e5e7eb;
-      --shadow-sm: 0 2px 8px rgba(17, 66, 50, 0.06);
-      --shadow-md: 0 10px 25px rgba(17, 66, 50, 0.10);
+      --ink: #11241D;
+      --muted: #4B5E56;
+      --border: #E4DDD0;
+      --shadow-sm: 0 4px 14px rgba(17, 66, 50, 0.06);
+      --shadow-md: 0 12px 28px rgba(17, 66, 50, 0.10);
       --shadow-lg: 0 22px 48px rgba(17, 66, 50, 0.16);
-      --radius-md: 14px;
-      --radius-lg: 20px;
-      --radius-xl: 28px;
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
     }
 
     *, *::before, *::after {
@@ -46,19 +48,14 @@
 
     html {
       scroll-behavior: smooth;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      color: var(--ink);
-      background-color: var(--cream);
-      line-height: 1.55;
     }
 
     body {
-      overflow-x: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background-color: var(--cream);
-    }
-
-    h1, h2, h3, h4, .font-display {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
     }
 
     a {
@@ -70,80 +67,82 @@
       font-family: inherit;
     }
 
-    .container {
-      width: 100%;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
     .hidden {
       display: none !important;
     }
 
-    /* Subtle 3-Color Surface Accents */
-    .surface-cream {
-      background-color: var(--cream);
-      background-image:
-        radial-gradient(at 8% 12%, rgba(217, 119, 6, 0.08) 0px, transparent 48%),
-        radial-gradient(at 92% 86%, rgba(17, 66, 50, 0.07) 0px, transparent 50%);
-    }
-
-    .top-accent-strip {
-      height: 5px;
+    .container {
       width: 100%;
-      background: linear-gradient(90deg, var(--forest) 0%, var(--gold-bright) 50%, var(--forest) 100%);
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 20px;
     }
 
-    /* ==================== BUTTONS & BADGES ==================== */
+    /* Deadline Top Strip */
+    .deadline-bar {
+      background: var(--forest);
+      color: var(--white);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 10px 16px;
+      text-align: center;
+      border-bottom: 2px solid var(--gold-bright);
+    }
+
+    .deadline-bar strong {
+      color: var(--gold-bright);
+    }
+
+    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 13px 22px;
-      border-radius: var(--radius-md);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-weight: 800;
+      padding: 12px 20px;
+      border-radius: 14px;
       font-size: 0.9rem;
-      border: 2px solid transparent;
+      font-weight: 700;
+      border: 1.5px solid transparent;
       cursor: pointer;
-      transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
     }
 
-    .btn:hover {
-      transform: translateY(-2px);
+    .btn:active {
+      transform: scale(0.98);
     }
 
     .btn-forest {
       background: var(--forest);
       color: var(--white);
-      box-shadow: 0 8px 18px rgba(17, 66, 50, 0.22);
+      box-shadow: var(--shadow-sm);
     }
 
     .btn-forest:hover {
       background: var(--forest-dark);
+      box-shadow: var(--shadow-md);
     }
 
     .btn-gold {
-      background: var(--gold-bright);
-      color: var(--forest-dark);
-      box-shadow: 0 8px 18px rgba(217, 119, 6, 0.22);
+      background: var(--gold);
+      color: var(--white);
+      box-shadow: var(--shadow-sm);
     }
 
     .btn-gold:hover {
-      background: var(--gold);
-      color: var(--white);
+      background: #b86204;
+      box-shadow: var(--shadow-md);
     }
 
     .btn-outline-forest {
       background: var(--white);
       color: var(--forest);
-      border-color: var(--forest);
+      border-color: var(--forest-border);
     }
 
     .btn-outline-forest:hover {
       background: var(--forest-soft);
+      border-color: var(--forest);
     }
 
     .btn-outline-gold {
@@ -154,48 +153,50 @@
 
     .btn-outline-gold:hover {
       background: var(--gold-soft);
+      border-color: var(--gold);
     }
 
+    /* Badges */
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 6px 14px;
+      gap: 6px;
+      padding: 5px 12px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 800;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
+      border: 1px solid transparent;
     }
 
     .badge-forest {
       background: var(--forest-soft);
       color: var(--forest);
-      border: 1px solid var(--forest-border);
+      border-color: var(--forest-border);
     }
 
     .badge-gold {
       background: var(--gold-soft);
       color: var(--gold);
-      border: 1px solid var(--gold-border);
+      border-color: var(--gold-border);
     }
 
-    /* ==================== STICKY NAVBAR ==================== */
-    .navbar {
+    /* Sticky Header */
+    .site-header {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(255, 255, 255, 0.97);
+      background: rgba(250, 248, 245, 0.95);
       backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--gold-border);
-      box-shadow: var(--shadow-sm);
+      border-bottom: 1px solid var(--border);
     }
 
     .nav-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 76px;
+      min-height: 76px;
       gap: 14px;
     }
 
@@ -203,51 +204,47 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      min-width: 0;
     }
 
-    .brand-emblem-box {
-      width: 50px;
-      height: 50px;
+    .brand-mark-box {
+      width: 48px;
+      height: 48px;
       border-radius: 14px;
-      background: var(--cream);
-      border: 2px solid var(--gold);
+      background: var(--white);
+      border: 1.5px solid var(--gold-border);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 2px;
-      overflow: hidden;
+      padding: 4px;
+      box-shadow: var(--shadow-sm);
       flex-shrink: 0;
     }
 
-    .brand-emblem-box img,
-    .brand-emblem-box svg {
+    .brand-mark-box img,
+    .brand-mark-box svg {
       width: 100%;
       height: 100%;
       object-fit: contain;
     }
 
     .brand-title {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.96rem;
       font-weight: 800;
-      font-size: 1.12rem;
-      line-height: 1.1;
-      display: block;
       color: var(--forest);
+      line-height: 1.15;
     }
 
     .brand-sub {
       font-size: 0.72rem;
-      font-weight: 700;
-      font-style: italic;
+      font-weight: 600;
       color: var(--gold);
-      display: block;
-      margin-top: 3px;
     }
 
     .nav-links {
-      display: flex;
+      display: none;
       align-items: center;
-      gap: 18px;
+      gap: 22px;
       font-size: 0.86rem;
       font-weight: 700;
       color: var(--muted);
@@ -258,108 +255,119 @@
     }
 
     .nav-actions {
-      display: flex;
+      display: none;
       align-items: center;
       gap: 10px;
     }
 
     .mobile-toggle {
-      display: none;
-      background: var(--gold-soft);
-      border: 1px solid var(--gold-border);
-      color: var(--forest);
-      padding: 10px 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--forest);
+      font-size: 1.15rem;
       font-weight: 800;
       cursor: pointer;
     }
 
     .mobile-drawer {
       background: var(--white);
-      border-bottom: 2px solid var(--gold-border);
+      border-bottom: 1px solid var(--border);
       padding: 16px 20px 22px;
+    }
+
+    .mobile-drawer-links {
       display: flex;
       flex-direction: column;
+      gap: 12px;
+      font-weight: 700;
+      color: var(--forest);
+      margin-bottom: 14px;
+    }
+
+    .mobile-drawer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
-    .mobile-drawer a {
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-weight: 700;
-      color: var(--ink);
-      background: var(--cream);
+    @media (min-width: 920px) {
+      .nav-links, .nav-actions {
+        display: flex;
+      }
+      .mobile-toggle, .mobile-drawer {
+        display: none !important;
+      }
     }
 
-    /* ==================== HERO SECTION ==================== */
-    .hero {
-      padding: 48px 0 68px;
-      border-bottom: 1px solid var(--gold-border);
+    /* Hero Section */
+    .hero-section {
+      padding: 46px 0 58px;
+      background:
+        radial-gradient(circle at 88% 12%, rgba(217, 119, 6, 0.11), transparent 42%),
+        radial-gradient(circle at 12% 88%, rgba(17, 66, 50, 0.08), transparent 45%),
+        var(--cream);
+      border-bottom: 1px solid var(--border);
     }
 
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.25fr 0.95fr;
-      gap: 38px;
+      grid-template-columns: 1fr;
+      gap: 36px;
       align-items: center;
     }
 
-    .hero-badge {
+    @media (min-width: 920px) {
+      .hero-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+      }
+    }
+
+    .deadline-pill {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 16px;
+      gap: 8px;
+      padding: 7px 14px;
       border-radius: 999px;
       background: var(--white);
       border: 1.5px solid var(--gold-border);
-      color: var(--forest);
       font-size: 0.78rem;
       font-weight: 800;
+      color: var(--forest);
+      margin-bottom: 16px;
       box-shadow: var(--shadow-sm);
+    }
+
+    .deadline-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .hero-heading {
+      font-size: clamp(2.1rem, 4.3vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      color: var(--forest);
       margin-bottom: 16px;
     }
 
-    .pulse-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--gold);
-      display: inline-block;
-      animation: pulseRing 1.8s infinite;
-    }
-
-    @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.65); }
-      70% { box-shadow: 0 0 0 9px rgba(217, 119, 6, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); }
-    }
-
-    .hero-motto {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-style: italic;
-      font-weight: 800;
-      font-size: 1.1rem;
-      color: var(--gold);
-      margin-bottom: 10px;
-    }
-
-    .hero-title {
-      font-size: clamp(2.05rem, 4vw, 3.2rem);
-      font-weight: 800;
-      line-height: 1.13;
-      letter-spacing: -0.02em;
-      color: var(--forest);
-      margin-bottom: 18px;
-    }
-
-    .hero-title span {
+    .hero-heading span {
       color: var(--gold);
     }
 
-    .hero-desc {
+    .hero-copy {
       font-size: 1.02rem;
       color: var(--muted);
-      max-width: 620px;
+      max-width: 610px;
       margin-bottom: 24px;
     }
 
@@ -367,1956 +375,1249 @@
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 28px;
+      margin-bottom: 26px;
     }
 
     .hero-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      max-width: 540px;
+      gap: 12px;
+      max-width: 560px;
     }
 
-    .stat-card {
+    .stat-box {
       background: var(--white);
+      border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 14px 16px;
-      border: 1.5px solid var(--forest-border);
+      padding: 14px;
       box-shadow: var(--shadow-sm);
     }
 
-    .stat-card.gold {
-      border-color: var(--gold-border);
-    }
-
     .stat-num {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.2rem;
       font-weight: 800;
-      font-size: 1.65rem;
-      line-height: 1.1;
       color: var(--forest);
     }
 
-    .stat-card.gold .stat-num {
+    .stat-num.gold {
       color: var(--gold);
     }
 
     .stat-label {
-      font-size: 0.76rem;
+      font-size: 0.7rem;
       font-weight: 700;
       color: var(--muted);
-      margin-top: 4px;
-    }
-
-    /* Hero Crest Card */
-    .crest-card {
-      background: var(--white);
-      border-radius: var(--radius-xl);
-      padding: 20px;
-      border: 2px solid var(--gold-border);
-      box-shadow: var(--shadow-lg);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .crest-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 6px;
-      background: linear-gradient(90deg, var(--forest), var(--gold-bright));
-    }
-
-    .crest-preview-frame {
-      background: var(--cream);
-      border: 1px solid var(--gold-border);
-      border-radius: 18px;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 14px;
-    }
-
-    .crest-preview-frame svg,
-    .crest-preview-frame img {
-      width: 100%;
-      max-width: 330px;
-      max-height: 320px;
-      height: auto;
-      object-fit: contain;
-    }
-
-    .bulletin-box {
-      background: var(--forest);
-      color: var(--white);
-      border-radius: 16px;
-      padding: 16px 18px;
-    }
-
-    .bulletin-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.7rem;
-      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--gold-bright);
-      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+      margin-top: 2px;
     }
 
-    /* ==================== SECTIONS & GRIDS ==================== */
-    .section {
-      padding: 70px 0;
-    }
-
-    .section-white {
+    /* Official Logo Card */
+    .logo-showcase-card {
       background: var(--white);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .section-header {
-      max-width: 720px;
-      margin: 0 auto 42px;
+      border: 1.5px solid var(--gold-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
       text-align: center;
     }
 
-    .section-header.left {
-      margin-left: 0;
-      text-align: left;
+    .logo-frame {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 290px;
+    }
+
+    .logo-frame svg.full-lockup-svg {
+      width: 100%;
+      max-width: 310px;
+      height: auto;
+      display: block;
+    }
+
+    .logo-frame img.custom-logo-img {
+      max-width: 100%;
+      max-height: 270px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+
+    .logo-caption {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--forest);
+    }
+
+    .logo-caption span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .logo-upload-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Sections */
+    .section {
+      padding: 62px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section.white-bg {
+      background: var(--white);
+    }
+
+    .section-head {
+      max-width: 680px;
+      margin-bottom: 32px;
     }
 
     .section-title {
-      font-size: clamp(1.7rem, 3vw, 2.35rem);
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
       font-weight: 800;
       color: var(--forest);
-      margin: 12px 0;
-      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-top: 8px;
+      margin-bottom: 10px;
     }
 
-    .section-desc {
+    .section-sub {
+      font-size: 0.95rem;
       color: var(--muted);
-      font-size: 0.98rem;
     }
 
-    /* 5 Core Values */
+    /* 5 Core Values Grid */
     .values-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 16px;
     }
 
     .value-card {
-      border-radius: var(--radius-lg);
-      padding: 22px 16px;
-      text-align: center;
-      border: 1.5px solid var(--forest-border);
       background: var(--cream);
-      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
     }
 
-    .value-card.gold {
-      border-color: var(--gold-border);
-      background: var(--white);
+    .value-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold);
     }
 
-    .value-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
+    .value-index {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
       background: var(--forest);
       color: var(--white);
-      font-size: 1.25rem;
+      font-size: 0.8rem;
       font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 0 auto 12px;
+      margin-bottom: 12px;
     }
 
-    .value-card.gold .value-icon {
-      background: var(--gold);
-      color: var(--white);
-    }
-
-    .value-card h3 {
-      font-size: 0.95rem;
+    .value-title {
+      font-size: 1.02rem;
       font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
       color: var(--forest);
       margin-bottom: 6px;
     }
 
-    .value-card.gold h3 {
-      color: var(--gold);
-    }
-
-    .value-card p {
-      font-size: 0.8rem;
+    .value-desc {
+      font-size: 0.84rem;
       color: var(--muted);
     }
 
-    /* Nationwide Drives */
-    .drives-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 20px;
+    /* Private Verification Card (Search Only — Zero Public Member List) */
+    .verify-box {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--cream);
+      border: 1.5px solid var(--forest-border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
     }
 
-    .drive-card {
-      background: var(--white);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      border: 1.5px solid var(--gold-border);
-      box-shadow: var(--shadow-sm);
+    .verify-form-row {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
     }
 
-    .drive-card h3 {
-      font-size: 1.08rem;
-      font-weight: 800;
-      color: var(--forest);
-      margin: 12px 0 8px;
+    @media (min-width: 640px) {
+      .verify-form-row {
+        flex-direction: row;
+      }
     }
 
-    .drive-card p {
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
-
-    .drive-footer {
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .field-label {
+      display: block;
       font-size: 0.78rem;
       font-weight: 800;
       color: var(--forest);
+      margin-bottom: 6px;
     }
 
-    /* Leadership Grid */
-    .leaders-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-    }
-
-    .leader-card {
-      border-radius: var(--radius-xl);
-      padding: 28px 22px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-      box-shadow: var(--shadow-md);
-      border: 1.5px solid var(--forest-border);
-      background: var(--cream);
-    }
-
-    .leader-card.gold {
-      border-color: var(--gold-border);
+    .field-input, .field-select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
       background: var(--white);
-    }
-
-    .leader-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 6px;
-      background: var(--forest);
-    }
-
-    .leader-card.gold::before {
-      background: var(--gold-bright);
-    }
-
-    .leader-avatar {
-      width: 74px;
-      height: 74px;
-      border-radius: 20px;
-      background: var(--forest);
-      color: var(--white);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-weight: 800;
-      font-size: 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 14px;
-    }
-
-    .leader-card.gold .leader-avatar {
-      background: var(--gold-bright);
-      color: var(--forest-dark);
-    }
-
-    .leader-role-pill {
-      display: inline-block;
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      background: var(--forest);
-      color: var(--white);
-      margin-bottom: 10px;
-    }
-
-    .leader-card.gold .leader-role-pill {
-      background: var(--gold-soft);
-      color: var(--gold);
-      border: 1px solid var(--gold-border);
-    }
-
-    /* ==================== PRIVATE SEARCH-ONLY VERIFICATION ==================== */
-    .verify-box {
-      max-width: 780px;
-      margin: 0 auto;
-      background: var(--white);
-      border-radius: var(--radius-xl);
-      padding: 32px;
-      border: 2px solid var(--gold-border);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .verify-form {
-      display: flex;
-      gap: 12px;
-    }
-
-    .verify-input {
-      flex: 1;
-      padding: 15px 18px;
-      border-radius: var(--radius-md);
-      border: 2px solid var(--forest-border);
-      background: var(--cream);
-      font-size: 0.96rem;
-      font-weight: 600;
       color: var(--ink);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.16s ease;
     }
 
-    .verify-input:focus {
-      outline: none;
-      background: var(--white);
+    .field-input:focus, .field-select:focus {
       border-color: var(--forest);
     }
 
-    .chip-row {
+    .sample-hint-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 10px;
       margin-top: 14px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
+      color: var(--muted);
     }
 
     .chip-btn {
-      padding: 6px 12px;
-      border-radius: 10px;
+      padding: 6px 11px;
+      border-radius: 999px;
       border: 1px solid var(--gold-border);
-      background: var(--gold-soft);
+      background: var(--white);
       color: var(--forest);
+      font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
     }
 
     .chip-btn:hover {
-      background: var(--gold-bright);
-      color: var(--forest-dark);
+      background: var(--gold-soft);
+      border-color: var(--gold);
     }
 
-    .privacy-note-banner {
-      margin-top: 18px;
-      padding: 14px 16px;
-      border-radius: 14px;
-      background: var(--forest-soft);
-      border: 1px solid var(--forest-border);
-      font-size: 0.82rem;
-      color: var(--forest);
-      font-weight: 600;
+    /* Quick-Confirm Collapsible Panel */
+    .quick-confirm-box {
+      margin-top: 20px;
+      background: var(--white);
+      border: 1.5px solid var(--gold-border);
+      border-radius: var(--radius-md);
+      padding: 20px;
     }
 
-    /* ==================== NATIONWIDE REGISTRATION FORM ==================== */
-    .reg-grid {
+    /* Registration & Treasurer Payment Grid */
+    .two-col-grid {
       display: grid;
-      grid-template-columns: 0.95fr 1.3fr;
-      gap: 36px;
+      grid-template-columns: 1fr;
+      gap: 28px;
       align-items: start;
     }
 
-    .benefit-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 16px;
-      border-radius: 14px;
-      background: var(--forest-soft);
-      border: 1px solid var(--forest-border);
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--forest);
-      margin-bottom: 12px;
+    @media (min-width: 960px) {
+      .two-col-grid {
+        grid-template-columns: 1.18fr 0.82fr;
+      }
     }
 
-    .benefit-item.gold {
-      background: var(--gold-soft);
-      border-color: var(--gold-border);
-      color: var(--ink);
-    }
-
-    .benefit-check {
-      width: 28px;
-      height: 28px;
-      border-radius: 9px;
-      background: var(--forest);
-      color: var(--white);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      flex-shrink: 0;
-    }
-
-    .benefit-item.gold .benefit-check {
-      background: var(--gold);
-    }
-
-    .form-card {
-      background: var(--cream);
-      border-radius: var(--radius-xl);
-      padding: 28px;
-      border: 2px solid var(--forest-border);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .form-card-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 16px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--gold-border);
-    }
-
-    .form-row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-
-    .form-row-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 0.7rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--forest);
-      margin-bottom: 6px;
-    }
-
-    .field-input {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: 1.5px solid #d1d5db;
+    .panel-card {
       background: var(--white);
-      font-size: 0.88rem;
-      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
     }
 
-    .field-input:focus {
-      outline: none;
-      border-color: var(--forest);
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
     }
 
-    /* ==================== SUPPORT & M-PESA SECTION ==================== */
-    .support-section {
+    @media (min-width: 600px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .col-span-2 {
+        grid-column: span 2;
+      }
+    }
+
+    /* Treasurer M-Pesa Box */
+    .mpesa-box {
       background: var(--forest);
       color: var(--white);
-      padding: 70px 0;
-      border-top: 4px solid var(--gold-bright);
-    }
-
-    .support-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 36px;
-      align-items: center;
-    }
-
-    .mpesa-box {
-      background: rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      margin-bottom: 18px;
       border: 1.5px solid var(--gold-bright);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      margin-top: 20px;
-    }
-
-    .mpesa-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--forest-dark);
-      padding: 16px;
-      border-radius: 14px;
-      margin-top: 10px;
     }
 
     .mpesa-number {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 1.7rem;
+      font-size: 1.65rem;
       font-weight: 800;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       color: var(--gold-bright);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
-    .kes-card {
-      background: var(--white);
-      color: var(--ink);
-      border-radius: var(--radius-xl);
-      padding: 28px;
-      border: 2px solid var(--gold-border);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .kes-presets {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin: 16px 0;
-    }
-
-    .kes-btn {
-      padding: 10px 8px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: var(--cream);
-      color: var(--forest);
-      font-weight: 800;
-      font-size: 0.84rem;
-      cursor: pointer;
-    }
-
-    .kes-btn.active {
-      background: var(--forest);
-      color: var(--white);
-      border-color: var(--forest);
-    }
-
-    .kes-slider {
-      width: 100%;
-      accent-color: var(--forest);
-      margin: 10px 0 18px;
-      cursor: pointer;
-    }
-
-    .kes-impact-box {
-      border-radius: 16px;
-      padding: 16px;
-      background: var(--gold-soft);
-      border: 1.5px solid var(--gold-border);
-    }
-
-    /* ==================== FOOTER ==================== */
-    .footer {
-      background: var(--forest-dark);
-      color: #e5e7eb;
-      padding: 54px 0 34px;
-      border-top: 4px solid var(--gold);
-    }
-
-    .footer-grid {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr;
-      gap: 34px;
-      padding-bottom: 34px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-    }
-
-    .footer-brand {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 14px;
-    }
-
-    .footer-logo-box {
-      width: 92px;
-      height: 92px;
-      border-radius: 18px;
-      background: var(--cream);
-      border: 2px solid var(--gold-bright);
-      padding: 4px;
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-
-    .footer-logo-box svg,
-    .footer-logo-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    .footer-list {
-      list-style: none;
+    .steps-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      font-size: 0.86rem;
-      margin-top: 12px;
+      margin-top: 14px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--gold);
+      color: var(--white);
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Leadership Grid */
+    .leaders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .leader-card {
+      background: var(--cream);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .leader-card.highlight {
+      border-color: var(--gold-border);
+      background: var(--white);
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--forest-dark);
+      color: var(--white);
+      padding: 40px 0 28px;
+    }
+
+    .footer-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .footer-bottom {
-      padding-top: 20px;
+      padding-top: 18px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 12px;
       font-size: 0.78rem;
-      color: #d1d5db;
+      color: rgba(255, 255, 255, 0.75);
     }
 
-    /* ==================== MODALS & DIGITAL PASS ==================== */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 50;
-      background: rgba(11, 45, 34, 0.72);
-      backdrop-filter: blur(5px);
+      z-index: 60;
+      background: rgba(11, 45, 34, 0.66);
+      backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      overflow-y: auto;
     }
 
     .modal-card {
-      background: var(--white);
-      border-radius: var(--radius-xl);
       width: 100%;
-      max-width: 540px;
+      max-width: 550px;
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--gold-border);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
       max-height: 92vh;
       overflow-y: auto;
-      padding: 28px;
-      position: relative;
-      border: 2px solid var(--gold-bright);
-      box-shadow: var(--shadow-lg);
-      animation: popScale 0.2s ease-out;
     }
 
-    .modal-card.wide {
-      max-width: 1040px;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-    }
-
-    @keyframes popScale {
-      from { opacity: 0; transform: scale(0.96) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 16px;
-      right: 16px;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: none;
-      background: var(--cream);
-      color: var(--forest);
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    /* Official Digital Membership Pass */
-    .digital-pass {
-      border-radius: 22px;
-      background: linear-gradient(145deg, var(--forest) 0%, var(--forest-dark) 100%);
+    .modal-header {
+      background: var(--forest);
       color: var(--white);
-      padding: 22px;
-      border: 2px solid var(--gold-bright);
-      position: relative;
-      overflow: hidden;
-      margin: 18px 0;
-    }
-
-    .digital-pass::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 5px;
-      background: var(--gold-bright);
-    }
-
-    .pass-top {
+      padding: 18px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
     }
 
-    .pass-logo {
-      width: 52px;
-      height: 52px;
+    .modal-body {
+      padding: 22px;
+    }
+
+    .verified-banner {
+      background: var(--forest-soft);
+      border: 1.5px solid var(--forest);
       border-radius: 14px;
-      background: var(--cream);
-      border: 2px solid var(--gold-bright);
-      padding: 2px;
-      flex-shrink: 0;
-      overflow: hidden;
+      padding: 14px 16px;
+      margin-bottom: 16px;
     }
 
-    .pass-logo svg,
-    .pass-logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    .pass-id-badge {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    .verified-banner-title {
+      font-size: 1rem;
       font-weight: 800;
-      font-size: 0.84rem;
-      padding: 6px 12px;
-      border-radius: 10px;
-      background: rgba(245, 158, 11, 0.18);
-      color: var(--gold-bright);
-      border: 1px solid var(--gold-bright);
+      color: var(--forest);
+      letter-spacing: 0.02em;
+    }
+
+    .digital-pass-card {
+      background: linear-gradient(135deg, var(--forest) 0%, var(--forest-dark) 100%);
+      color: var(--white);
+      border-radius: 18px;
+      padding: 20px;
+      border: 1.5px solid var(--gold-bright);
+      margin-bottom: 16px;
     }
 
     .pass-meta-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      background: rgba(255, 255, 255, 0.08);
-      padding: 12px;
-      border-radius: 14px;
-      margin: 14px 0;
-    }
-
-    /* Executive Portal Styles */
-    .exec-topbar {
-      background: var(--forest);
-      color: var(--white);
-      padding: 18px 24px;
-      border-bottom: 3px solid var(--gold-bright);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .exec-body {
-      padding: 24px;
-      overflow-y: auto;
-      background: var(--cream);
-    }
-
-    .exec-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding-bottom: 14px;
-      margin-bottom: 20px;
-      border-bottom: 1px solid var(--gold-border);
-    }
-
-    .exec-tab-btn {
-      padding: 9px 16px;
-      border-radius: 12px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      border: 1.5px solid var(--gold-border);
-      background: var(--white);
-      color: var(--forest);
-      cursor: pointer;
-    }
-
-    .exec-tab-btn.active {
-      background: var(--forest);
-      color: var(--white);
-      border-color: var(--forest);
-    }
-
-    .exec-panel-box {
-      background: var(--white);
-      border-radius: 18px;
-      padding: 18px;
-      border: 1.5px solid var(--gold-border);
-      margin-bottom: 16px;
-    }
-
-    .exec-table-wrap {
-      max-height: 310px;
-      overflow-y: auto;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: var(--white);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
       font-size: 0.8rem;
-      text-align: left;
     }
 
-    th {
-      background: var(--gold-soft);
-      color: var(--forest);
-      padding: 10px 12px;
-      font-weight: 800;
-      position: sticky;
-      top: 0;
-    }
-
-    td {
-      padding: 9px 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    .pin-chip {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-weight: 800;
-      font-size: 0.78rem;
-      padding: 4px 10px;
-      border-radius: 8px;
-      background: var(--forest-soft);
-      color: var(--forest);
-      border: 1px solid var(--forest-border);
+    .pass-meta-label {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold-bright);
+      font-weight: 700;
     }
 
     /* Toast */
     .toast {
       position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 60;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
       background: var(--forest);
       color: var(--white);
-      border: 2px solid var(--gold-bright);
-      padding: 12px 22px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 800;
+      border: 1.5px solid var(--gold-bright);
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 0.84rem;
+      font-weight: 700;
       box-shadow: var(--shadow-lg);
-    }
-
-    /* ==================== RESPONSIVE BREAKPOINTS ==================== */
-    @media (max-width: 1024px) {
-      .nav-links, .nav-actions { display: none; }
-      .mobile-toggle { display: inline-flex; }
-      .hero-grid, .reg-grid, .support-grid { grid-template-columns: 1fr; }
-      .values-grid { grid-template-columns: repeat(3, 1fr); }
-      .drives-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    @media (max-width: 720px) {
-      .leaders-grid, .footer-grid { grid-template-columns: 1fr; }
-      .values-grid, .drives-grid { grid-template-columns: 1fr 1fr; }
-      .verify-form, .form-row-2, .form-row-3 { grid-template-columns: 1fr; flex-direction: column; }
-      .kes-presets { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    @media (max-width: 460px) {
-      .values-grid, .drives-grid, .hero-stats { grid-template-columns: 1fr; }
+      max-width: 360px;
     }
 
     @media print {
-      body * { visibility: hidden; }
-      #printable-pass-area, #printable-pass-area * { visibility: visible; }
-      #printable-pass-area {
-        position: fixed;
-        top: 10%;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 440px;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+      body * {
+        visibility: hidden;
       }
-      .no-print { display: none !important; }
+      #printable-pass-zone, #printable-pass-zone * {
+        visibility: visible;
+      }
+      #printable-pass-zone {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+      }
     }
   </style>
 </head>
 <body>
+  <!-- =========================================================================
+       SHARED OFFICIAL EMBLEM & FULL LOCKUP SVG DEFINITIONS
+       Golden sun halo with 7 rays, smiling coral-red heart, two green leaves,
+       cupped golden-amber and forest-green hands, dark green 'LAIKIPIA UNIVERSITY'
+       ribbon, 'One Smile, One Heart, One Community.', and five values:
+       KINDNESS • HOPE • UNITY • COMPASSION • SERVICE
+       ========================================================================= -->
+  <svg width="0" height="0" style="position: absolute; overflow: hidden;" aria-hidden="true">
+    <defs>
+      <!-- Emblem Mark (#sas-official-logo) -->
+      <g id="sas-official-logo">
+        <!-- 7 Golden Sun Rays -->
+        <line x1="120" y1="8" x2="120" y2="23" stroke="#F59E0B" stroke-width="5" stroke-linecap="round" />
+        <line x1="74" y1="19" x2="82" y2="32" stroke="#F59E0B" stroke-width="5" stroke-linecap="round" />
+        <line x1="166" y1="19" x2="158" y2="32" stroke="#F59E0B" stroke-width="5" stroke-linecap="round" />
+        <line x1="39" y1="49" x2="52" y2="58" stroke="#F59E0B" stroke-width="5" stroke-linecap="round" />
+        <line x1="201" y1="49" x2="188" y2="58" stroke="#F59E0B" stroke-width="5" stroke-linecap="round" />
+        <line x1="23" y1="90" x2="38" y2="93" stroke="#F59E0B" stroke-width="5" stroke-linecap="round" />
+        <line x1="217" y1="90" x2="202" y2="93" stroke="#F59E0B" stroke-width="5" stroke-linecap="round" />
 
-  <!-- ==================== INLINE OFFICIAL SVG EMBLEM & FULL LOCKUP ==================== -->
-  <svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">
-    <symbol id="sas-official-logo" viewBox="0 0 240 230">
-      <circle cx="120" cy="115" r="110" fill="#FAF8F5"/>
-      <path d="M 46,126 A 74,74 0 1,1 194,126" fill="none" stroke="#F59E0B" stroke-width="8.5" stroke-linecap="round"/>
-      <line x1="72" y1="90" x2="84" y2="95" stroke="#D97706" stroke-width="5.5" stroke-linecap="round"/>
-      <line x1="84" y1="68" x2="94" y2="78" stroke="#D97706" stroke-width="5.5" stroke-linecap="round"/>
-      <line x1="102" y1="54" x2="107" y2="68" stroke="#D97706" stroke-width="5.5" stroke-linecap="round"/>
-      <line x1="120" y1="49" x2="120" y2="64" stroke="#D97706" stroke-width="5.5" stroke-linecap="round"/>
-      <line x1="138" y1="54" x2="133" y2="68" stroke="#D97706" stroke-width="5.5" stroke-linecap="round"/>
-      <line x1="156" y1="68" x2="146" y2="78" stroke="#D97706" stroke-width="5.5" stroke-linecap="round"/>
-      <line x1="168" y1="90" x2="156" y2="95" stroke="#D97706" stroke-width="5.5" stroke-linecap="round"/>
+        <!-- Golden Sun Halo Arc -->
+        <path d="M 42 134 A 82 82 0 1 1 198 134" fill="none" stroke="#D97706" stroke-width="7" stroke-linecap="round" />
 
-      <path d="M120 132 C92 110 78 90 92 75 C103 64 115 71 120 79 C125 71 137 64 148 75 C162 90 148 110 120 132 Z" fill="#114232"/>
-      <path d="M101 92 Q106 85 111 92" fill="none" stroke="#FAF8F5" stroke-width="3.6" stroke-linecap="round"/>
-      <path d="M129 92 Q134 85 139 92" fill="none" stroke="#FAF8F5" stroke-width="3.6" stroke-linecap="round"/>
-      <path d="M106 104 Q120 118 134 104" fill="none" stroke="#FAF8F5" stroke-width="4" stroke-linecap="round"/>
+        <!-- Smiling Coral-Red Heart -->
+        <path d="M 120 74 C 102 47, 64 56, 64 86 C 64 112, 96 130, 120 150 C 144 130, 176 112, 176 86 C 176 56, 138 47, 120 74 Z" fill="#E63946" />
+        <path d="M 93 88 Q 100 80 107 88" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+        <path d="M 133 88 Q 140 80 147 88" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+        <path d="M 101 106 Q 120 123 139 106" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
 
-      <path d="M118 176 C117 148 99 124 72 118 C75 145 94 166 118 176 Z" fill="#114232"/>
-      <path d="M122 176 C123 148 141 124 168 118 C165 145 146 166 122 176 Z" fill="#114232"/>
+        <!-- Two Forest-Green Leaves -->
+        <path d="M 118 152 C 95 126, 56 131, 47 154 C 71 163, 98 159, 118 152 Z" fill="#114232" />
+        <path d="M 122 152 C 145 126, 184 131, 193 154 C 169 163, 142 159, 122 152 Z" fill="#114232" />
 
-      <path d="M35 132 C39 162 58 184 85 196 L111 196 C110 183 96 173 75 162 C59 154 51 143 46 128 C43 121 34 123 35 132 Z" fill="#F59E0B"/>
-      <path d="M205 132 C201 162 182 184 155 196 L129 196 C130 183 144 173 165 162 C181 154 189 143 194 128 C197 121 206 123 205 132 Z" fill="#114232"/>
-    </symbol>
+        <!-- Cupped Golden-Amber Left Hand -->
+        <path d="M 24 186 C 46 164, 84 162, 115 174 L 115 196 C 86 190, 56 195, 24 212 Z" fill="#D97706" />
 
-    <symbol id="sas-official-full-lockup" viewBox="0 0 420 415">
-      <rect x="4" y="4" width="412" height="407" rx="28" fill="#FAF8F5"/>
-      <use href="#sas-official-logo" x="90" y="6" width="240" height="225"/>
+        <!-- Cupped Forest-Green Right Hand -->
+        <path d="M 216 186 C 194 164, 156 162, 125 174 L 125 196 C 154 190, 184 195, 216 212 Z" fill="#114232" />
+      </g>
 
-      <text x="210" y="266" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, sans-serif" font-weight="800" font-size="31" letter-spacing="1">
-        <tspan fill="#D97706">SHARE A </tspan>
-        <tspan fill="#114232">SMILE</tspan>
-      </text>
+      <!-- Full Official Typography Lockup (#sas-official-full-lockup) -->
+      <g id="sas-official-full-lockup">
+        <g transform="translate(90, 6)">
+          <use href="#sas-official-logo" />
+        </g>
 
-      <text x="210" y="305" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, sans-serif" font-weight="800" font-size="32" letter-spacing="1.2">
-        <tspan fill="#114232">CHARITY </tspan>
-        <tspan fill="#D97706">CLUB</tspan>
-      </text>
+        <!-- SHARE A SMILE + Side Leaves -->
+        <path d="M 22 254 C 16 240, 4 242, 1 253 C 9 257, 16 256, 22 254 Z" fill="#114232" />
+        <path d="M 28 249 C 25 236, 15 236, 12 246 C 18 249, 24 249, 28 249 Z" fill="#114232" />
+        <text x="155" y="261" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="25" fill="#D97706">SHARE A</text>
+        <text x="262" y="261" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="25" fill="#114232">SMILE</text>
+        <path d="M 398 254 C 404 240, 416 242, 419 253 C 411 257, 404 256, 398 254 Z" fill="#114232" />
+        <path d="M 392 249 C 395 236, 405 236, 408 246 C 402 249, 396 249, 392 249 Z" fill="#114232" />
 
-      <polygon points="34,319 64,319 64,344 34,344 45,331.5" fill="#F59E0B"/>
-      <polygon points="386,319 356,319 356,344 386,344 375,331.5" fill="#F59E0B"/>
-      <rect x="60" y="317" width="300" height="29" rx="3" fill="#114232"/>
-      <text x="210" y="337" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, sans-serif" font-weight="800" font-size="16" letter-spacing="3" fill="#FFFFFF">
-        LAIKIPIA UNIVERSITY
-      </text>
+        <!-- CHARITY CLUB + Side Coral Hearts -->
+        <line x1="12" y1="288" x2="48" y2="288" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" />
+        <path d="M 66 283 C 61 275, 52 278, 52 285 C 52 291, 60 295, 66 300 C 72 295, 80 291, 80 285 C 80 278, 71 275, 66 283 Z" fill="#E63946" />
+        <text x="154" y="296" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="24" fill="#E63946">CHARITY</text>
+        <text x="256" y="296" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="24" fill="#114232">CLUB</text>
+        <path d="M 354 283 C 349 275, 340 278, 340 285 C 340 291, 348 295, 354 300 C 360 295, 368 291, 368 285 C 368 278, 359 275, 354 283 Z" fill="#E63946" />
+        <line x1="372" y1="288" x2="408" y2="288" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" />
 
-      <text x="210" y="368" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, sans-serif" font-style="italic" font-weight="700" font-size="17" fill="#D97706">
-        One Smile, One Heart, One Community.
-      </text>
+        <!-- Green Ribbon Reading LAIKIPIA UNIVERSITY -->
+        <polygon points="46,312 76,312 66,326 76,340 46,340 56,326" fill="#D97706" />
+        <rect x="74" y="311" width="272" height="30" rx="4" fill="#114232" />
+        <text x="210" y="331" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="14.5" letter-spacing="1.5" fill="#FFFFFF">LAIKIPIA UNIVERSITY</text>
+        <polygon points="374,312 344,312 354,326 344,340 374,340 364,326" fill="#D97706" />
 
-      <text x="210" y="402" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, sans-serif" font-weight="800" font-size="10" letter-spacing="1.8" fill="#114232">
-        KINDNESS • HOPE • UNITY • COMPASSION • SERVICE
-      </text>
-    </symbol>
+        <!-- Italic Tagline: One Smile, One Heart, One Community. -->
+        <text x="210" y="365" text-anchor="middle" font-family="Inter, sans-serif" font-style="italic" font-weight="700" font-size="15">
+          <tspan fill="#D97706">One Smile, </tspan>
+          <tspan fill="#E63946">One Heart, </tspan>
+          <tspan fill="#114232">One Community.</tspan>
+        </text>
+
+        <!-- Five Values: KINDNESS • HOPE • UNITY • COMPASSION • SERVICE -->
+        <line x1="34" y1="385" x2="145" y2="385" stroke="#114232" stroke-width="2" stroke-linecap="round" />
+        <path d="M 176 385 C 166 374, 150 376, 146 386 C 156 390, 167 388, 176 385 Z" fill="#114232" />
+        <path d="M 210 381 C 204 372, 194 375, 194 382 C 194 388, 203 392, 210 397 C 217 392, 226 388, 226 382 C 226 375, 216 372, 210 381 Z" fill="#E63946" />
+        <path d="M 244 385 C 254 374, 270 376, 274 386 C 264 390, 253 388, 244 385 Z" fill="#114232" />
+        <line x1="275" y1="385" x2="386" y2="385" stroke="#114232" stroke-width="2" stroke-linecap="round" />
+
+        <text x="210" y="408" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="10.2" letter-spacing="1.2" fill="#114232">
+          KINDNESS • HOPE • UNITY • COMPASSION • SERVICE
+        </text>
+      </g>
+    </defs>
   </svg>
 
-  <!-- ==================== 1. STICKY NAVBAR ==================== -->
-  <header class="navbar">
-    <div class="top-accent-strip"></div>
+  <!-- Hidden Iframe for Background FormSubmit Delivery -->
+  <iframe name="formsubmit_bg_frame" id="formsubmit_bg_frame" class="hidden" title="Form Submission Frame"></iframe>
+
+  <!-- =========================================================================
+       REGISTRATION DEADLINE & TREASURER PAYMENT BANNER
+       ========================================================================= -->
+  <div class="deadline-bar">
+    MEMBERSHIP REGISTRATION DEADLINE: <strong>31ST DECEMBER 2026</strong> • REGISTRATION FEE: <strong>KSH 100</strong> VIA M-PESA TO TREASURER <strong>LEWIS OGACHI (0758712751)</strong>
+  </div>
+
+  <!-- =========================================================================
+       STICKY NAVIGATION BAR
+       ========================================================================= -->
+  <header class="site-header">
     <div class="container nav-inner">
       <a href="#" class="brand-link">
-        <div class="brand-emblem-box">
+        <div class="brand-mark-box">
           <img data-club-logo-img class="hidden" alt="Share a Smile Logo" />
-          <svg data-club-logo-svg viewBox="0 0 240 230"><use href="#sas-official-logo"/></svg>
+          <svg data-club-logo-svg viewBox="0 0 240 230"><use href="#sas-official-logo" /></svg>
         </div>
         <div>
-          <span class="brand-title">Share a Smile Charity Club</span>
-          <span class="brand-sub">Laikipia University • All 47 Counties of Kenya</span>
+          <div class="brand-title">Share a Smile Charity Club</div>
+          <div class="brand-sub">Laikipia University • Registration Open</div>
         </div>
       </a>
 
-      <nav class="nav-links">
-        <a href="#values">Core Values</a>
-        <a href="#nationwide">Nationwide Impact</a>
-        <a href="#executive-board">Executive Board</a>
-        <a href="#verify">Member Verification</a>
-        <a href="#register">Register</a>
-        <a href="#support">M-Pesa Support</a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#values">Our Values</a>
+        <a href="#register">Register (KSH 100)</a>
+        <a href="#verify">Verify Membership</a>
+        <a href="#leadership">Club Leadership</a>
       </nav>
 
       <div class="nav-actions">
-        <a href="#verify" class="btn btn-outline-forest" style="padding: 10px 16px;">Verify Status</a>
-        <button type="button" onclick="openExecutivePortal()" class="btn btn-gold" style="padding: 10px 18px;">
-          <span>Chairperson's Office</span>
-        </button>
+        <a href="#verify" class="btn btn-outline-forest" style="padding: 9px 15px; font-size: 0.82rem;">Verify Status</a>
+        <a href="#register" class="btn btn-gold" style="padding: 9px 15px; font-size: 0.82rem;">Register Now</a>
       </div>
 
-      <button type="button" id="mobile-menu-toggle" class="mobile-toggle" aria-label="Toggle Menu">Menu</button>
+      <button type="button" id="mobile-menu-toggle" class="mobile-toggle" aria-label="Toggle Menu">☰</button>
     </div>
 
     <div id="mobile-drawer" class="mobile-drawer hidden">
-      <a href="#values" class="mob-link">5 Core Values</a>
-      <a href="#nationwide" class="mob-link">Nationwide Impact (47 Counties)</a>
-      <a href="#executive-board" class="mob-link">Executive Committee</a>
-      <a href="#verify" class="mob-link">Private Member Verification</a>
-      <a href="#register" class="mob-link">Nationwide Student Registration</a>
-      <a href="#support" class="mob-link">M-Pesa Support</a>
-      <button type="button" onclick="closeMobileDrawer(); openExecutivePortal();" class="btn btn-gold">Open Chairperson's Office</button>
+      <div class="mobile-drawer-links">
+        <a href="#values" class="mob-link">Our Five Core Values</a>
+        <a href="#register" class="mob-link">Member Registration (KSH 100)</a>
+        <a href="#verify" class="mob-link">Private Membership Verification</a>
+        <a href="#leadership" class="mob-link">Club Leadership</a>
+      </div>
+      <div class="mobile-drawer-actions">
+        <a href="#verify" onclick="closeMobileDrawer();" class="btn btn-outline-forest">Verify Status</a>
+        <a href="#register" onclick="closeMobileDrawer();" class="btn btn-gold">Register Now</a>
+      </div>
     </div>
   </header>
 
-  <!-- ==================== 2. HERO SECTION ==================== -->
-  <section class="hero surface-cream">
+  <!-- =========================================================================
+       HERO SECTION
+       ========================================================================= -->
+  <section class="hero-section">
     <div class="container hero-grid">
       <div>
-        <div class="hero-badge">
-          <span class="pulse-dot"></span>
-          <span>Laikipia University Student Club • Serving All 47 Counties of Kenya</span>
+        <div class="deadline-pill">
+          <span class="deadline-dot"></span>
+          <span>Registration Closes: 31st December 2026 • Fee: KSH 100</span>
         </div>
 
-        <p class="hero-motto">One Smile, One Heart, One Community.</p>
-
-        <h1 class="hero-title">
-          Student Humanitarian Service Across <span>All 47 Counties of Kenya</span>
+        <h1 class="hero-heading">
+          One Smile, One Heart, <span>One Community.</span>
         </h1>
 
-        <p class="hero-desc">
-          Chartered at <strong>Laikipia University</strong>, <strong>Share a Smile Charity Club</strong> unites student volunteers from across the Republic of Kenya to lead nationwide outreach, welfare drives, environmental conservation, and mentorship—without geographic restriction to any single county or local venue.
+        <p class="hero-copy">
+          Welcome to <strong>Share a Smile Charity Club</strong> at <strong>Laikipia University</strong>. Complete your membership registration before <strong>31st December 2026</strong> by sending the <strong>KSH 100</strong> registration fee to Treasurer <strong>Lewis Ogachi (0758712751)</strong>, submitting your student details, and verifying your <code>SAS/2026</code> Digital Membership Pass.
         </p>
 
         <div class="hero-cta-row">
-          <a href="#verify" class="btn btn-forest">Verify Your Membership</a>
-          <a href="#register" class="btn btn-gold">Register as a Member</a>
-          <a href="#support" class="btn btn-outline-forest">Support via M-Pesa</a>
+          <a href="#register" class="btn btn-forest">Complete Registration</a>
+          <a href="#verify" class="btn btn-outline-gold">Verify Membership</a>
+          <button type="button" onclick="copyTreasurerNumber()" class="btn btn-gold">Copy Treasurer M-Pesa: 0758712751</button>
         </div>
 
         <div class="hero-stats">
-          <div class="stat-card">
+          <div class="stat-box">
+            <div class="stat-num gold">KSH 100</div>
+            <div class="stat-label">Registration Fee</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">31 Dec 2026</div>
+            <div class="stat-label">Closing Deadline</div>
+          </div>
+          <div class="stat-box">
             <div class="stat-num" id="hero-member-count">60+</div>
-            <div class="stat-label">Registered Members</div>
-          </div>
-          <div class="stat-card gold">
-            <div class="stat-num">47</div>
-            <div class="stat-label">Counties Across Kenya</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-num">10</div>
-            <div class="stat-label">Executive Offices</div>
+            <div class="stat-label">Verified Members</div>
           </div>
         </div>
       </div>
 
-      <div class="crest-card">
-        <div class="crest-preview-frame">
-          <img data-club-logo-img class="hidden" alt="Share a Smile Charity Club Logo" />
-          <svg data-club-logo-svg viewBox="0 0 420 415" aria-label="Share a Smile Charity Club Logo">
-            <use href="#sas-official-full-lockup"/>
+      <div class="logo-showcase-card">
+        <div class="logo-frame">
+          <img data-club-logo-img class="custom-logo-img hidden" alt="Custom Club Logo" />
+          <svg data-club-logo-svg class="full-lockup-svg" viewBox="0 0 420 415" role="img" aria-label="Share a Smile Charity Club Laikipia University Official Logo">
+            <use href="#sas-official-full-lockup" />
           </svg>
         </div>
-
-        <div class="bulletin-box">
-          <div class="bulletin-header">
-            <span>Official Club Bulletin</span>
-            <span>2026 / 2027 Term</span>
-          </div>
-          <p id="hero-announcement-text" style="font-size: 0.85rem; line-height: 1.5;">
-            Private member verification is live: enter your Name, Phone Number, or Member ID to verify your registration status and download your Digital Membership Pass.
-          </p>
+        <div class="logo-caption">
+          Share a Smile Charity Club • Laikipia University
+          <span>Kindness • Hope • Unity • Compassion • Service</span>
+        </div>
+        <div class="logo-upload-bar">
+          <label class="chip-btn" style="cursor: pointer;">
+            <span>Preview Custom Logo</span>
+            <input type="file" id="club-logo-file-input" accept="image/*" class="hidden" />
+          </label>
+          <button type="button" id="reset-logo-btn" onclick="resetCustomLogo()" class="chip-btn hidden">Reset Official Logo</button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ==================== 3. FIVE CORE VALUES ==================== -->
-  <section id="values" class="section section-white">
+  <!-- =========================================================================
+       FIVE CORE VALUES SECTION
+       ========================================================================= -->
+  <section id="values" class="section white-bg">
     <div class="container">
-      <div class="section-header">
-        <span class="badge badge-gold">Official Charter Values</span>
-        <h2 class="section-title">Five Core Values Guiding Every Drive</h2>
-        <p class="section-desc">
-          Every initiative led by Laikipia University student members across Kenya reflects five foundational values.
+      <div class="section-head">
+        <span class="badge badge-forest">Club Ethos</span>
+        <h2 class="section-title">Our Five Core Values</h2>
+        <p class="section-sub">
+          Every member of Share a Smile Charity Club at Laikipia University upholds our five guiding principles in fellowship and service.
         </p>
       </div>
 
       <div class="values-grid">
         <div class="value-card">
-          <div class="value-icon">01</div>
-          <h3>Kindness</h3>
-          <p>Approaching every community and student fellow with warmth, respect, and empathy.</p>
-        </div>
-        <div class="value-card gold">
-          <div class="value-icon">02</div>
-          <h3>Hope</h3>
-          <p>Inspiring renewed confidence and opportunity for learners and families nationwide.</p>
+          <div class="value-index">01</div>
+          <div class="value-title">Kindness</div>
+          <p class="value-desc">Approaching every student and community member with warmth, respect, and genuine care.</p>
         </div>
         <div class="value-card">
-          <div class="value-icon">03</div>
-          <h3>Unity</h3>
-          <p>Bringing together students from all 47 Kenyan counties under one shared mission.</p>
-        </div>
-        <div class="value-card gold">
-          <div class="value-icon">04</div>
-          <h3>Compassion</h3>
-          <p>Delivering practical care packages, dignity kits, and welfare support where needed.</p>
+          <div class="value-index">02</div>
+          <div class="value-title">Hope</div>
+          <p class="value-desc">Inspiring confidence and brighter futures through collective student solidarity and action.</p>
         </div>
         <div class="value-card">
-          <div class="value-icon">05</div>
-          <h3>Service</h3>
-          <p>Volunteering time, skills, and solidarity across communities throughout Kenya.</p>
+          <div class="value-index">03</div>
+          <div class="value-title">Unity</div>
+          <p class="value-desc">Uniting Laikipia University students across faculties and years of study under one purpose.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-index">04</div>
+          <div class="value-title">Compassion</div>
+          <p class="value-desc">Responding empathetically to real human needs with dignity and timely support.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-index">05</div>
+          <div class="value-title">Service</div>
+          <p class="value-desc">Practicing accountable, selfless charity service as committed student volunteers.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ==================== 4. NATIONWIDE OUTREACH PILLARS ==================== -->
-  <section id="nationwide" class="section surface-cream" style="border-bottom: 1px solid var(--gold-border);">
-    <div class="container">
-      <div class="section-header left">
-        <span class="badge badge-forest">Nationwide Scope • All 47 Counties</span>
-        <h2 class="section-title">Serving Communities Across All of Kenya</h2>
-        <p class="section-desc">
-          As a Laikipia University student club with nationwide reach, our members organize outreach across Kenyan counties rather than limiting impact to a single locality.
-        </p>
-      </div>
-
-      <div id="initiatives-cards-grid" class="drives-grid"></div>
-    </div>
-  </section>
-
-  <!-- ==================== 5. PATRON & 2026/2027 EXECUTIVE COMMITTEE ==================== -->
-  <section id="executive-board" class="section section-white">
-    <div class="container">
-      <div class="section-header">
-        <span class="badge badge-gold">2026 / 2027 Academic Year</span>
-        <h2 class="section-title">Patron &amp; Official Executive Committee</h2>
-        <p class="section-desc">
-          Endorsed for the 2026/2027 academic year under the guidance of Club Patron <strong>Dr. Hannington Mala</strong> and Chairperson <strong>Rooney Ogongo</strong>.
-        </p>
-      </div>
-
-      <!-- Top Leadership Spotlight (Patron, Chair, Vice Chair) -->
-      <div class="leaders-grid" style="margin-bottom: 34px;">
-        <div class="leader-card">
-          <div class="leader-avatar">HM</div>
-          <span class="leader-role-pill">Club Patron • SAS/2026/000</span>
-          <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--forest);">Dr. Hannington Mala</h3>
-          <p style="font-size: 0.84rem; font-weight: 700; color: var(--muted); margin-top: 4px;">Laikipia University Faculty Patron</p>
-        </div>
-
-        <div class="leader-card gold">
-          <div class="leader-avatar">RO</div>
-          <span class="leader-role-pill">1. Chairperson • EXEC-01</span>
-          <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--forest);">Rooney Ogongo</h3>
-          <p style="font-size: 0.84rem; font-weight: 700; color: var(--gold); margin-top: 4px;">ED/ART/1591/24 • 0769529801</p>
-        </div>
-
-        <div class="leader-card">
-          <div class="leader-avatar">IB</div>
-          <span class="leader-role-pill">2. Vice Chairperson • EXEC-02</span>
-          <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--forest);">Ivy Bundi</h3>
-          <p style="font-size: 0.84rem; font-weight: 700; color: var(--muted); margin-top: 4px;">ED/ART/4377/25 • 0725729609</p>
-        </div>
-      </div>
-
-      <!-- Full 10 Executive Committee Offices Table (PINs withheld from public view) -->
-      <div class="exec-panel-box">
-        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px;">
+  <!-- =========================================================================
+       REGISTRATION FORM & TREASURER KSH 100 PAYMENT INSTRUCTIONS
+       ========================================================================= -->
+  <section id="register" class="section">
+    <div class="container two-col-grid">
+      <!-- Left: Student Registration Form -->
+      <div class="panel-card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
           <div>
-            <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--forest);">2026/2027 Official Executive Committee Roster (10 Positions)</h3>
-            <p style="font-size: 0.8rem; color: var(--muted);">Executive access PINs and member records are confidential and accessed strictly inside the Chairperson's Office.</p>
-          </div>
-          <button type="button" onclick="openExecutivePortal()" class="btn btn-forest" style="padding: 9px 16px; font-size: 0.8rem;">Chairperson's Office</button>
-        </div>
-
-        <div class="exec-table-wrap" style="max-height: none;">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Position</th>
-                <th>Full Name</th>
-                <th>Reg. Number</th>
-                <th>Phone No.</th>
-                <th>Access Control</th>
-              </tr>
-            </thead>
-            <tbody id="public-exec-roster-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 6. PRIVATE SEARCH-ONLY MEMBER VERIFICATION ==================== -->
-  <section id="verify" class="section surface-cream" style="border-bottom: 1px solid var(--gold-border);">
-    <div class="container">
-      <div class="section-header">
-        <span class="badge badge-forest">Private Individual Lookup</span>
-        <h2 class="section-title">Verify Your Membership Status</h2>
-        <p class="section-desc">
-          For member privacy, the full member list is <strong>not</strong> displayed publicly. Enter your <strong>Full Name</strong>, <strong>Member ID</strong> (e.g., <code>SAS/2026/001</code>), or <strong>Phone Number</strong> below—when verified, your name and official pass will pop up immediately.
-        </p>
-      </div>
-
-      <div class="verify-box">
-        <form id="verify-form" class="verify-form">
-          <input
-            type="text"
-            id="verify-input"
-            class="verify-input"
-            placeholder="Enter your Full Name, Member ID (e.g., SAS/2026/001), or Phone Number..."
-            autocomplete="off"
-            required
-          />
-          <button type="submit" class="btn btn-forest" style="white-space: nowrap;">
-            Verify Membership
-          </button>
-        </form>
-
-        <div class="chip-row">
-          <span style="font-weight: 700; color: var(--muted);">Sample lookup keys:</span>
-          <button type="button" class="chip-btn" onclick="triggerVerifyPrompt('SAS/2026/000')">Patron ID</button>
-          <button type="button" class="chip-btn" onclick="triggerVerifyPrompt('Rooney Ogongo')">Chairperson</button>
-          <button type="button" class="chip-btn" onclick="triggerVerifyPrompt('Ivy Bundi')">Vice Chair</button>
-          <button type="button" class="chip-btn" onclick="triggerVerifyPrompt('SAS/2026/001')">Member ID Example</button>
-        </div>
-
-        <div class="privacy-note-banner">
-          Privacy Notice: Individual records only pop up after you submit a matching name, phone number, or Member ID. No public roster of all club members is shown on this page.
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 7. NATIONWIDE STUDENT REGISTRATION (ALL 47 COUNTIES) ==================== -->
-  <section id="register" class="section section-white">
-    <div class="container reg-grid">
-      <div>
-        <span class="badge badge-gold">Nationwide Membership Registration</span>
-        <h2 class="section-title" style="text-align: left;">
-          Join Share a Smile From <span>Any of Kenya’s 47 Counties</span>
-        </h2>
-        <p class="section-desc" style="margin-bottom: 20px;">
-          Students from every county in Kenya studying at Laikipia University can register below to receive an official <strong id="next-id-badge" style="color: var(--forest);">SAS/2026/061</strong> Member ID, instant pass confirmation, and submission to club leadership.
-        </p>
-
-        <div class="benefit-item">
-          <span class="benefit-check">✓</span>
-          <span>Instant "YES — SUCCESSFULLY REGISTERED!" Pass Pop-Up</span>
-        </div>
-        <div class="benefit-item gold">
-          <span class="benefit-check">✓</span>
-          <span>Open to Students Representing All 47 Kenyan Counties</span>
-        </div>
-        <div class="benefit-item">
-          <span class="benefit-check">✓</span>
-          <span>Synced Locally &amp; Sent to Club Email (rooneyogongo343@gmail.com)</span>
-        </div>
-      </div>
-
-      <div class="form-card">
-        <div class="form-card-header">
-          <div>
-            <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--forest);">Member Registration Form</h3>
-            <p style="font-size: 0.78rem; color: var(--muted);">Share a Smile Charity Club • Laikipia University</p>
+            <span class="badge badge-gold">Deadline: 31st December 2026</span>
+            <h2 class="section-title" style="margin-top: 8px; margin-bottom: 4px;">Club Membership Registration</h2>
           </div>
           <span id="form-next-id-tag" class="badge badge-forest">Next ID: SAS/2026/061</span>
         </div>
 
-        <form
-          id="student-registration-form"
-          action="https://formsubmit.co/rooneyogongo343@gmail.com"
-          method="POST"
-          target="_blank"
-        >
-          <input type="hidden" name="_subject" value="New Share a Smile Charity Club Member Registration" />
+        <p class="section-sub" style="margin-bottom: 20px;">
+          Fill out the registration form below after sending your <strong>KSH 100</strong> registration fee to Treasurer <strong>Lewis Ogachi (0758712751)</strong>. Your record is saved immediately for verification and emailed to the club leadership.
+        </p>
+
+        <form id="student-registration-form" action="https://formsubmit.co/rooneyogongo343@gmail.com" method="POST" target="formsubmit_bg_frame">
+          <input type="hidden" name="_subject" value="New Share a Smile Charity Club Registration (KSH 100)" />
           <input type="hidden" name="_captcha" value="false" />
-          <input type="hidden" name="_template" value="table" />
           <input type="hidden" name="Assigned_Member_ID" id="hidden-assigned-id" value="SAS/2026/061" />
+          <input type="hidden" name="Registration_Deadline" value="31st December 2026" />
 
-          <div class="form-row-2">
+          <div class="form-grid-2">
             <div>
-              <label class="field-label" for="reg-name">Full Name *</label>
-              <input type="text" name="Full_Name" id="reg-name" class="field-input" required placeholder="e.g., Amina Mohamed" />
+              <label for="reg-name" class="field-label">Full Name *</label>
+              <input type="text" id="reg-name" name="Full_Name" class="field-input" required placeholder="e.g., Wanjiku Kamau" />
             </div>
-            <div>
-              <label class="field-label" for="reg-phone">Phone / WhatsApp Number *</label>
-              <input type="tel" name="Phone_Number" id="reg-phone" class="field-input" required placeholder="e.g., 0712345678" />
-            </div>
-          </div>
 
-          <div class="form-row-3">
             <div>
-              <label class="field-label" for="reg-regno">University Reg. No. *</label>
-              <input type="text" name="University_Reg_No" id="reg-regno" class="field-input" required placeholder="e.g., ED/ART/1591/24" />
+              <label for="reg-phone" class="field-label">WhatsApp / M-Pesa Phone Number *</label>
+              <input type="tel" id="reg-phone" name="Phone_Number" class="field-input" required placeholder="e.g., 0712345678 or +254712345678" />
             </div>
+
             <div>
-              <label class="field-label" for="reg-year">Year of Study *</label>
-              <select name="Year_of_Study" id="reg-year" class="field-input">
+              <label for="reg-regno" class="field-label">University Registration Number *</label>
+              <input type="text" id="reg-regno" name="Reg_Number" class="field-input" required placeholder="e.g., ED/ART/1591/24" />
+            </div>
+
+            <div>
+              <label for="reg-year" class="field-label">Year of Study *</label>
+              <select id="reg-year" name="Year_of_Study" class="field-select" required>
                 <option value="Year 1">Year 1</option>
-                <option value="Year 2" selected>Year 2</option>
+                <option value="Year 2">Year 2</option>
                 <option value="Year 3">Year 3</option>
                 <option value="Year 4">Year 4</option>
                 <option value="Postgraduate">Postgraduate</option>
               </select>
             </div>
+
             <div>
-              <label class="field-label" for="reg-county">Home County (All 47) *</label>
-              <select name="Home_County" id="reg-county" class="field-input" required>
-                <option value="" disabled selected>Select County (1–47)</option>
-                <option value="Mombasa">001. Mombasa</option>
-                <option value="Kwale">002. Kwale</option>
-                <option value="Kilifi">003. Kilifi</option>
-                <option value="Tana River">004. Tana River</option>
-                <option value="Lamu">005. Lamu</option>
-                <option value="Taita-Taveta">006. Taita-Taveta</option>
-                <option value="Garissa">007. Garissa</option>
-                <option value="Wajir">008. Wajir</option>
-                <option value="Mandera">009. Mandera</option>
-                <option value="Marsabit">010. Marsabit</option>
-                <option value="Isiolo">011. Isiolo</option>
-                <option value="Meru">012. Meru</option>
-                <option value="Tharaka-Nithi">013. Tharaka-Nithi</option>
-                <option value="Embu">014. Embu</option>
-                <option value="Kitui">015. Kitui</option>
-                <option value="Machakos">016. Machakos</option>
-                <option value="Makueni">017. Makueni</option>
-                <option value="Nyandarua">018. Nyandarua</option>
-                <option value="Nyeri">019. Nyeri</option>
-                <option value="Kirinyaga">020. Kirinyaga</option>
-                <option value="Murang'a">021. Murang'a</option>
-                <option value="Kiambu">022. Kiambu</option>
-                <option value="Turkana">023. Turkana</option>
-                <option value="West Pokot">024. West Pokot</option>
-                <option value="Samburu">025. Samburu</option>
-                <option value="Trans Nzoia">026. Trans Nzoia</option>
-                <option value="Uasin Gishu">027. Uasin Gishu</option>
-                <option value="Elgeyo-Marakwet">028. Elgeyo-Marakwet</option>
-                <option value="Nandi">029. Nandi</option>
-                <option value="Baringo">030. Baringo</option>
-                <option value="Laikipia">031. Laikipia</option>
-                <option value="Nakuru">032. Nakuru</option>
-                <option value="Narok">033. Narok</option>
-                <option value="Kajiado">034. Kajiado</option>
-                <option value="Kericho">035. Kericho</option>
-                <option value="Bomet">036. Bomet</option>
-                <option value="Kakamega">037. Kakamega</option>
-                <option value="Vihiga">038. Vihiga</option>
-                <option value="Bungoma">039. Bungoma</option>
-                <option value="Busia">040. Busia</option>
-                <option value="Siaya">041. Siaya</option>
-                <option value="Kisumu">042. Kisumu</option>
-                <option value="Homa Bay">043. Homa Bay</option>
-                <option value="Migori">044. Migori</option>
-                <option value="Kisii">045. Kisii</option>
-                <option value="Nyamira">046. Nyamira</option>
-                <option value="Nairobi">047. Nairobi</option>
-              </select>
+              <label for="reg-faculty" class="field-label">School / Faculty *</label>
+              <input type="text" id="reg-faculty" name="School_Faculty" class="field-input" required placeholder="e.g., School of Education" />
+            </div>
+
+            <div>
+              <label for="reg-mpesa-ref" class="field-label">M-Pesa Code / Sender Name (Optional)</label>
+              <input type="text" id="reg-mpesa-ref" name="Mpesa_Ref_Or_Sender" class="field-input" placeholder="e.g., SJK8921LP or Sender Name" />
+            </div>
+
+            <div class="col-span-2">
+              <label style="display: flex; align-items: flex-start; gap: 10px; background: var(--cream); border: 1.5px solid var(--gold-border); border-radius: 12px; padding: 12px 14px; font-size: 0.84rem; font-weight: 600; color: var(--ink); cursor: pointer;">
+                <input type="checkbox" id="reg-fee-confirm" name="Fee_Sent_To_Treasurer_Lewis_Ogachi" value="Confirmed KSH 100 sent to Lewis Ogachi (0758712751)" required style="margin-top: 3px; width: 17px; height: 17px; accent-color: var(--forest);" />
+                <span>I confirm I have sent / am sending the <strong>KSH 100</strong> registration fee via M-Pesa to Treasurer <strong>Lewis Ogachi (0758712751)</strong> before the <strong>31st December 2026</strong> deadline. *</span>
+              </label>
             </div>
           </div>
 
-          <div class="form-row-2">
-            <div>
-              <label class="field-label" for="reg-faculty">Faculty / School *</label>
-              <input type="text" name="Faculty_School" id="reg-faculty" class="field-input" required placeholder="e.g., School of Education & Human Sciences" />
-            </div>
-            <div>
-              <label class="field-label" for="reg-focus">Primary Service Interest *</label>
-              <select name="Service_Interest" id="reg-focus" class="field-input">
-                <option value="Nationwide Children's Homes Outreach">Nationwide Children's Homes Outreach</option>
-                <option value="Student Welfare & Dignity Drives">Student Welfare &amp; Dignity Drives</option>
-                <option value="Tree Planting & Environmental Action">Tree Planting &amp; Environmental Action</option>
-                <option value="School Mentorship & Community Support">School Mentorship &amp; Community Support</option>
-              </select>
-            </div>
+          <div style="margin-top: 18px;">
+            <button type="submit" class="btn btn-forest" style="width: 100%;">Submit Registration &amp; Generate Pass</button>
           </div>
-
-          <button type="submit" class="btn btn-forest" style="width: 100%; padding: 14px;">
-            Submit Registration &amp; Generate Pass
-          </button>
         </form>
       </div>
-    </div>
-  </section>
 
-  <!-- ==================== 8. SUPPORT & M-PESA CONTRIBUTIONS ==================== -->
-  <section id="support" class="support-section">
-    <div class="container support-grid">
-      <div>
-        <span class="badge badge-gold">Direct Treasury Support</span>
-        <h2 class="section-title" style="text-align: left; color: var(--white);">
-          Contribute via <span style="color: var(--gold-bright);">M-Pesa</span>
-        </h2>
-        <p style="color: #e5e7eb; font-size: 0.96rem;">
-          Contributions support student-led charity missions across Kenya’s 47 counties and campus welfare initiatives at Laikipia University.
-        </p>
+      <!-- Right: Treasurer Payment Card & Instructions -->
+      <div class="panel-card">
+        <span class="badge badge-forest">Official Payment Instructions</span>
+        <h2 class="section-title" style="margin-top: 8px; margin-bottom: 12px;">KSH 100 Registration Fee</h2>
 
         <div class="mpesa-box">
-          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; font-weight: 800; color: var(--gold-bright); text-transform: uppercase;">
-            <span>Official M-Pesa Number</span>
-            <span>Send Money</span>
+          <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.85); font-weight: 700;">
+            Send KSH 100 via M-Pesa To Club Treasurer
           </div>
-          <div class="mpesa-row">
-            <div>
-              <div class="mpesa-number">0769529801</div>
-              <div style="font-size: 0.76rem; color: #d1fae5;">Share a Smile Charity Club • Chair: Rooney Ogongo</div>
-            </div>
-            <button type="button" onclick="copyMpesa()" class="btn btn-gold" style="padding: 10px 16px;">
-              <span id="mpesa-btn-text">Copy Number</span>
+          <div style="font-size: 1.05rem; font-weight: 800; color: var(--white); margin-top: 4px;">
+            Lewis Ogachi (Club Treasurer)
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px;">
+            <span class="mpesa-number">0758712751</span>
+            <button type="button" onclick="copyTreasurerNumber()" class="btn btn-gold" style="padding: 8px 14px; font-size: 0.78rem;">
+              <span id="treasurer-copy-text">Copy 0758712751</span>
             </button>
           </div>
-        </div>
-      </div>
-
-      <div class="kes-card">
-        <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--forest);">KES Contribution Impact Estimator</h3>
-        <p style="font-size: 0.84rem; color: var(--muted);">Select or slide an amount in KES to preview direct humanitarian impact.</p>
-
-        <div class="kes-presets">
-          <button type="button" class="kes-btn" data-amt="100" onclick="updateKes(100)">KES 100</button>
-          <button type="button" class="kes-btn active" data-amt="500" onclick="updateKes(500)">KES 500</button>
-          <button type="button" class="kes-btn" data-amt="1500" onclick="updateKes(1500)">KES 1,500</button>
-          <button type="button" class="kes-btn" data-amt="5000" onclick="updateKes(5000)">KES 5,000</button>
+          <div style="font-size: 0.78rem; color: var(--gold-bright); font-weight: 700; margin-top: 10px;">
+            Closing Date: 31st December 2026
+          </div>
         </div>
 
-        <div style="display: flex; justify-content: space-between; align-items: baseline;">
-          <span style="font-size: 0.84rem; font-weight: 700; color: var(--muted);">Selected Amount:</span>
-          <span id="kes-val-text" style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1.7rem; color: var(--forest);">KES 500</span>
-        </div>
-        <input type="range" id="kes-range" class="kes-slider" min="50" max="5000" step="50" value="500" />
-
-        <div class="kes-impact-box">
-          <span style="font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--gold);">Estimated Impact</span>
-          <h4 id="kes-title-text" style="font-size: 1.02rem; font-weight: 800; color: var(--forest); margin: 4px 0;">Food &amp; Hygiene Care Parcel</h4>
-          <p id="kes-desc-text" style="font-size: 0.84rem; color: var(--muted);">
-            Supports foodstuff and essential care items for outreach beneficiaries and campus welfare support.
-          </p>
+        <div class="steps-list">
+          <div class="step-item">
+            <span class="step-num">1</span>
+            <div>Send <strong>KSH 100</strong> via M-Pesa to Treasurer <strong>Lewis Ogachi</strong> on <strong>0758712751</strong>.</div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">2</span>
+            <div>Submit your registration form on this page before <strong>31st December 2026</strong> to receive your <code>SAS/2026</code> Digital Membership Pass.</div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">3</span>
+            <div>Use the <strong>Verify Your Membership</strong> lookup anytime to confirm your registration status and print or share your pass.</div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ==================== 9. FOOTER ==================== -->
-  <footer class="footer">
+  <!-- =========================================================================
+       PRIVATE SEARCH-ONLY MEMBERSHIP VERIFICATION & QUICK-CONFIRM HELPER
+       ========================================================================= -->
+  <section id="verify" class="section white-bg">
     <div class="container">
-      <div class="footer-grid">
-        <div>
-          <div class="footer-brand">
-            <div class="footer-logo-box">
-              <img data-club-logo-img class="hidden" alt="Share a Smile Logo" />
-              <svg data-club-logo-svg viewBox="0 0 420 415"><use href="#sas-official-full-lockup"/></svg>
-            </div>
-            <div>
-              <strong style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.12rem; color: var(--white); display: block;">Share a Smile Charity Club</strong>
-              <span style="font-size: 0.78rem; font-style: italic; font-weight: 700; color: var(--gold-bright); display: block; margin-top: 4px;">One Smile, One Heart, One Community.</span>
-              <span style="font-size: 0.75rem; color: #d1fae5; display: block; margin-top: 4px;">Laikipia University • Serving All 47 Counties of Kenya</span>
-            </div>
-          </div>
-          <p style="font-size: 0.84rem; color: #d1d5db; max-width: 440px;">
-            Guided by <strong>Kindness • Hope • Unity • Compassion • Service</strong> across all 47 counties of Kenya.
-          </p>
-        </div>
-
-        <div>
-          <h4 style="color: var(--gold-bright); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em;">Quick Links</h4>
-          <ul class="footer-list">
-            <li><a href="#values">5 Core Values</a></li>
-            <li><a href="#nationwide">Nationwide Impact</a></li>
-            <li><a href="#executive-board">2026/2027 Executive Board</a></li>
-            <li><a href="#verify">Private Member Verification</a></li>
-            <li><button type="button" onclick="openExecutivePortal()" style="background: none; border: none; color: var(--gold-bright); font-weight: 800; cursor: pointer; padding: 0;">Chairperson's Office →</button></li>
-          </ul>
-        </div>
-  <!-- ==================== MODAL 2: CHAIRPERSON'S OFFICE (LOCKED BEHIND CHAIRPERSON PIN) ==================== -->
-  <div id="executive-portal-modal" class="modal-backdrop hidden">
-    <div class="modal-card wide">
-      <div class="exec-topbar">
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <div style="width: 42px; height: 42px; border-radius: 12px; background: var(--cream); padding: 2px;">
-            <svg style="width: 100%; height: 100%;" viewBox="0 0 240 230"><use href="#sas-official-logo"/></svg>
-          </div>
-          <div>
-            <h3 style="font-size: 1.08rem; font-weight: 800; line-height: 1.1;">Chairperson's Office</h3>
-            <span style="font-size: 0.74rem; color: var(--gold-bright);">Confidential Executive PIN Management, Member Records &amp; Club Controls</span>
-          </div>
-        </div>
-        <button type="button" onclick="closeModal('executive-portal-modal')" style="width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(255,255,255,0.18); color: white; font-weight: 800; cursor: pointer;">✕</button>
-      </div>
-
-      <!-- Chairperson PIN Login Screen (No PIN hints or executive PINs shown publicly) -->
-      <div id="exec-login-screen" style="padding: 40px 24px; max-width: 460px; margin: 0 auto; text-align: center;">
-        <div style="width: 58px; height: 58px; border-radius: 18px; background: var(--gold-soft); border: 1.5px solid var(--gold-border); color: var(--forest); font-size: 1.3rem; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;">
-          PIN
-        </div>
-        <h4 style="font-size: 1.38rem; font-weight: 800; color: var(--forest);">Chairperson's Office Access</h4>
-        <p style="font-size: 0.84rem; color: var(--muted); margin: 8px 0 18px;">
-          Enter the <strong>Chairperson's PIN</strong> to access executive PIN assignments, member records, nationwide drives, and club branding settings.
+      <div class="verify-box">
+        <span class="badge badge-forest">Private Search-Only Lookup</span>
+        <h2 class="section-title" style="margin-top: 10px;">Verify Your Club Membership</h2>
+        <p class="section-sub">
+          For member privacy, the full register is never displayed publicly. Enter your <strong>Full Name</strong> (any word order), <strong>Phone Number</strong> (<code>07...</code>, <code>01...</code>, or <code>+254...</code>), <strong>University Reg. No.</strong>, or <strong>Member ID</strong> (<code>SAS/2026/...</code>) to pop up your verified Digital Membership Pass.
         </p>
 
-        <form id="exec-login-form">
+        <form id="verify-form" class="verify-form-row">
           <input
-            type="password"
-            id="exec-pin-input"
+            type="text"
+            id="verify-input"
             class="field-input"
-            style="text-align: center; font-family: monospace; font-size: 1.1rem; letter-spacing: 0.16em; margin-bottom: 12px;"
-            placeholder="Enter Chairperson PIN"
+            placeholder="Enter Name, Phone (07... / +254...), Reg. No., or SAS/2026/..."
             required
           />
-          <p id="exec-pin-error" class="hidden" style="color: var(--gold); font-size: 0.8rem; font-weight: 800; margin-bottom: 10px;">
-            Invalid Chairperson PIN. Please try again.
-          </p>
-          <button type="submit" class="btn btn-forest" style="width: 100%;">Enter Chairperson's Office</button>
+          <button type="submit" class="btn btn-forest" style="white-space: nowrap;">Verify Membership</button>
         </form>
-      </div>
 
-      <!-- Unlocked Chairperson's Office Dashboard -->
-      <div id="exec-dashboard-screen" class="exec-body hidden">
-        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px;">
-          <span id="exec-active-session-badge" class="badge badge-forest">Chairperson's Office • Authenticated</span>
-          <button type="button" onclick="lockExecutivePortal()" class="btn btn-outline-forest" style="padding: 7px 14px; font-size: 0.78rem;">Lock Office</button>
+        <div class="sample-hint-row">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
+            <span>Quick lookup test:</span>
+            <button type="button" class="chip-btn" onclick="triggerVerifyPrompt('SAS/2026/000')">Patron (SAS/2026/000)</button>
+            <button type="button" class="chip-btn" onclick="triggerVerifyPrompt('Rooney David Ogongo')">Chairperson</button>
+            <button type="button" class="chip-btn" onclick="triggerVerifyPrompt('Ivy Bundi')">Vice Chair</button>
+          </div>
+
+          <button type="button" onclick="toggleQuickConfirmPanel()" class="btn btn-outline-gold" style="padding: 7px 13px; font-size: 0.76rem;">
+            + Quick-Confirm &amp; Verify Member
+          </button>
         </div>
 
-        <div class="exec-tabs">
-          <button type="button" id="tab-btn-exec-pins" class="exec-tab-btn active" onclick="switchExecTab('exec-pins')">1. Executive PINs (10 Offices)</button>
-          <button type="button" id="tab-btn-members" class="exec-tab-btn" onclick="switchExecTab('members')">2. Member Records &amp; Lookup</button>
-          <button type="button" id="tab-btn-outreach" class="exec-tab-btn" onclick="switchExecTab('outreach')">3. Nationwide Drives &amp; Bulletin</button>
-          <button type="button" id="tab-btn-logo" class="exec-tab-btn" onclick="switchExecTab('logo')">4. Club Logo &amp; Chairperson PIN</button>
+        <!-- Collapsible Quick-Confirm & Verify Member Helper -->
+        <div id="quick-confirm-panel" class="quick-confirm-box hidden">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <div>
+              <span class="badge badge-gold">Official Confirmation Helper</span>
+              <h3 style="font-size: 1rem; font-weight: 800; color: var(--forest); margin-top: 6px;">Quick-Confirm &amp; Verify Paid Member</h3>
+            </div>
+            <button type="button" onclick="toggleQuickConfirmPanel()" class="chip-btn">Hide</button>
+          </div>
+          <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 14px;">
+            Registered a member on another device or confirmed their <strong>KSH 100</strong> M-Pesa payment to <strong>Lewis Ogachi (0758712751)</strong>? Enter their details below to confirm them immediately and copy a <strong>WhatsApp Sync Link</strong> that auto-verifies on their own phone.
+          </p>
+
+          <form id="quick-confirm-form" class="form-grid-2">
+            <div>
+              <label for="qc-name" class="field-label">Member Full Name *</label>
+              <input type="text" id="qc-name" class="field-input" required placeholder="e.g., Brian Kiprop" />
+            </div>
+            <div>
+              <label for="qc-phone" class="field-label">Phone Number (07... / +254...) *</label>
+              <input type="tel" id="qc-phone" class="field-input" required placeholder="e.g., 0712345678" />
+            </div>
+            <div>
+              <label for="qc-regno" class="field-label">University Reg. No. (Optional)</label>
+              <input type="text" id="qc-regno" class="field-input" placeholder="e.g., ED/ART/1234/25" />
+            </div>
+            <div>
+              <label for="qc-faculty" class="field-label">School / Year (Optional)</label>
+              <input type="text" id="qc-faculty" class="field-input" placeholder="e.g., Education • Year 2" />
+            </div>
+            <div class="col-span-2">
+              <button type="submit" class="btn btn-gold" style="width: 100%;">Confirm Member &amp; Open Verified Pass</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       CLUB LEADERSHIP SECTION
+       ========================================================================= -->
+  <section id="leadership" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="badge badge-gold">Stewardship &amp; Oversight</span>
+        <h2 class="section-title">Club Leadership &amp; Registration Contacts</h2>
+        <p class="section-sub">
+          Guided by our Club Patron and elected student executives at Laikipia University.
+        </p>
+      </div>
+
+      <div class="leaders-grid">
+        <div class="leader-card">
+          <span class="badge badge-forest">Club Patron</span>
+          <h3 style="font-size: 1.12rem; font-weight: 800; color: var(--forest); margin-top: 10px;">Dr. Hannington Mala</h3>
+          <p style="font-size: 0.84rem; color: var(--muted); margin-top: 4px;">Laikipia University Faculty • Patron</p>
+          <div style="margin-top: 12px; font-family: monospace; font-size: 0.8rem; font-weight: 800; color: var(--gold);">ID: SAS/2026/000</div>
+        </div>
+
+        <div class="leader-card highlight">
+          <span class="badge badge-gold">Chairperson</span>
+          <h3 style="font-size: 1.12rem; font-weight: 800; color: var(--forest); margin-top: 10px;">Rooney David Ogongo</h3>
+          <p style="font-size: 0.84rem; color: var(--muted); margin-top: 4px;">Reg. No: ED/ART/1591/24 • Tel: 0769529801</p>
+          <div style="margin-top: 12px; font-family: monospace; font-size: 0.8rem; font-weight: 800; color: var(--forest);">ID: SAS/2026/042</div>
+        </div>
+
+        <div class="leader-card highlight">
+          <span class="badge badge-gold">Vice Chairperson</span>
+          <h3 style="font-size: 1.12rem; font-weight: 800; color: var(--forest); margin-top: 10px;">Ivy Bundi</h3>
+          <p style="font-size: 0.84rem; color: var(--muted); margin-top: 4px;">Reg. No: ED/ART/4377/25 • Tel: 0725729609</p>
+          <div style="margin-top: 12px; font-family: monospace; font-size: 0.8rem; font-weight: 800; color: var(--forest);">ID: SAS/2026/019</div>
+        </div>
+
+        <div class="leader-card highlight">
+          <span class="badge badge-forest">Club Treasurer (KSH 100 Fee)</span>
+          <h3 style="font-size: 1.12rem; font-weight: 800; color: var(--forest); margin-top: 10px;">Lewis Ogachi</h3>
+          <p style="font-size: 0.84rem; color: var(--muted); margin-top: 4px;">Reg. No: ED/ART/1807/24 • M-Pesa: <strong>0758712751</strong></p>
+          <div style="margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <span style="font-family: monospace; font-size: 0.8rem; font-weight: 800; color: var(--gold);">ID: SAS/2026/031</span>
+            <button type="button" onclick="copyTreasurerNumber()" class="chip-btn">Copy 0758712751</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       FOOTER
+       ========================================================================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="brand-mark-box">
+            <img data-club-logo-img class="hidden" alt="Share a Smile Logo" />
+            <svg data-club-logo-svg viewBox="0 0 240 230"><use href="#sas-official-logo" /></svg>
+          </div>
+          <div>
+            <div style="font-size: 1rem; font-weight: 800;">Share a Smile Charity Club</div>
+            <div style="font-size: 0.78rem; color: var(--gold-bright);">Laikipia University • Registration Deadline: 31st December 2026</div>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <a href="#register" class="btn btn-gold" style="padding: 8px 14px; font-size: 0.8rem;">Register (KSH 100)</a>
+          <a href="#verify" class="btn btn-outline-gold" style="padding: 8px 14px; font-size: 0.8rem;">Verify Membership</a>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>© 2026 Share a Smile Charity Club — Laikipia University. Serving All 47 Counties of Kenya.</span>
-        <span>Patron: Dr. Hannington Mala • Chairperson: Rooney Ogongo • Vice Chair: Ivy Bundi</span>
+        <span>Kindness • Hope • Unity • Compassion • Service</span>
+        <span>Treasurer M-Pesa: Lewis Ogachi (0758712751)</span>
       </div>
     </div>
   </footer>
 
-  <!-- ==================== MODAL 1: MEMBER VERIFICATION POP-UP & DIGITAL PASS ==================== -->
+  <!-- =========================================================================
+       MODAL: MEMBER VERIFICATION POP-UP ("YES — SUCCESSFULLY REGISTERED!")
+       ========================================================================= -->
   <div id="verification-prompt-modal" class="modal-backdrop hidden">
     <div class="modal-card">
-      <button type="button" class="modal-close no-print" onclick="closeModal('verification-prompt-modal')">✕</button>
-
-      <div id="prompt-success-view">
-        <div style="text-align: center;">
-          <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--forest); color: var(--gold-bright); font-size: 1.8rem; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
-            ✓
-          </div>
-          <span class="badge badge-forest">Official Membership Verified</span>
-          <h3 style="font-size: 1.5rem; font-weight: 800; color: var(--forest); margin: 8px 0 4px;">
-            YES — SUCCESSFULLY REGISTERED!
-          </h3>
-          <p id="prompt-subtitle" style="font-size: 0.84rem; color: var(--muted);">
-            Your membership record is confirmed in the Share a Smile Charity Club register.
-          </p>
+      <div class="modal-header">
+        <div>
+          <div style="font-size: 0.98rem; font-weight: 800;">Membership Verification Result</div>
+          <div style="font-size: 0.74rem; color: var(--gold-bright);">Share a Smile Charity Club • Laikipia University</div>
         </div>
-
-        <div id="prompt-multi-selector" class="hidden" style="background: var(--gold-soft); border: 1px solid var(--gold-border); border-radius: 14px; padding: 12px; margin-top: 14px;">
-          <p style="font-size: 0.74rem; font-weight: 800; color: var(--forest); margin-bottom: 8px;">Multiple matches found — choose your record:</p>
-          <div id="prompt-multi-buttons" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
-        </div>
-
-        <div id="printable-pass-area" class="digital-pass">
-          <div class="pass-top">
-            <div style="display: flex; align-items: center; gap: 12px;">
-              <div class="pass-logo">
-                <img data-club-logo-img class="hidden" alt="Logo" />
-                <svg data-club-logo-svg viewBox="0 0 240 230"><use href="#sas-official-logo"/></svg>
-              </div>
-              <div>
-                <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 0.88rem; text-transform: uppercase;">Share a Smile Charity Club</div>
-                <div style="font-size: 0.72rem; font-style: italic; font-weight: 700; color: var(--gold-bright);">One Smile, One Heart, One Community.</div>
-                <div style="font-size: 0.68rem; color: #d1fae5;">Laikipia University • All 47 Counties of Kenya</div>
-              </div>
-            </div>
-            <span id="pass-id-display" class="pass-id-badge">SAS/2026/001</span>
-          </div>
-
-          <div style="margin-top: 14px;">
-            <div style="font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; color: #d1fae5;">Verified Member Name</div>
-            <div id="pass-name-display" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.38rem; font-weight: 800;">Member Name</div>
-          </div>
-
-          <div class="pass-meta-grid">
-            <div>
-              <div style="font-size: 0.64rem; text-transform: uppercase; color: #d1fae5;">Role / Office</div>
-              <div id="pass-role-display" style="font-size: 0.84rem; font-weight: 800; color: var(--gold-bright);">Founding Member</div>
-            </div>
-            <div>
-              <div style="font-size: 0.64rem; text-transform: uppercase; color: #d1fae5;">Cohort / Details</div>
-              <div id="pass-cohort-display" style="font-size: 0.8rem; font-weight: 700;">November 2026 Intake</div>
-            </div>
-            <div>
-              <div style="font-size: 0.64rem; text-transform: uppercase; color: #d1fae5;">Phone Number</div>
-              <div id="pass-phone-display" style="font-size: 0.82rem; font-weight: 700;">07XX***XXX</div>
-            </div>
-            <div>
-              <div style="font-size: 0.64rem; text-transform: uppercase; color: #d1fae5;">Verification Status</div>
-              <div style="font-size: 0.82rem; font-weight: 800; color: var(--gold-bright);">YES — REGISTERED</div>
-            </div>
-          </div>
-
-          <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: #e5e7eb; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.16);">
-            <span>Patron: Dr. Hannington Mala</span>
-            <span>Chair: Rooney Ogongo</span>
-          </div>
-        </div>
-
-        <div class="no-print" style="display: flex; gap: 10px;">
-          <button type="button" onclick="copyVerifiedPass()" class="btn btn-outline-forest" style="flex: 1;">Copy Pass Info</button>
-          <button type="button" onclick="window.print()" class="btn btn-forest" style="flex: 1;">Print / Save PDF</button>
-        </div>
+        <button type="button" onclick="closeModal('verification-prompt-modal')" style="width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(255,255,255,0.18); color: #fff; font-weight: 800; cursor: pointer;">✕</button>
       </div>
 
-      <div id="prompt-notfound-view" class="hidden" style="text-align: center; padding: 14px 0;">
-        <div style="width: 58px; height: 58px; border-radius: 50%; background: var(--gold-soft); color: var(--gold); border: 2px solid var(--gold-border); font-size: 1.6rem; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
-          ?
-        </div>
-        <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--forest);">No Matching Registration Found</h3>
-        <p id="prompt-notfound-msg" style="font-size: 0.88rem; color: var(--muted); margin: 10px 0 20px;">
-          We could not match that entry yet. You can register using the student registration form to receive an instant ID.
-        </p>
-        <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
-          <a href="#register" onclick="closeModal('verification-prompt-modal')" class="btn btn-gold">Go to Registration Form</a>
-          <button type="button" onclick="closeModal('verification-prompt-modal')" class="btn btn-outline-forest">Try Again</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 2: EXECUTIVE PORTAL (CHAIR PIN + 10 INDIVIDUAL EXEC PINs) ==================== -->
-  <div id="executive-portal-modal" class="modal-backdrop hidden">
-    <div class="modal-card wide">
-      <div class="exec-topbar">
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <div style="width: 42px; height: 42px; border-radius: 12px; background: var(--cream); padding: 2px;">
-            <svg style="width: 100%; height: 100%;" viewBox="0 0 240 230"><use href="#sas-official-logo"/></svg>
-          </div>
-          <div>
-            <h3 style="font-size: 1.08rem; font-weight: 800; line-height: 1.1;">Share a Smile Executive Portal</h3>
-            <span style="font-size: 0.74rem; color: var(--gold-bright);">Chairperson Master PIN + 10 Individual Executive Committee PINs</span>
-          </div>
-        </div>
-        <button type="button" onclick="closeModal('executive-portal-modal')" style="width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(255,255,255,0.18); color: white; font-weight: 800; cursor: pointer;">✕</button>
-      </div>
-
-      <!-- PIN Login Screen -->
-      <div id="exec-login-screen" style="padding: 40px 24px; max-width: 460px; margin: 0 auto; text-align: center;">
-        <div style="width: 58px; height: 58px; border-radius: 18px; background: var(--gold-soft); border: 1.5px solid var(--gold-border); color: var(--forest); font-size: 1.3rem; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;">
-          PIN
-        </div>
-        <h4 style="font-size: 1.38rem; font-weight: 800; color: var(--forest);">Executive Portal Login</h4>
-        <p style="font-size: 0.84rem; color: var(--muted); margin: 8px 0 18px;">
-          Enter the <strong>Chairperson Master PIN</strong> (<code>202600</code>) or an individual <strong>Executive Member PIN</strong> (<code>EXEC-01</code> through <code>EXEC-10</code>).
-        </p>
-
-        <form id="exec-login-form">
-          <input
-            type="text"
-            id="exec-pin-input"
-            class="field-input"
-            style="text-align: center; font-family: monospace; font-size: 1.1rem; letter-spacing: 0.14em; margin-bottom: 10px;"
-            placeholder="e.g., 202600 or EXEC-01"
-            required
-          />
-          <div style="font-size: 0.76rem; color: var(--muted); margin-bottom: 12px;">
-            Chairperson Master PIN: <strong style="color: var(--forest);">202600</strong> • Sample Exec PIN: <strong style="color: var(--gold);">EXEC-01</strong>
-          </div>
-          <p id="exec-pin-error" class="hidden" style="color: var(--gold); font-size: 0.8rem; font-weight: 800; margin-bottom: 10px;">
-            Invalid or inactive PIN. Check the Chairperson Master PIN or the 10 Executive PINs.
-          </p>
-          <button type="submit" class="btn btn-forest" style="width: 100%;">Unlock Executive Portal</button>
-        </form>
-      </div>
-
-      <!-- Unlocked Executive Dashboard -->
-      <div id="exec-dashboard-screen" class="exec-body hidden">
-        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px;">
-          <span id="exec-active-session-badge" class="badge badge-forest">Authenticated Session</span>
-          <button type="button" onclick="lockExecutivePortal()" class="btn btn-outline-forest" style="padding: 7px 14px; font-size: 0.78rem;">Lock Portal</button>
-        </div>
-
-        <div class="exec-tabs">
-          <button type="button" id="tab-btn-exec-pins" class="exec-tab-btn active" onclick="switchExecTab('exec-pins')">1. 10 Executive PINs &amp; Roster</button>
-          <button type="button" id="tab-btn-members" class="exec-tab-btn" onclick="switchExecTab('members')">2. Private Member Lookup &amp; Add</button>
-          <button type="button" id="tab-btn-outreach" class="exec-tab-btn" onclick="switchExecTab('outreach')">3. Nationwide Drives &amp; Bulletin</button>
-          <button type="button" id="tab-btn-logo" class="exec-tab-btn" onclick="switchExecTab('logo')">4. Club Logo &amp; Master PIN</button>
-        </div>
-
-        <!-- TAB 1: 10 EXECUTIVE COMMITTEE POSITIONS & INDIVIDUAL PINs -->
-        <div id="exec-tab-exec-pins">
-          <div class="exec-panel-box">
-            <h4 style="font-size: 1rem; font-weight: 800; color: var(--forest); margin-bottom: 4px;">
-              2026/2027 Executive Committee Individual PINs (10 Offices)
-            </h4>
-            <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 14px;">
-              Distribute each officer’s unique PIN code so they can log in individually. You can copy, customize, or regenerate any executive’s PIN at any time.
+      <div class="modal-body">
+        <div id="prompt-success-view" class="hidden">
+          <div class="verified-banner">
+            <div class="verified-banner-title">YES — SUCCESSFULLY REGISTERED!</div>
+            <p id="prompt-subtitle" style="font-size: 0.82rem; color: var(--forest); margin-top: 4px;">
+              Your membership is confirmed in the Share a Smile Charity Club records.
             </p>
-
-            <div class="exec-table-wrap" style="max-height: none;">
-              <table>
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>Position</th>
-                    <th>Full Name</th>
-                    <th>Reg. No. &amp; Phone</th>
-                    <th>Executive PIN</th>
-                    <th style="text-align: right;">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="exec-pins-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 2: PRIVATE MEMBER LOOKUP & ADDITION (NO PUBLIC LIST) -->
-        <div id="exec-tab-members" class="hidden">
-          <div class="exec-panel-box" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
-            <div>
-              <h4 style="font-size: 1rem; font-weight: 800; color: var(--forest);">Add Member to Private Registry</h4>
-              <p style="font-size: 0.78rem; color: var(--muted);">Adds new members to the private verification lookup database without exposing a public member list.</p>
-            </div>
-            <div style="display: flex; gap: 8px;">
-              <button type="button" onclick="exportMembersCsv()" class="btn btn-forest" style="padding: 8px 14px; font-size: 0.78rem;">Export CSV</button>
-              <button type="button" onclick="resetDirectoryToFoundingDefaults()" class="btn btn-outline-gold" style="padding: 8px 14px; font-size: 0.78rem;">Reset Register</button>
-            </div>
           </div>
 
-          <form id="exec-add-member-form" class="exec-panel-box" style="display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr auto; gap: 10px; align-items: end;">
-            <div>
-              <label class="field-label">Full Name *</label>
-              <input type="text" id="exec-new-name" class="field-input" style="padding: 9px 11px; font-size: 0.8rem;" required placeholder="Full Name" />
-            </div>
-            <div>
-              <label class="field-label">Phone Number *</label>
-              <input type="text" id="exec-new-phone" class="field-input" style="padding: 9px 11px; font-size: 0.8rem;" required placeholder="07XXXXXXXX" />
-            </div>
-            <div>
-              <label class="field-label">Role</label>
-              <select id="exec-new-role" class="field-input" style="padding: 9px 11px; font-size: 0.8rem;">
-                <option value="Registered Member">Registered Member</option>
-                <option value="Founding Member">Founding Member</option>
-                <option value="Executive Committee">Executive Committee</option>
-                <option value="Club Patron">Club Patron</option>
-              </select>
-            </div>
-            <div>
-              <label class="field-label">County / Cohort</label>
-              <input type="text" id="exec-new-cohort" class="field-input" style="padding: 9px 11px; font-size: 0.8rem;" value="All 47 Counties • 2026 Intake" />
-            </div>
-            <button type="submit" class="btn btn-gold" style="padding: 10px 14px; font-size: 0.8rem;">+ Add</button>
-          </form>
-
-          <div class="exec-panel-box">
-            <h4 style="font-size: 0.95rem; font-weight: 800; color: var(--forest); margin-bottom: 10px;">Private Executive Lookup (Single Record Pop-Up)</h4>
-            <div style="display: flex; gap: 10px;">
-              <input type="text" id="exec-private-lookup-input" class="field-input" placeholder="Search one member by Name, Phone, or ID (SAS/2026/...)..." />
-              <button type="button" onclick="execSingleLookup()" class="btn btn-forest" style="padding: 10px 18px;">Lookup Member</button>
-            </div>
-            <div id="exec-private-lookup-result" style="margin-top: 12px; font-size: 0.84rem; color: var(--muted);"></div>
-          </div>
-        </div>
-
-        <!-- TAB 3: NATIONWIDE DRIVES & BULLETIN -->
-        <div id="exec-tab-outreach" class="hidden">
-          <div class="exec-panel-box">
-            <h4 style="font-size: 1rem; font-weight: 800; color: var(--forest); margin-bottom: 8px;">Update Live Club Bulletin</h4>
-            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-              <input type="text" id="exec-bulletin-input" class="field-input" style="flex: 1;" placeholder="Enter nationwide announcement..." />
-              <button type="button" onclick="saveHeroBulletin()" class="btn btn-gold" style="padding: 10px 18px;">Publish Bulletin</button>
-            </div>
+          <div id="prompt-multi-selector" class="hidden" style="margin-bottom: 14px;">
+            <div style="font-size: 0.74rem; font-weight: 800; color: var(--forest); margin-bottom: 6px;">Multiple matching records found — select one:</div>
+            <div id="prompt-multi-buttons" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
           </div>
 
-          <div class="exec-panel-box">
-            <h4 style="font-size: 1rem; font-weight: 800; color: var(--forest); margin-bottom: 12px;">Publish Nationwide Outreach Drive</h4>
-            <form id="exec-add-drive-form" style="display: grid; grid-template-columns: 1fr 1fr 1.5fr auto; gap: 10px; align-items: end; margin-bottom: 16px;">
+          <div id="printable-pass-zone" class="digital-pass-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--white); padding: 3px; flex-shrink: 0;">
+                  <img data-club-logo-img class="hidden" style="width: 100%; height: 100%; object-fit: contain;" alt="Logo" />
+                  <svg data-club-logo-svg style="width: 100%; height: 100%;" viewBox="0 0 240 230"><use href="#sas-official-logo" /></svg>
+                </div>
+                <div>
+                  <div style="font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold-bright);">Digital Membership Pass</div>
+                  <div style="font-size: 0.92rem; font-weight: 800;">Share a Smile Charity Club</div>
+                </div>
+              </div>
+              <span id="pass-id-display" style="font-family: monospace; font-size: 0.84rem; font-weight: 800; padding: 4px 10px; border-radius: 8px; background: rgba(245, 158, 11, 0.2); color: var(--gold-bright); border: 1px solid var(--gold-bright);">SAS/2026/000</span>
+            </div>
+
+            <div style="margin-top: 14px;">
+              <div class="pass-meta-label">Verified Member Name</div>
+              <div id="pass-name-display" style="font-size: 1.2rem; font-weight: 800; margin-top: 2px;">Member Name</div>
+            </div>
+
+            <div class="pass-meta-grid">
               <div>
-                <label class="field-label">County / Scope *</label>
-                <input type="text" id="drive-region" class="field-input" style="padding: 9px 11px; font-size: 0.8rem;" required placeholder="e.g., All 47 Counties" />
+                <div class="pass-meta-label">Role / Designation</div>
+                <div id="pass-role-display" style="font-weight: 700; margin-top: 2px;">Registered Member</div>
               </div>
               <div>
-                <label class="field-label">Drive Title *</label>
-                <input type="text" id="drive-title" class="field-input" style="padding: 9px 11px; font-size: 0.8rem;" required placeholder="e.g., National Youth Drive" />
+                <div class="pass-meta-label">Phone (Masked)</div>
+                <div id="pass-phone-display" style="font-weight: 700; font-family: monospace; margin-top: 2px;">07XX***XXX</div>
               </div>
-              <div>
-                <label class="field-label">Summary *</label>
-                <input type="text" id="drive-desc" class="field-input" style="padding: 9px 11px; font-size: 0.8rem;" required placeholder="Short description..." />
+              <div style="grid-column: span 2;">
+                <div class="pass-meta-label">Status &amp; Intake Details</div>
+                <div id="pass-cohort-display" style="font-weight: 600; margin-top: 2px;">Active • Laikipia University 2026 Intake</div>
               </div>
-              <button type="submit" class="btn btn-forest" style="padding: 10px 14px; font-size: 0.8rem;">+ Publish</button>
-            </form>
-            <div id="exec-drives-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+            </div>
           </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+            <button type="button" onclick="window.print()" class="btn btn-forest" style="flex: 1;">Print Digital Pass</button>
+            <button type="button" onclick="copyVerifiedPass()" class="btn btn-outline-gold" style="flex: 1;">Copy Pass Summary</button>
+          </div>
+          <button type="button" onclick="copyWhatsAppSyncLink()" class="btn btn-gold" style="width: 100%; font-size: 0.82rem;">
+            Copy Verified Record Link (For WhatsApp Sync)
+          </button>
         </div>
 
-        <!-- TAB 4: CLUB LOGO UPLOADER & CHAIRPERSON MASTER PIN -->
-        <div id="exec-tab-logo" class="hidden">
-          <div class="exec-panel-box" style="display: grid; grid-template-columns: 220px 1fr; gap: 22px; align-items: center;">
-            <div style="background: var(--cream); border: 1.5px dashed var(--gold); border-radius: 16px; padding: 14px; text-align: center;">
-              <img data-club-logo-img class="hidden" style="max-height: 170px; width: auto; margin: 0 auto;" alt="Logo Preview" />
-              <svg data-club-logo-svg style="width: 170px; height: 170px;" viewBox="0 0 420 415"><use href="#sas-official-full-lockup"/></svg>
-              <div style="font-size: 0.72rem; font-weight: 800; color: var(--forest); margin-top: 6px;">Active Club Logo</div>
-            </div>
-            <div>
-              <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--forest); margin-bottom: 6px;">Upload Official Club Logo</h4>
-              <p style="font-size: 0.84rem; color: var(--muted); margin-bottom: 14px;">
-                Upload your club logo image (<code>PNG</code>, <code>JPG</code>, <code>SVG</code>, or <code>WEBP</code>) to update the header, hero crest, Digital Membership Passes, and footer.
-              </p>
-              <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-                <label class="btn btn-forest" style="cursor: pointer;">
-                  <span>Choose Logo Image</span>
-                  <input type="file" id="club-logo-file-input" accept="image/*" class="hidden" />
-                </label>
-                <button type="button" onclick="resetCustomLogo()" class="btn btn-outline-forest">Reset Default Logo</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="exec-panel-box" style="max-width: 480px;">
-            <h4 style="font-size: 1rem; font-weight: 800; color: var(--forest); margin-bottom: 6px;">Update Chairperson Office PIN</h4>
-            <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 12px;">
-              Set a custom PIN for the Chairperson's Office (initial default PIN: <code>202600</code>).
-            </p>
-            <form id="exec-change-pin-form" style="display: flex; gap: 10px;">
-              <input type="text" id="exec-new-pin-input" class="field-input" required minlength="4" placeholder="Enter new Chairperson PIN" style="font-family: monospace;" />
-              <button type="submit" class="btn btn-gold">Update Chairperson PIN</button>
-            </form>
+        <div id="prompt-notfound-view" class="hidden" style="text-align: center; padding: 10px 0;">
+          <div style="font-size: 1.05rem; font-weight: 800; color: var(--gold); margin-bottom: 8px;">Member Record Not Found</div>
+          <p id="prompt-notfound-msg" style="font-size: 0.86rem; color: var(--muted); margin-bottom: 16px;"></p>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
+            <a href="#register" onclick="closeModal('verification-prompt-modal')" class="btn btn-forest">Go to Registration Form</a>
+            <button type="button" onclick="openQuickConfirmFromNotFound()" class="btn btn-outline-gold">+ Quick-Confirm Paid Member</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast Banner -->
+  <!-- Toast Notification -->
   <div id="toast-banner" class="toast hidden"></div>
 
-  <!-- ==================== CLEAN, BALANCED JAVASCRIPT ==================== -->
+  <!-- =========================================================================
+       APPLICATION JAVASCRIPT
+       ========================================================================= -->
   <script>
-    // 1. EXACT 10 EXECUTIVE COMMITTEE MEMBERS (2026/2027 ACADEMIC YEAR) + INDIVIDUAL PINS
-    const DEFAULT_EXEC_COMMITTEE = [
-      { slot: 1, code: 'EXEC-01', pin: 'EXEC-01', position: 'Chairperson', name: 'Rooney Ogongo', regNo: 'ED/ART/1591/24', phone: '0769529801', active: true },
-      { slot: 2, code: 'EXEC-02', pin: 'EXEC-02', position: 'Vice Chairperson', name: 'Ivy Bundi', regNo: 'ED/ART/4377/25', phone: '0725729609', active: true },
-      { slot: 3, code: 'EXEC-03', pin: 'EXEC-03', position: 'Secretary General', name: 'Immanuel Mesocho', regNo: 'BE/EST/2495/24', phone: '0758523759', active: true },
-      { slot: 4, code: 'EXEC-04', pin: 'EXEC-04', position: 'Assistant Secretary', name: 'Silvia Osore', regNo: 'ED/ART/1658/24', phone: '0708563143', active: true },
-      { slot: 5, code: 'EXEC-05', pin: 'EXEC-05', position: 'Treasurer', name: 'Lewis Ogachi', regNo: 'ED/ART/1807/24', phone: '0758712751', active: true },
-      { slot: 6, code: 'EXEC-06', pin: 'EXEC-06', position: 'Organising Secretary', name: 'Ebenezar Kiproto', regNo: 'Laikipia University', phone: '0113466743', active: true },
-      { slot: 7, code: 'EXEC-07', pin: 'EXEC-07', position: 'Publicity Officer', name: 'Caleb Orobo', regNo: 'ED/ART/1670/24', phone: '0115940377', active: true },
-      { slot: 8, code: 'EXEC-08', pin: 'EXEC-08', position: 'Projects Coordinator', name: 'Damaris Akinyi', regNo: 'ED/ART/1460/24', phone: '0706846072', active: true },
-      { slot: 9, code: 'EXEC-09', pin: 'EXEC-09', position: 'Welfare Coordinator', name: 'Faith Matongo', regNo: 'ED/ART/1593/24', phone: '0714388618', active: true },
-      { slot: 10, code: 'EXEC-10', pin: 'EXEC-10', position: 'Partnership Coordinator', name: 'Rose Khaemba', regNo: 'ED/ART/0931/24', phone: '0798872049', active: true }
-    ];
-
-    // 2. PATRON + ALL 60 FOUNDING MEMBERS (PRIVATE SEARCH-ONLY LOOKUP)
+    // 1. CLUB PATRON (SAS/2026/000) + ALL 60 FOUNDING MEMBERS (SAS/2026/001 - SAS/2026/060)
     const DEFAULT_MEMBERS = [
-      { id: 'SAS/2026/000', name: 'Dr. Hannington Mala', phone: 'Laikipia University Faculty', role: 'Club Patron', cohort: 'Laikipia University Patron' },
-      { id: 'SAS/2026/001', name: 'Abigael Wanjuru', phone: '0798196693', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/002', name: 'Brian James', phone: '0741447412', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/003', name: 'Caleb Orobo', phone: '0115940377', role: 'Publicity Officer (ED/ART/1670/24)', cohort: '2026/2027 Executive Committee' },
-      { id: 'SAS/2026/004', name: 'Joycaren Njogu', phone: '0115066240', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/005', name: 'Catherine Wangui', phone: '0111484928', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/006', name: "Cyprian King'oina", phone: '0796580442', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/007', name: 'Damaris Akinyi', phone: '0706846072', role: 'Projects Coordinator (ED/ART/1460/24)', cohort: '2026/2027 Executive Committee' },
-      { id: 'SAS/2026/008', name: 'Dancan Njiri', phone: '0718192841', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/009', name: 'Diana Muya', phone: '0714094800', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/010', name: 'Douglas Yego', phone: '+254 792 206238', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/011', name: 'Ebenezar Kiproto', phone: '0113466743', role: 'Organising Secretary', cohort: '2026/2027 Executive Committee' },
-      { id: 'SAS/2026/012', name: 'Elvins Otieno Odeyo', phone: '0705759257', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/013', name: 'Ezekiel Kipsang', phone: '0111234550', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/014', name: 'Faith Matongo', phone: '0714388618', role: 'Welfare Coordinator (ED/ART/1593/24)', cohort: '2026/2027 Executive Committee' },
-      { id: 'SAS/2026/015', name: 'Festus Kiprotich', phone: '0745120943', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/016', name: 'Hellen Mokeira', phone: '0701496869', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/017', name: 'Hilder Ongondi', phone: '0790475235', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/018', name: 'Immanuel Mesocho', phone: '0758523759', role: 'Secretary General (BE/EST/2495/24)', cohort: '2026/2027 Executive Committee' },
-      { id: 'SAS/2026/019', name: 'Ivy Bundi', phone: '0725729609', role: 'Vice Chairperson (ED/ART/4377/25)', cohort: '2026/2027 Executive Committee' },
-      { id: 'SAS/2026/020', name: 'James Mwendwa', phone: '0117238699', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/021', name: 'Jamesdavidson Mukhwana', phone: '0712729894', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/022', name: 'Jimmie Muange', phone: '0104420148', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/023', name: 'Joseph Gitahi', phone: '0706009086', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/024', name: 'Joshua Mark', phone: '0759689909', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/025', name: 'Joshua Ndiema', phone: '0795287293 / +254 770 864149', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/026', name: 'Kipkemoi Rotich', phone: '0707917434', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/027', name: 'Kiplagat Ethel', phone: '0745049553', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/028', name: 'Lavender Omwange', phone: '0745263552', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/029', name: 'Lee Bungei', phone: '0723617436', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/030', name: 'Lewis Gaitho', phone: '0113622752', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/031', name: 'Lewis Ogachi', phone: '0758712751', role: 'Treasurer (ED/ART/1807/24)', cohort: '2026/2027 Executive Committee' },
-      { id: 'SAS/2026/032', name: 'Lucas Okeyo Oganda', phone: '0708417079', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/033', name: 'Maria Juma', phone: '0797072362', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/034', name: 'Melvin Goga', phone: '0758037007', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/035', name: 'Mical Jepchumba', phone: '0721949720', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/036', name: 'Mildred Nyaboke', phone: '0742536068', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/037', name: 'Millicent Wambui', phone: '0141035290', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/038', name: 'Ndanu Destiny', phone: '0111656853', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/039', name: 'Phineas Muriungi', phone: '0703705572', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/040', name: 'Phoebe Nyaboke', phone: '0110593198', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/041', name: 'Risper Mukami', phone: '0758251169', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/042', name: 'Rooney Ogongo', phone: '0769529801', role: 'Chairperson (ED/ART/1591/24)', cohort: '2026/2027 Executive Committee' },
-      { id: 'SAS/2026/043', name: 'Rose Khaemba', phone: '0798872049', role: 'Partnership Coordinator (ED/ART/0931/24)', cohort: '2026/2027 Executive Committee' },
-      { id: 'SAS/2026/044', name: 'Rutto Mark', phone: '0792816731', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/045', name: 'Saviour Oboo', phone: '0742067820 / 0794092061', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/046', name: 'Sharon', phone: '0727043186', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/047', name: 'Sharon Moraa', phone: '0705607529', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/048', name: 'Sheila Moraa', phone: '0106538141', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/049', name: 'Sophia Kerubo', phone: '0741474320', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/050', name: 'Stephen Okoth', phone: '0712 209796', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/051', name: 'Susan Cherotich', phone: '0792462443', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/052', name: 'Sylvia Moraa', phone: '0702741759', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/053', name: 'Silvia Osore', phone: '0708563143', role: 'Assistant Secretary (ED/ART/1658/24)', cohort: '2026/2027 Executive Committee' },
-      { id: 'SAS/2026/054', name: 'Valeria Mokamba', phone: '0715844880', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/055', name: 'Vincent Kipkemboi', phone: '0793533271', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/056', name: 'Wakili Zablon', phone: '0748797476', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/057', name: 'Wilfred Korir', phone: '0794284441', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/058', name: 'Yvonne Mueni', phone: '0110169774', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/059', name: 'Yvonne Ndanu', phone: '0111656853', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' },
-      { id: 'SAS/2026/060', name: 'Zawadii', phone: '0717174096', role: 'Registered Member', cohort: 'All 47 Counties • 2026 Intake' }
-    ];
-
-    const DEFAULT_NATIONWIDE_DRIVES = [
-      {
-        region: 'All 47 Counties • Kenya',
-        title: "Nationwide Children's Homes Support",
-        desc: 'Coordinating food parcels, clothing, and student volunteer visits to children’s homes across Kenya.',
-        badgeClass: 'badge-gold'
-      },
-      {
-        region: 'National Student Solidarity',
-        title: 'Comrade Welfare & Dignity Kits',
-        desc: 'Supporting Laikipia University students from all 47 counties with essential welfare and sanitary packs.',
-        badgeClass: 'badge-forest'
-      },
-      {
-        region: 'Environmental Action',
-        title: 'Tree Planting Across Kenya',
-        desc: 'Championing tree planting and ecological care in partnership with student conservation groups nationwide.',
-        badgeClass: 'badge-forest'
-      },
-      {
-        region: 'Youth & Education',
-        title: 'School Mentorship & Outreach',
-        desc: 'Mentoring learners and supporting educational materials across communities throughout Kenya.',
-        badgeClass: 'badge-gold'
-      }
+      { id: 'SAS/2026/000', name: 'Dr. Hannington Mala', phone: 'Laikipia University Faculty', regNo: 'PATRON', role: 'Club Patron', cohort: 'Laikipia University • Official Patron' },
+      { id: 'SAS/2026/001', name: 'Abigael Wanjuru', phone: '0798196693', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/002', name: 'Brian James', phone: '0741447412', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/003', name: 'Caleb Mbata Orobo', phone: '0115940377', regNo: 'ED/ART/1670/24', role: 'Publicity Officer', cohort: 'Laikipia University • 2026/2027 Executive' },
+      { id: 'SAS/2026/004', name: 'Joycaren Njogu', phone: '0115066240', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/005', name: 'Catherine Wangui', phone: '0111484928', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/006', name: "Cyprian King'oina", phone: '0796580442', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/007', name: 'Damaris Molyne', phone: '0706846072', regNo: 'ED/ART/1460/24', role: 'Projects Coordinator', cohort: 'Laikipia University • 2026/2027 Executive' },
+      { id: 'SAS/2026/008', name: 'Dancan Njiri', phone: '0718192841', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/009', name: 'Diana Muya', phone: '0714094800', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/010', name: 'Douglas Yego', phone: '+254 792 206238', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/011', name: 'Ebenezer Kiprutoh', phone: '0113466743', regNo: '', role: 'Organising Secretary', cohort: 'Laikipia University • 2026/2027 Executive' },
+      { id: 'SAS/2026/012', name: 'Elvins Otieno Odeyo', phone: '0705759257', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/013', name: 'Ezekiel Kipsang', phone: '0111234550', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/014', name: 'Faith Kwamboka Matongo', phone: '0714388618', regNo: 'ED/ART/1593/24', role: 'Welfare Coordinator', cohort: 'Laikipia University • 2026/2027 Executive' },
+      { id: 'SAS/2026/015', name: 'Festus Kiprotich', phone: '0745120943', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/016', name: 'Hellen Mokeira', phone: '0701496869', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/017', name: 'Hilder Ongondi', phone: '0790475235', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/018', name: 'Immanuel Mesocho', phone: '0758523759', regNo: 'BE/EST/2495/24', role: 'Secretary General', cohort: 'Laikipia University • 2026/2027 Executive' },
+      { id: 'SAS/2026/019', name: 'Ivy Bundi', phone: '0725729609', regNo: 'ED/ART/4377/25', role: 'Vice Chairperson', cohort: 'Laikipia University • 2026/2027 Executive' },
+      { id: 'SAS/2026/020', name: 'James Mwendwa', phone: '0117238699', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/021', name: 'Jamesdavidson Mukhwana', phone: '0712729894', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/022', name: 'Jimmie Muange', phone: '0104420148', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/023', name: 'Joseph Gitahi', phone: '0706009086', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/024', name: 'Joshua Mark', phone: '0759689909', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/025', name: 'Joshua Ndiema', phone: '0795287293 / +254 770 864149', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/026', name: 'Kipkemoi Rotich', phone: '0707917434', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/027', name: 'Kiplagat Ethel', phone: '0745049553', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/028', name: 'Lavender Omwange', phone: '0745263552', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/029', name: 'Lee Bungei', phone: '0723617436', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/030', name: 'Lewis Gaitho', phone: '0113622752', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/031', name: 'Lewis Ogachi', phone: '0758712751', regNo: 'ED/ART/1807/24', role: 'Treasurer', cohort: 'Laikipia University • 2026/2027 Executive' },
+      { id: 'SAS/2026/032', name: 'Lucas Okeyo Oganda', phone: '0708417079', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/033', name: 'Maria Juma', phone: '0797072362', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/034', name: 'Melvin Goga', phone: '0758037007', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/035', name: 'Mical Jepchumba', phone: '0721949720', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/036', name: 'Mildred Nyaboke', phone: '0742536068', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/037', name: 'Millicent Wambui', phone: '0141035290', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/038', name: 'Ndanu Destiny', phone: '0111656853', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/039', name: 'Phineas Muriungi', phone: '0703705572', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/040', name: 'Phoebe Nyaboke', phone: '0110593198', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/041', name: 'Risper Mukami', phone: '0758251169', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/042', name: 'Rooney David Ogongo', phone: '0769529801', regNo: 'ED/ART/1591/24', role: 'Chairperson', cohort: 'Laikipia University • 2026/2027 Executive' },
+      { id: 'SAS/2026/043', name: 'Rose Khaemba', phone: '0798872049', regNo: 'ED/ART/0931/24', role: 'Partnership Coordinator', cohort: 'Laikipia University • 2026/2027 Executive' },
+      { id: 'SAS/2026/044', name: 'Rutto Mark', phone: '0792816731', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/045', name: 'Saviour Oboo', phone: '0742067820 / 0794092061', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/046', name: 'Sharon', phone: '0727043186', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/047', name: 'Sharon Moraa', phone: '0705607529', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/048', name: 'Sheila Moraa', phone: '0106538141', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/049', name: 'Sophia Kerubo', phone: '0741474320', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/050', name: 'Stephen Okoth', phone: '0712 209796', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/051', name: 'Susan Cherotich', phone: '0792462443', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/052', name: 'Sylvia Moraa', phone: '0702741759', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/053', name: 'Sylvia Osore', phone: '0708563143', regNo: 'ED/ART/1658/24', role: 'Assistant Secretary', cohort: 'Laikipia University • 2026/2027 Executive' },
+      { id: 'SAS/2026/054', name: 'Valeria Mokamba', phone: '0715844880', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/055', name: 'Vincent Kipkemboi', phone: '0793533271', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/056', name: 'Wakili Zablon', phone: '0748797476', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/057', name: 'Wilfred Korir', phone: '0794284441', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/058', name: 'Yvonne Mueni', phone: '0110169774', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/059', name: 'Yvonne Ndanu', phone: '0111656853', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' },
+      { id: 'SAS/2026/060', name: 'Zawadii', phone: '0717174096', regNo: '', role: 'Registered Member', cohort: 'Laikipia University • Nov 2026 Intake' }
     ];
 
     const KEYS = {
-      MEMBERS: 'sas_private_members_v3',
-      EXEC_PINS: 'sas_exec_pins_v3',
-      DRIVES: 'sas_nationwide_drives_v3',
-      BULLETIN: 'sas_bulletin_v3',
-      LOGO: 'sas_logo_v3',
-      MASTER_PIN: 'sas_master_pin_v3'
+      MEMBERS: 'sas_members_registry_v7',
+      LOGO: 'sas_custom_logo_v7'
     };
 
     let activeVerifiedRecord = null;
+    let lastSearchedRaw = '';
 
-    // 3. STORAGE HELPERS
+    // 2. NORMALIZATION HELPERS (KENYAN PHONES, NAMES & UNIVERSITY REG NUMBERS)
+    function normalizeKenyanPhone(raw) {
+      if (!raw) return '';
+      let digits = String(raw).replace(/\D/g, '');
+      if (digits.startsWith('254') && digits.length >= 12) {
+        digits = '0' + digits.slice(3);
+      } else if ((digits.startsWith('7') || digits.startsWith('1')) && digits.length === 9) {
+        digits = '0' + digits;
+      }
+      return digits;
+    }
+
+    function extractAllNormalizedPhones(phoneField) {
+      if (!phoneField) return [];
+      return String(phoneField)
+        .split(/[\/,;|]+/)
+        .map(part => normalizeKenyanPhone(part))
+        .filter(Boolean);
+    }
+
+    function normalizeName(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/['’`.,-]+/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function normalizeRegNo(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function maskPhone(phoneStr) {
+      if (!phoneStr) return 'Verified';
+      const firstPart = String(phoneStr).split('/')[0].trim();
+      const norm = normalizeKenyanPhone(firstPart);
+      if (norm.length >= 10) {
+        return norm.slice(0, 4) + '***' + norm.slice(-3);
+      }
+      if (firstPart.length < 7) return firstPart;
+      return firstPart.slice(0, 4) + '***' + firstPart.slice(-3);
+    }
+
+    // 3. LOCAL STORAGE REGISTRY HELPERS
     function getMembers() {
       try {
         const raw = localStorage.getItem(KEYS.MEMBERS);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
       } catch (e) {}
       return DEFAULT_MEMBERS.map(m => ({ ...m }));
     }
@@ -2328,27 +1629,44 @@
       refreshRegistryCounters();
     }
 
-    function getExecCommittee() {
-      try {
-        const raw = localStorage.getItem(KEYS.EXEC_PINS);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return DEFAULT_EXEC_COMMITTEE.map(item => ({ ...item }));
-    }
+    function upsertMemberRecord({ name, phone, regNo, role, cohort, preferredId }) {
+      const members = getMembers();
+      const normPhone = normalizeKenyanPhone(phone);
+      const normName = normalizeName(name);
+      const normReg = normalizeRegNo(regNo);
 
-    function setExecCommittee(list) {
-      try {
-        localStorage.setItem(KEYS.EXEC_PINS, JSON.stringify(list));
-      } catch (e) {}
-      renderPublicExecRoster();
-      renderExecPinsTable();
-    }
+      const existingIdx = members.findIndex(m => {
+        const mPhones = extractAllNormalizedPhones(m.phone);
+        const samePhone = normPhone.length >= 9 && mPhones.some(p => p === normPhone || p.slice(-9) === normPhone.slice(-9));
+        const sameReg = normReg.length >= 5 && normalizeRegNo(m.regNo) === normReg;
+        const sameExactName = normName.length >= 4 && normalizeName(m.name) === normName;
+        return samePhone || sameReg || sameExactName;
+      });
 
-    function maskPhone(phoneStr) {
-      if (!phoneStr) return 'Verified';
-      const clean = String(phoneStr).trim();
-      if (clean.length < 7) return clean;
-      return clean.slice(0, 4) + '***' + clean.slice(-3);
+      if (existingIdx !== -1) {
+        const existing = members[existingIdx];
+        existing.name = name.trim() || existing.name;
+        existing.phone = normPhone || phone.trim() || existing.phone;
+        if (regNo && regNo.trim()) existing.regNo = regNo.trim().toUpperCase();
+        if (role && role.trim()) existing.role = role.trim();
+        if (cohort && cohort.trim()) existing.cohort = cohort.trim();
+        members[existingIdx] = existing;
+        setMembers(members);
+        return existing;
+      }
+
+      const assignedId = preferredId || `SAS/2026/${String(members.length).padStart(3, '0')}`;
+      const created = {
+        id: assignedId,
+        name: name.trim(),
+        phone: normPhone || phone.trim(),
+        regNo: (regNo || '').trim().toUpperCase(),
+        role: (role || 'Registered Member').trim(),
+        cohort: (cohort || 'Laikipia University • 2026 Intake (KSH 100 Paid)').trim()
+      };
+      members.push(created);
+      setMembers(members);
+      return created;
     }
 
     function refreshRegistryCounters() {
@@ -2358,107 +1676,24 @@
       if (heroCountEl) heroCountEl.textContent = `${studentCount}+`;
 
       const nextId = `SAS/2026/${String(members.length).padStart(3, '0')}`;
-      const badgeEl = document.getElementById('next-id-badge');
       const tagEl = document.getElementById('form-next-id-tag');
       const hiddenEl = document.getElementById('hidden-assigned-id');
-
-      if (badgeEl) badgeEl.textContent = nextId;
       if (tagEl) tagEl.textContent = `Next ID: ${nextId}`;
       if (hiddenEl) hiddenEl.value = nextId;
     }
 
-    // 4. EXECUTIVE ROSTER (PUBLIC VIEW HIDES PINS; CHAIRPERSON'S OFFICE MANAGES PINS PRIVATELY)
-    function renderPublicExecRoster() {
-      const tbody = document.getElementById('public-exec-roster-tbody');
-      if (!tbody) return;
-      tbody.innerHTML = getExecCommittee().map(item => `
-        <tr>
-          <td style="font-weight: 800; color: var(--forest);">${item.slot}</td>
-          <td style="font-weight: 800; color: var(--forest);">${item.position}</td>
-          <td style="font-weight: 700;">${item.name}</td>
-          <td style="font-family: monospace;">${item.regNo}</td>
-          <td style="font-family: monospace;">${item.phone}</td>
-          <td><span class="badge badge-gold" style="padding: 4px 10px; font-size: 0.68rem;">Chairperson's Office</span></td>
-        </tr>
-      `).join('');
-    }
-
-    function renderExecPinsTable() {
-      const tbody = document.getElementById('exec-pins-tbody');
-      if (!tbody) return;
-      tbody.innerHTML = getExecCommittee().map(item => `
-        <tr>
-          <td style="font-weight: 800;">${item.slot}</td>
-          <td style="font-weight: 800; color: var(--forest);">${item.position}</td>
-          <td style="font-weight: 700;">${item.name}</td>
-          <td>
-            <div style="font-family: monospace; font-size: 0.76rem;">${item.regNo}</div>
-            <div style="font-family: monospace; font-size: 0.76rem; color: var(--muted);">${item.phone}</div>
-          </td>
-          <td>
-            <input
-              type="text"
-              value="${item.pin}"
-              onchange="updateIndividualExecPin(${item.slot}, this.value)"
-              style="width: 118px; padding: 5px 8px; border-radius: 8px; border: 1.5px solid var(--gold-border); font-family: monospace; font-weight: 800; color: var(--forest);"
-            />
-          </td>
-          <td style="text-align: right; white-space: nowrap;">
-            <button type="button" onclick="copyExecPin('${item.pin}', '${item.name}')" class="chip-btn" style="font-size: 0.72rem; margin-right: 4px;">Copy PIN</button>
-            <button type="button" onclick="regenerateExecPin(${item.slot})" class="chip-btn" style="font-size: 0.72rem;">New PIN</button>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function updateIndividualExecPin(slot, newPinValue) {
-      const cleanPin = String(newPinValue || '').trim();
-      if (cleanPin.length < 4) {
-        showToast('Executive PIN must be at least 4 characters.');
-        renderExecPinsTable();
-        return;
-      }
-      const list = getExecCommittee();
-      const target = list.find(x => x.slot === slot);
-      if (target) {
-        target.pin = cleanPin;
-        setExecCommittee(list);
-        showToast(`Updated PIN for ${target.name} (${target.position}) to ${cleanPin}`);
-      }
-    }
-
-    function regenerateExecPin(slot) {
-      const randomNum = Math.floor(1000 + Math.random() * 9000);
-      const list = getExecCommittee();
-      const target = list.find(x => x.slot === slot);
-      if (target) {
-        target.pin = `EXEC-${String(slot).padStart(2, '0')}-${randomNum}`;
-        setExecCommittee(list);
-        showToast(`Generated new PIN for ${target.name}: ${target.pin}`);
-      }
-    }
-
-    function copyExecPin(pin, name) {
-      const temp = document.createElement('input');
-      temp.value = pin;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      document.body.removeChild(temp);
-      showToast(`Copied PIN ${pin} for ${name}`);
-    }
-
-    // 5. PRIVATE SEARCH-ONLY MEMBER VERIFICATION (POP-UP ONLY WHEN VERIFIED)
+    // 4. PRIVATE SEARCH-ONLY VERIFICATION & DIGITAL PASS MODAL
     function populatePassDetails(member) {
       activeVerifiedRecord = member;
       document.getElementById('pass-id-display').textContent = member.id;
       document.getElementById('pass-name-display').textContent = member.name;
-      document.getElementById('pass-role-display').textContent = member.role;
-      document.getElementById('pass-cohort-display').textContent = member.cohort;
+      document.getElementById('pass-role-display').textContent = member.role || 'Registered Member';
       document.getElementById('pass-phone-display').textContent = maskPhone(member.phone);
+      const regText = member.regNo ? ` • Reg: ${member.regNo}` : '';
+      document.getElementById('pass-cohort-display').textContent = `Verified Active${regText} • ${member.cohort}`;
     }
 
-    function openVerifiedById(memberId) {
+    function selectVerifiedById(memberId) {
       const found = getMembers().find(m => m.id === memberId);
       if (found) showVerificationModal([found]);
     }
@@ -2476,14 +1711,14 @@
         notFoundView.classList.add('hidden');
         successView.classList.remove('hidden');
         document.getElementById('prompt-subtitle').textContent =
-          customSubtitle || 'Your registration is confirmed in the Share a Smile Charity Club records.';
+          customSubtitle || 'Your membership is confirmed in the Share a Smile Charity Club records.';
 
         populatePassDetails(matches[0]);
 
         if (matches.length > 1) {
           multiBox.classList.remove('hidden');
           multiBtns.innerHTML = matches.map(m => `
-            <button type="button" class="chip-btn" onclick="openVerifiedById('${m.id}')">
+            <button type="button" class="chip-btn" onclick="selectVerifiedById('${m.id}')">
               ${m.name} (${m.id})
             </button>
           `).join('');
@@ -2500,23 +1735,48 @@
       if (typeof queryText === 'string') {
         inputEl.value = queryText;
       }
-      const q = inputEl.value.trim().toLowerCase();
-      if (!q) {
-        showToast('Enter a Name, Phone Number, or Member ID.');
+      const rawQuery = inputEl.value.trim();
+      lastSearchedRaw = rawQuery;
+      if (!rawQuery) {
+        showToast('Enter a Name, Phone Number, Reg. No., or Member ID.');
         return;
       }
 
-      const digitsOnly = q.replace(/\D/g, '');
+      const normNameQ = normalizeName(rawQuery);
+      const nameTokens = normNameQ.split(' ').filter(Boolean);
+      const normPhoneQ = normalizeKenyanPhone(rawQuery);
+      const rawDigits = rawQuery.replace(/\D/g, '');
+      const normRegQ = normalizeRegNo(rawQuery);
+
       const matches = getMembers().filter(m => {
-        const idMatch = m.id.toLowerCase().includes(q);
-        const nameMatch = m.name.toLowerCase().includes(q);
-        const phoneMatch = digitsOnly.length >= 4 && m.phone.replace(/\D/g, '').includes(digitsOnly);
-        return idMatch || nameMatch || phoneMatch;
+        // 1. Member ID match
+        if (m.id.toLowerCase().includes(rawQuery.toLowerCase())) return true;
+
+        // 2. Normalized Name match (exact substring or all name tokens present in any order)
+        const mNormName = normalizeName(m.name);
+        if (normNameQ.length >= 2 && mNormName.includes(normNameQ)) return true;
+        if (nameTokens.length >= 2 && nameTokens.every(tok => mNormName.includes(tok))) return true;
+
+        // 3. Normalized Kenyan Phone match (07..., 01..., +254..., or 9-digit suffix)
+        if (rawDigits.length >= 4) {
+          const mPhones = extractAllNormalizedPhones(m.phone);
+          if (mPhones.some(p => p.includes(normPhoneQ) || (normPhoneQ.length >= 9 && p.endsWith(normPhoneQ.slice(-9))))) {
+            return true;
+          }
+          if (m.phone.replace(/\D/g, '').includes(rawDigits)) return true;
+        }
+
+        // 4. Normalized University Reg. No. match
+        if (normRegQ.length >= 4 && m.regNo && normalizeRegNo(m.regNo).includes(normRegQ)) {
+          return true;
+        }
+
+        return false;
       });
 
       if (matches.length === 0) {
         document.getElementById('prompt-notfound-msg').innerHTML =
-          `No verified member matching <strong>"${inputEl.value.trim()}"</strong> was found. You can complete registration below to receive an ID.`;
+          `No verified member matching <strong>"${rawQuery}"</strong> was found in this browser yet. If you registered on another phone or paid <strong>KSH 100</strong> to Treasurer <strong>Lewis Ogachi (0758712751)</strong>, complete registration or use <strong>Quick-Confirm &amp; Verify Member</strong>.`;
       }
 
       showVerificationModal(matches);
@@ -2529,236 +1789,166 @@
 
     function copyVerifiedPass() {
       if (!activeVerifiedRecord) return;
-      const text = `SHARE A SMILE CHARITY CLUB (LAIKIPIA UNIVERSITY)\nYES — SUCCESSFULLY REGISTERED!\nID: ${activeVerifiedRecord.id}\nName: ${activeVerifiedRecord.name}\nRole: ${activeVerifiedRecord.role}\nCohort: ${activeVerifiedRecord.cohort}`;
+      const text = `SHARE A SMILE CHARITY CLUB (LAIKIPIA UNIVERSITY)\nYES — SUCCESSFULLY REGISTERED!\nID: ${activeVerifiedRecord.id}\nName: ${activeVerifiedRecord.name}\nRole: ${activeVerifiedRecord.role}\nStatus: Verified Active (Deadline: 31st Dec 2026)`;
+      copyTextToClipboard(text);
+      showToast('Verified pass summary copied!');
+    }
+
+    function copyWhatsAppSyncLink() {
+      if (!activeVerifiedRecord) return;
+      const url = new URL(window.location.href.split('#')[0].split('?')[0]);
+      url.searchParams.set('verify_id', activeVerifiedRecord.id);
+      url.searchParams.set('verify_name', activeVerifiedRecord.name);
+      url.searchParams.set('verify_phone', normalizeKenyanPhone(activeVerifiedRecord.phone) || activeVerifiedRecord.phone);
+      if (activeVerifiedRecord.regNo) url.searchParams.set('verify_reg', activeVerifiedRecord.regNo);
+      url.searchParams.set('verify_role', activeVerifiedRecord.role || 'Registered Member');
+      url.searchParams.set('verify_cohort', activeVerifiedRecord.cohort || 'Laikipia University • 2026 Intake');
+      url.hash = 'verify';
+
+      copyTextToClipboard(url.toString());
+      showToast('WhatsApp Sync Link copied! Send it to the member so their phone auto-verifies.');
+    }
+
+    function handleIncomingWhatsAppSync() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const vName = params.get('verify_name');
+        const vPhone = params.get('verify_phone');
+        if (!vName || !vPhone) return;
+
+        const record = upsertMemberRecord({
+          preferredId: params.get('verify_id') || undefined,
+          name: vName,
+          phone: vPhone,
+          regNo: params.get('verify_reg') || '',
+          role: params.get('verify_role') || 'Registered Member',
+          cohort: params.get('verify_cohort') || 'Laikipia University • 2026 Intake (KSH 100 Confirmed)'
+        });
+
+        // Clean query params from URL bar while preserving pass display
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname + '#verify');
+        }
+
+        showVerificationModal(
+          [record],
+          `Synced & verified on this device for ${record.name} (${record.id}).`
+        );
+      } catch (e) {}
+    }
+
+    // 5. SAVE-FIRST STUDENT REGISTRATION FORM
+    document.getElementById('student-registration-form').addEventListener('submit', function () {
+      const name = document.getElementById('reg-name').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const regno = document.getElementById('reg-regno').value.trim().toUpperCase();
+      const year = document.getElementById('reg-year').value;
+      const faculty = document.getElementById('reg-faculty').value.trim();
+      const mpesaRef = document.getElementById('reg-mpesa-ref').value.trim();
+
+      const members = getMembers();
+      const nextId = `SAS/2026/${String(members.length).padStart(3, '0')}`;
+      document.getElementById('hidden-assigned-id').value = nextId;
+
+      const refNote = mpesaRef ? ` • Ref: ${mpesaRef}` : '';
+      const savedMember = upsertMemberRecord({
+        preferredId: nextId,
+        name: name,
+        phone: phone,
+        regNo: regno,
+        role: 'Registered Member',
+        cohort: `${year} • ${faculty} • KSH 100 via Treasurer Lewis Ogachi${refNote}`
+      });
+
+      // Allow native form post to hidden iframe to fire first, then reset & show pass
+      setTimeout(() => {
+        showVerificationModal(
+          [savedMember],
+          `Welcome ${savedMember.name}! Saved under ID ${savedMember.id}. You can now verify anytime with your Name, Phone, or Reg. No.`
+        );
+        this.reset();
+        refreshRegistryCounters();
+      }, 150);
+    });
+
+    // 6. QUICK-CONFIRM & VERIFY MEMBER HELPER
+    function toggleQuickConfirmPanel(forceOpen) {
+      const panel = document.getElementById('quick-confirm-panel');
+      if (!panel) return;
+      if (forceOpen === true) {
+        panel.classList.remove('hidden');
+      } else {
+        panel.classList.toggle('hidden');
+      }
+    }
+
+    function openQuickConfirmFromNotFound() {
+      closeModal('verification-prompt-modal');
+      toggleQuickConfirmPanel(true);
+      const q = lastSearchedRaw.trim();
+      if (q) {
+        if (/\d{6,}/.test(q.replace(/\D/g, ''))) {
+          document.getElementById('qc-phone').value = q;
+        } else if (q.includes('/')) {
+          document.getElementById('qc-regno').value = q.toUpperCase();
+        } else if (!q.toLowerCase().startsWith('sas/')) {
+          document.getElementById('qc-name').value = q;
+        }
+      }
+      document.getElementById('quick-confirm-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    document.getElementById('quick-confirm-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name = document.getElementById('qc-name').value.trim();
+      const phone = document.getElementById('qc-phone').value.trim();
+      const regNo = document.getElementById('qc-regno').value.trim();
+      const faculty = document.getElementById('qc-faculty').value.trim();
+
+      const cohortText = faculty
+        ? `${faculty} • KSH 100 Confirmed (Treasurer Lewis Ogachi)`
+        : 'Laikipia University • KSH 100 Confirmed (Treasurer Lewis Ogachi)';
+
+      const record = upsertMemberRecord({
+        name,
+        phone,
+        regNo,
+        role: 'Registered Member',
+        cohort: cohortText
+      });
+
+      this.reset();
+      showVerificationModal(
+        [record],
+        `${record.name} (${record.id}) is now confirmed and active! Copy the WhatsApp Sync Link below to share with them.`
+      );
+    });
+
+    // 7. TREASURER NUMBER COPY & CUSTOM LOGO PREVIEW
+    function copyTextToClipboard(text) {
       const temp = document.createElement('textarea');
       temp.value = text;
       document.body.appendChild(temp);
       temp.select();
       document.execCommand('copy');
       document.body.removeChild(temp);
-      showToast('Verified membership details copied!');
     }
 
-    // 6. NATIONWIDE REGISTRATION FORM (LOCAL STORAGE + FORMSUBMIT)
-    document.getElementById('student-registration-form').addEventListener('submit', function () {
-      const name = document.getElementById('reg-name').value.trim();
-      const phone = document.getElementById('reg-phone').value.trim();
-      const regno = document.getElementById('reg-regno').value.trim().toUpperCase();
-      const year = document.getElementById('reg-year').value;
-      const county = document.getElementById('reg-county').value;
-      const faculty = document.getElementById('reg-faculty').value.trim();
-      const focus = document.getElementById('reg-focus').value;
-
-      const members = getMembers();
-      const assignedId = `SAS/2026/${String(members.length).padStart(3, '0')}`;
-      document.getElementById('hidden-assigned-id').value = assignedId;
-
-      const newMember = {
-        id: assignedId,
-        name: name,
-        phone: phone,
-        role: `Member • ${focus}`,
-        cohort: `${county} County • ${year} • ${faculty} (${regno})`
-      };
-
-      members.push(newMember);
-      setMembers(members);
-
-      setTimeout(() => {
-        showVerificationModal(
-          [newMember],
-          `Welcome ${name} from ${county} County! Your registration is recorded under ID ${assignedId}.`
-        );
-        this.reset();
-        refreshRegistryCounters();
-      }, 250);
-    });
-
-    // 7. CHAIRPERSON'S OFFICE AUTHENTICATION (RESTRICTED TO CHAIRPERSON PIN)
-    function openExecutivePortal() {
-      document.getElementById('exec-pin-error').classList.add('hidden');
-      document.getElementById('exec-pin-input').value = '';
-      openModal('executive-portal-modal');
-    }
-
-    function lockExecutivePortal() {
-      document.getElementById('exec-dashboard-screen').classList.add('hidden');
-      document.getElementById('exec-login-screen').classList.remove('hidden');
-      document.getElementById('exec-pin-input').value = '';
-      showToast("Chairperson's Office locked.");
-    }
-
-    document.getElementById('exec-login-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const entered = document.getElementById('exec-pin-input').value.trim();
-      const chairPin = localStorage.getItem(KEYS.MASTER_PIN) || '202600';
-
-      if (entered === chairPin) {
-        document.getElementById('exec-active-session-badge').textContent = "Chairperson's Office • Rooney Ogongo";
-        document.getElementById('exec-login-screen').classList.add('hidden');
-        document.getElementById('exec-dashboard-screen').classList.remove('hidden');
-        renderExecPinsTable();
-        renderExecDrivesList();
-        document.getElementById('exec-bulletin-input').value =
-          document.getElementById('hero-announcement-text').textContent.trim();
-        showToast("Welcome to the Chairperson's Office.");
-      } else {
-        document.getElementById('exec-pin-error').classList.remove('hidden');
+    function copyTreasurerNumber() {
+      copyTextToClipboard('0758712751');
+      const btnText = document.getElementById('treasurer-copy-text');
+      if (btnText) {
+        btnText.textContent = 'Copied 0758712751!';
+        setTimeout(() => { btnText.textContent = 'Copy 0758712751'; }, 2200);
       }
-    });
-
-    function switchExecTab(tab) {
-      ['exec-pins', 'members', 'outreach', 'logo'].forEach(t => {
-        document.getElementById(`exec-tab-${t}`).classList.toggle('hidden', t !== tab);
-        document.getElementById(`tab-btn-${t}`).classList.toggle('active', t === tab);
-      });
+      showToast('Treasurer Lewis Ogachi M-Pesa (0758712751) copied!');
     }
 
-    document.getElementById('exec-add-member-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const name = document.getElementById('exec-new-name').value.trim();
-      const phone = document.getElementById('exec-new-phone').value.trim();
-      const role = document.getElementById('exec-new-role').value;
-      const cohort = document.getElementById('exec-new-cohort').value.trim() || 'All 47 Counties • 2026 Intake';
-
-      const members = getMembers();
-      const newId = `SAS/2026/${String(members.length).padStart(3, '0')}`;
-      members.push({ id: newId, name, phone, role, cohort });
-      setMembers(members);
-
-      this.reset();
-      document.getElementById('exec-new-cohort').value = 'All 47 Counties • 2026 Intake';
-      showToast(`Added ${name} (${newId}) to private registry.`);
-    });
-
-    function execSingleLookup() {
-      const q = document.getElementById('exec-private-lookup-input').value.trim().toLowerCase();
-      const resBox = document.getElementById('exec-private-lookup-result');
-      if (!q) return;
-
-      const digits = q.replace(/\D/g, '');
-      const found = getMembers().find(m =>
-        m.id.toLowerCase().includes(q) ||
-        m.name.toLowerCase().includes(q) ||
-        (digits.length >= 4 && m.phone.replace(/\D/g, '').includes(digits))
-      );
-
-      if (found) {
-        resBox.innerHTML = `<strong style="color: var(--forest);">YES — SUCCESSFULLY REGISTERED:</strong> ${found.name} (${found.id}) — ${found.role} • ${found.cohort}`;
-      } else {
-        resBox.innerHTML = `No member matched <strong>"${q}"</strong>.`;
-      }
-    }
-
-    function resetDirectoryToFoundingDefaults() {
-      setMembers(DEFAULT_MEMBERS.map(m => ({ ...m })));
-      showToast('Private registry restored to default records.');
-    }
-
-    function exportMembersCsv() {
-      const rows = [['Member ID', 'Full Name', 'Phone Number', 'Role', 'Cohort']];
-      getMembers().forEach(m => {
-        rows.push([m.id, `"${m.name.replace(/"/g, '""')}"`, `"${m.phone}"`, `"${m.role}"`, `"${m.cohort}"`]);
-      });
-      const csv = 'data:text/csv;charset=utf-8,' + rows.map(r => r.join(',')).join('\n');
-      const link = document.createElement('a');
-      link.setAttribute('href', encodeURI(csv));
-      link.setAttribute('download', 'Share_a_Smile_Register.csv');
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast('Register exported to CSV.');
-    }
-
-    // 8. NATIONWIDE DRIVES & BULLETIN
-    function getDrives() {
-      try {
-        const raw = localStorage.getItem(KEYS.DRIVES);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return DEFAULT_NATIONWIDE_DRIVES.map(d => ({ ...d }));
-    }
-
-    function setDrives(list) {
-      try {
-        localStorage.setItem(KEYS.DRIVES, JSON.stringify(list));
-      } catch (e) {}
-      renderNationwideDrives();
-      renderExecDrivesList();
-    }
-
-    function renderNationwideDrives() {
-      const grid = document.getElementById('initiatives-cards-grid');
-      if (!grid) return;
-      grid.innerHTML = getDrives().map(d => `
-        <div class="drive-card">
-          <div>
-            <span class="badge ${d.badgeClass || 'badge-gold'}">${d.region}</span>
-            <h3>${d.title}</h3>
-            <p>${d.desc}</p>
-          </div>
-          <div class="drive-footer">
-            <span>All 47 Counties</span>
-            <a href="#support" style="color: var(--gold);">Contribute →</a>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function renderExecDrivesList() {
-      const wrap = document.getElementById('exec-drives-list');
-      if (!wrap) return;
-      wrap.innerHTML = getDrives().map((d, idx) => `
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; background: var(--cream); border: 1px solid var(--border); border-radius: 12px; font-size: 0.8rem;">
-          <div><strong>${d.title}</strong> <span style="color: var(--forest);">(${d.region})</span></div>
-          <button type="button" onclick="deleteDrive(${idx})" style="background: none; border: none; color: var(--gold); font-weight: 800; cursor: pointer;">Remove</button>
-        </div>
-      `).join('');
-    }
-
-    document.getElementById('exec-add-drive-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const drives = getDrives();
-      drives.unshift({
-        region: document.getElementById('drive-region').value.trim(),
-        title: document.getElementById('drive-title').value.trim(),
-        desc: document.getElementById('drive-desc').value.trim(),
-        badgeClass: 'badge-forest'
-      });
-      setDrives(drives);
-      this.reset();
-      showToast('Nationwide drive published.');
-    });
-
-    function deleteDrive(idx) {
-      const drives = getDrives();
-      drives.splice(idx, 1);
-      setDrives(drives);
-      showToast('Drive removed.');
-    }
-
-    function saveHeroBulletin() {
-      const text = document.getElementById('exec-bulletin-input').value.trim();
-      if (!text) return;
-      try {
-        localStorage.setItem(KEYS.BULLETIN, text);
-      } catch (e) {}
-      document.getElementById('hero-announcement-text').textContent = text;
-      showToast('Club bulletin updated.');
-    }
-
-    function loadSavedBulletin() {
-      try {
-        const saved = localStorage.getItem(KEYS.BULLETIN);
-        if (saved) document.getElementById('hero-announcement-text').textContent = saved;
-      } catch (e) {}
-    }
-
-    // 9. CLUB LOGO UPLOADER & MASTER PIN UPDATE
     function applyClubLogo(dataUrl) {
       const imgs = document.querySelectorAll('[data-club-logo-img]');
       const svgs = document.querySelectorAll('[data-club-logo-svg]');
       const fav = document.getElementById('dynamic-favicon');
+      const resetBtn = document.getElementById('reset-logo-btn');
 
       if (dataUrl) {
         imgs.forEach(img => {
@@ -2767,12 +1957,14 @@
         });
         svgs.forEach(svg => svg.classList.add('hidden'));
         if (fav) fav.href = dataUrl;
+        if (resetBtn) resetBtn.classList.remove('hidden');
       } else {
         imgs.forEach(img => {
           img.removeAttribute('src');
           img.classList.add('hidden');
         });
         svgs.forEach(svg => svg.classList.remove('hidden'));
+        if (resetBtn) resetBtn.classList.add('hidden');
       }
     }
 
@@ -2786,7 +1978,7 @@
           localStorage.setItem(KEYS.LOGO, result);
         } catch (err) {}
         applyClubLogo(result);
-        showToast('Club logo updated across the website.');
+        showToast('Custom club logo preview applied.');
       };
       reader.readAsDataURL(file);
     });
@@ -2796,7 +1988,7 @@
         localStorage.removeItem(KEYS.LOGO);
       } catch (e) {}
       applyClubLogo(null);
-      showToast('Default official logo restored.');
+      showToast('Official Share a Smile logo restored.');
     }
 
     function loadSavedLogo() {
@@ -2806,66 +1998,7 @@
       } catch (e) {}
     }
 
-    document.getElementById('exec-change-pin-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const newPin = document.getElementById('exec-new-pin-input').value.trim();
-      if (newPin.length < 4) return;
-      try {
-        localStorage.setItem(KEYS.MASTER_PIN, newPin);
-      } catch (e) {}
-      this.reset();
-      showToast("Chairperson's Office PIN updated.");
-    });
-
-    // 10. M-PESA & KES IMPACT CALCULATOR
-    function copyMpesa() {
-      const temp = document.createElement('input');
-      temp.value = '0769529801';
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      document.body.removeChild(temp);
-
-      const btn = document.getElementById('mpesa-btn-text');
-      if (btn) {
-        btn.textContent = 'Copied!';
-        setTimeout(() => { btn.textContent = 'Copy Number'; }, 2000);
-      }
-      showToast('M-Pesa number 0769529801 copied.');
-    }
-
-    function updateKes(amount) {
-      const val = parseInt(amount, 10) || 500;
-      document.getElementById('kes-range').value = val;
-      document.getElementById('kes-val-text').textContent = `KES ${val.toLocaleString()}`;
-
-      document.querySelectorAll('.kes-btn').forEach(btn => {
-        btn.classList.toggle('active', parseInt(btn.getAttribute('data-amt'), 10) === val);
-      });
-
-      const title = document.getElementById('kes-title-text');
-      const desc = document.getElementById('kes-desc-text');
-
-      if (val < 300) {
-        title.textContent = 'School Stationery & Learning Pack';
-        desc.textContent = 'Provides exercise books, pens, and study supplies for students across Kenya.';
-      } else if (val < 1200) {
-        title.textContent = 'Food & Hygiene Care Parcel';
-        desc.textContent = 'Supports foodstuff and essential care items for outreach beneficiaries and campus welfare support.';
-      } else if (val < 3000) {
-        title.textContent = 'Dignity & Student Welfare Hamper';
-        desc.textContent = 'Supplies sanitary kits and essential personal care items for students and youths.';
-      } else {
-        title.textContent = 'Nationwide Drive & Tree Planting Sponsorship';
-        desc.textContent = 'Funds bulk community support items and tree planting initiatives across Kenyan counties.';
-      }
-    }
-
-    document.getElementById('kes-range').addEventListener('input', function () {
-      updateKes(this.value);
-    });
-
-    // 11. MODALS, MOBILE MENU & TOAST
+    // 8. MODALS, MOBILE MENU & TOAST
     function openModal(id) {
       const el = document.getElementById(id);
       if (el) el.classList.remove('hidden');
@@ -2895,17 +2028,14 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
     }
 
     // INITIALIZE ON LOAD
     window.addEventListener('DOMContentLoaded', function () {
       refreshRegistryCounters();
-      renderPublicExecRoster();
-      renderNationwideDrives();
-      loadSavedBulletin();
       loadSavedLogo();
-      updateKes(500);
+      handleIncomingWhatsAppSync();
     });
   </script>
 </body>
