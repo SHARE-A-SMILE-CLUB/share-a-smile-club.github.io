@@ -1268,6 +1268,11 @@
             </div>
 
             <div>
+              <label for="reg-email" class="field-label">Email Address *</label>
+              <input type="email" id="reg-email" name="Email_Address" class="field-input" required maxlength="120" placeholder="e.g., student@example.com" />
+            </div>
+
+            <div>
               <label for="reg-regno" class="field-label">University Registration Number *</label>
               <input type="text" id="reg-regno" name="Reg_Number" class="field-input" required placeholder="e.g., ED/ART/1591/24" />
             </div>
@@ -1289,8 +1294,8 @@
             </div>
 
             <div>
-              <label for="reg-mpesa-ref" class="field-label">M-Pesa Transaction Details (Optional)</label>
-              <input type="text" id="reg-mpesa-ref" name="Mpesa_Details" class="field-input" placeholder="e.g., SJK8921LP or Sender Name" />
+              <label for="reg-mpesa-ref" class="field-label">M-Pesa Transaction Code *</label>
+              <input type="text" id="reg-mpesa-ref" name="Mpesa_Code" class="field-input" required minlength="8" maxlength="12" pattern="[A-Za-z0-9]{8,12}" title="Enter the 8–12 character M-Pesa transaction code." placeholder="e.g., SJK8921LP" />
             </div>
 
             <div class="col-span-2">
@@ -2508,8 +2513,8 @@ function doPost(e) {
     const SUPABASE_URL = 'https://csywwokylektaxegqvhp.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_VTrDPFBemSvqBs68H-bZmg_nB3Iw53T';
 
-    async function submitRegistrationToSupabase({ name, phone, regno, plan, mpesaRef }) {
-      const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/register_member`, {
+    async function submitRegistrationToSupabase({ name, phone, regno, email, mpesaRef }) {
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_member_registration`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -2517,11 +2522,11 @@ function doPost(e) {
           Authorization: `Bearer ${SUPABASE_ANON_KEY}`
         },
         body: JSON.stringify({
-          p_name: name,
+          p_full_name: name,
+          p_student_id: regno,
+          p_email: email,
           p_phone: phone,
-          p_adm: regno,
-          p_plan: plan,
-          p_mpesa: mpesaRef || ''
+          p_mpesa_code: mpesaRef
         })
       });
 
@@ -2549,7 +2554,8 @@ function doPost(e) {
       const regno = document.getElementById('reg-regno').value.trim().toUpperCase();
       const year = document.getElementById('reg-year').value;
       const faculty = document.getElementById('reg-faculty').value.trim();
-      const mpesaRef = document.getElementById('reg-mpesa-ref').value.trim();
+      const mpesaRef = document.getElementById('reg-mpesa-ref').value.trim().toUpperCase();
+      const email = document.getElementById('reg-email').value.trim();
       const plan = `${year} • ${faculty} • KSH 100`;
 
       if (submitButton) {
@@ -2560,19 +2566,16 @@ function doPost(e) {
 
       try {
         const serverResult = await submitRegistrationToSupabase({
-          name, phone, regno, plan, mpesaRef
+          name, phone, regno, email, mpesaRef
         });
 
         // Use a server-issued SAS number if the RPC returns one; otherwise keep
         // the existing display ID while Supabase remains the authoritative record.
-        const resultText = typeof serverResult === 'string'
-          ? serverResult
-          : JSON.stringify(serverResult || '');
-        const serverIdMatch = resultText.match(/SAS\/2026\/\d{3,}/i);
-        const members = getMembers();
-        const nextId = serverIdMatch
-          ? serverIdMatch[0].toUpperCase()
-          : `SAS/2026/${String(members.length).padStart(3, '0')}`;
+        const rpcRow = Array.isArray(serverResult) ? serverResult[0] : serverResult;
+        const nextId = rpcRow && rpcRow.registration_no ? rpcRow.registration_no : '';
+        if (!nextId) {
+          throw new Error('The database returned no registration number. Please contact the club office before retrying.');
+        }
         const refNote = mpesaRef ? ` • Ref: ${mpesaRef}` : '';
 
         const savedMember = upsertMemberRecord({
