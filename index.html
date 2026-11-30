@@ -2717,6 +2717,7 @@ function doPost(e) {
 
     function openExecutivePortalModal() {
       populateOfficeSelect();
+      document.getElementById('portal-office-select').dispatchEvent(new Event('change'));
       getExecutivePinVault();
       document.getElementById('portal-login-error').classList.add('hidden');
       if (activeExecutiveSession) {
