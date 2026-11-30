@@ -1601,10 +1601,7 @@
                 </label>
               </div>
 
-              <div style="margin-bottom: 16px;">
-                <label for="portal-pin-input" class="field-label">3. Enter Personal Executive PIN or Reg. Number *</label>
-                <input type="password" id="portal-pin-input" class="field-input" required autocomplete="off" placeholder="Enter confidential office PIN" />
-              </div>
+              <div id="chair-auth-fields" class="hidden"><div style="margin-bottom:12px;"><label for="portal-auth-email" class="field-label">3. Chairperson Supabase Auth email *</label><input type="email" id="portal-auth-email" class="field-input" autocomplete="username" placeholder="Authorized login email" /></div><div style="margin-bottom:16px;"><label for="portal-auth-password" class="field-label">4. Supabase account password *</label><input type="password" id="portal-auth-password" class="field-input" autocomplete="current-password" placeholder="Account password" /></div></div><div id="office-pin-field" style="margin-bottom:16px;"><label for="portal-pin-input" class="field-label">3. Enter Personal Executive PIN *</label><input type="password" id="portal-pin-input" class="field-input" autocomplete="off" placeholder="Enter confidential office PIN" /></div>
 
               <div id="portal-login-error" class="hidden" style="background: var(--gold-soft); border: 1px solid var(--gold); color: var(--ink); font-size: 0.82rem; font-weight: 700; padding: 10px 12px; border-radius: 10px; margin-bottom: 14px;"></div>
 
@@ -1714,12 +1711,7 @@
               <table class="portal-table">
                 <thead>
                   <tr>
-                    <th>Member ID</th>
-                    <th>Full Name</th>
-                    <th>Phone</th>
-                    <th>Reg. No.</th>
-                    <th>Role</th>
-                    <th>Actions</th>
+                    <th>Registration No.</th><th>Applicant / Email</th><th>Phone</th><th>Student ID</th><th>Chairperson Decision</th><th>Payment / Treasurer</th>
                   </tr>
                 </thead>
                 <tbody id="portal-members-tbody"></tbody>
@@ -2749,78 +2741,70 @@ function doPost(e) {
       if (brandTabBtn) brandTabBtn.classList.toggle('hidden', !isChair);
     }
 
-    document.getElementById('portal-login-form').addEventListener('submit', function (e) {
+    let executiveAccessToken = null;
+    let supabaseRegistrationRows = [];
+    document.getElementById('portal-office-select').addEventListener('change', function () {
+      const chair = EXECUTIVE_OFFICERS.find(o => o.officeId === this.value)?.isChairperson === true;
+      document.getElementById('chair-auth-fields').classList.toggle('hidden', !chair);
+      document.getElementById('office-pin-field').classList.toggle('hidden', chair);
+      document.getElementById('portal-auth-email').required = chair;
+      document.getElementById('portal-auth-password').required = chair;
+      document.getElementById('portal-pin-input').required = !chair;
+    });
+    async function loadSupabaseRegistrations() {
+      if (!executiveAccessToken) return;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/members?select=registration_no,full_name,student_id,email,phone,mpesa_code,payment_status,created_at,chair_approved,treasurer_approved&order=created_at.desc`, {headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`}});
+      const rows = await res.json().catch(()=>[]);
+      if (!res.ok) throw new Error(rows.message || rows.details || rows.hint || 'Could not load registrations. Check the members SELECT policy.');
+      supabaseRegistrationRows = Array.isArray(rows) ? rows : []; renderPortalMembersTable();
+    }
+    async function chairpersonApproveRegistration(registrationNo) {
+      if (!activeExecutiveSession?.isChairperson || !executiveAccessToken) return showToast('Chairperson sign-in is required.');
+      if (!confirm(`Approve ${registrationNo} as Chairperson?`)) return;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/chairperson_approve_registration`, {method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`},body:JSON.stringify({p_registration_no:registrationNo,p_approved:true})});
+      const result = await res.json().catch(()=>({}));
+      if (!res.ok) return showToast(result.message || result.details || result.hint || 'Approval failed.');
+      await loadSupabaseRegistrations(); showToast(`Chairperson approval saved for ${registrationNo}; Treasurer approval remains separate.`);
+    }
+    window.chairpersonApproveRegistration = chairpersonApproveRegistration;
+    document.getElementById('portal-login-form').addEventListener('submit', async function(e) {
       e.preventDefault();
-      const officeId = document.getElementById('portal-office-select').value;
-      const inOffice = document.getElementById('chk-in-office').checked;
-      const hasResources = document.getElementById('chk-office-resources').checked;
-      const enteredCred = document.getElementById('portal-pin-input').value.trim();
-      const errBox = document.getElementById('portal-login-error');
-
-      const officer = EXECUTIVE_OFFICERS.find(o => o.officeId === officeId);
-      if (!officer || !inOffice || !hasResources) {
-        errBox.textContent = 'Please confirm In Office presence and required office resources.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      const masterPin = getChairpersonMasterPin();
-      const isMasterMatch = enteredCred === masterPin;
-
-      if (officer.isChairperson) {
-        if (!isMasterMatch) {
-          errBox.textContent = 'Invalid Chairperson Master PIN.';
-          errBox.classList.remove('hidden');
-          return;
+      const officeId=document.getElementById('portal-office-select').value, officer=EXECUTIVE_OFFICERS.find(o=>o.officeId===officeId);
+      const err=document.getElementById('portal-login-error'), btn=this.querySelector('button[type="submit"]');
+      if(!officer || !document.getElementById('chk-in-office').checked || !document.getElementById('chk-office-resources').checked) {err.textContent='Please confirm In Office presence and required office resources.';err.classList.remove('hidden');return;}
+      btn.disabled=true;btn.textContent='Verifying access…';err.classList.add('hidden');let authToken=null;
+      try {
+        if(officer.isChairperson) {
+          const ar=await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({email:document.getElementById('portal-auth-email').value.trim(),password:document.getElementById('portal-auth-password').value})});
+          const auth=await ar.json().catch(()=>({}));
+          if(!ar.ok||!auth.access_token||!auth.user?.id)throw new Error(auth.msg||auth.message||'Supabase sign-in failed. Check your email and password.');
+          authToken=auth.access_token;
+          const pr=await fetch(`${SUPABASE_URL}/rest/v1/executive_profiles?select=office,active&user_id=eq.${encodeURIComponent(auth.user.id)}&limit=1`,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${authToken}`}});
+          const profiles=await pr.json().catch(()=>[]);
+          if(!pr.ok||!profiles.some(p=>p.office==='Chairperson'&&p.active===true))throw new Error('This account is not linked to an active Chairperson profile.');
+          executiveAccessToken=authToken;activeExecutiveSession=officer;
+        } else {
+          const entered=document.getElementById('portal-pin-input').value.trim(),master=getChairpersonMasterPin(),isMaster=entered===master,record=getExecutivePinVault()[officer.officeId],valid=record&&!record.revoked&&entered.toUpperCase()===record.pin.toUpperCase();
+          if((!valid&&!isMaster)||(record?.revoked&&!isMaster))throw new Error('Invalid or revoked office PIN. Contact the Chairperson.');
+          activeExecutiveSession=isMaster?EXECUTIVE_OFFICERS.find(o=>o.isChairperson):officer;executiveAccessToken=null;
         }
-      } else {
-        const vault = getExecutivePinVault();
-        const record = vault[officer.officeId];
-        if (record && record.revoked && !isMasterMatch) {
-          errBox.textContent = 'Access for this office PIN has been revoked by the Chairperson.';
-          errBox.classList.remove('hidden');
-          return;
-        }
-        const validIssuedPin = record && !record.revoked && enteredCred.toUpperCase() === record.pin.toUpperCase();
-        if (!validIssuedPin && !isMasterMatch) {
-          errBox.textContent = 'Invalid randomized office PIN. Request your personal office PIN from Chairperson Rooney Ogongo.';
-          errBox.classList.remove('hidden');
-          return;
-        }
-      }
-
-      errBox.classList.add('hidden');
-      activeExecutiveSession = officer.isChairperson || !isMasterMatch
-        ? officer
-        : EXECUTIVE_OFFICERS.find(o => o.isChairperson);
-
-      document.getElementById('portal-pin-input').value = '';
-      document.getElementById('active-officer-banner').textContent =
-        `${activeExecutiveSession.position} • ${activeExecutiveSession.name} (${activeExecutiveSession.memberId})`;
-      document.getElementById('portal-login-screen').classList.add('hidden');
-      document.getElementById('portal-dashboard-screen').classList.remove('hidden');
-
-      applyRoleBasedPortalVisibility();
-      switchPortalTab('alerts');
-
-      const savedCloud = localStorage.getItem(KEYS.CLOUD_URL) || '';
-      document.getElementById('cloud-url-input').value = savedCloud;
-
-      renderAlertsFeed();
-      renderPortalMembersTable();
-      if (activeExecutiveSession.isChairperson) {
-        renderChairpersonPinTable();
-      }
-      syncFromCloudEndpoint(false);
-      showToast(`Welcome, ${activeExecutiveSession.position} ${activeExecutiveSession.name}.`);
+        document.getElementById('portal-pin-input').value='';document.getElementById('portal-auth-password').value='';
+        document.getElementById('active-officer-banner').textContent=`${activeExecutiveSession.position} • ${activeExecutiveSession.name} — authenticated office session`;
+        document.getElementById('portal-login-screen').classList.add('hidden');document.getElementById('portal-dashboard-screen').classList.remove('hidden');
+        applyRoleBasedPortalVisibility();switchPortalTab('register');document.getElementById('cloud-url-input').value=localStorage.getItem(KEYS.CLOUD_URL)||'';renderAlertsFeed();
+        if(activeExecutiveSession.isChairperson&&executiveAccessToken){await loadSupabaseRegistrations();renderChairpersonPinTable();}else renderPortalMembersTable();
+        syncFromCloudEndpoint(false);showToast(`Welcome, ${activeExecutiveSession.position} ${activeExecutiveSession.name}.`);
+      } catch(error) {
+        if(authToken)await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${authToken}`}}).catch(()=>{});
+        executiveAccessToken=null;activeExecutiveSession=null;err.textContent=error.message||'Executive sign-in failed.';err.classList.remove('hidden');
+      } finally {btn.disabled=false;btn.textContent='Unlock Executive Portal';}
     });
 
-    function logoutExecutivePortal() {
-      activeExecutiveSession = null;
-      showChairpersonPinsPlain = false;
-      document.getElementById('portal-dashboard-screen').classList.add('hidden');
-      document.getElementById('portal-login-screen').classList.remove('hidden');
-      showToast('Executive office session locked.');
+    async function logoutExecutivePortal() {
+      const token=executiveAccessToken;executiveAccessToken=null;supabaseRegistrationRows=[];activeExecutiveSession=null;showChairpersonPinsPlain=false;
+      if(token)await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${token}`}}).catch(()=>{});
+      document.getElementById('portal-dashboard-screen').classList.add('hidden');document.getElementById('portal-login-screen').classList.remove('hidden');document.getElementById('portal-login-form').reset();
+      document.getElementById('chair-auth-fields').classList.add('hidden');document.getElementById('office-pin-field').classList.remove('hidden');showToast('Executive office session securely locked.');
     }
 
     function switchPortalTab(tabKey) {
@@ -2837,6 +2821,7 @@ function doPost(e) {
         btn.classList.toggle('active', btn.getAttribute('data-tab') === tabKey);
       });
       if (tabKey === 'pins') renderChairpersonPinTable();
+      if (tabKey === 'register' && activeExecutiveSession?.isChairperson && executiveAccessToken) loadSupabaseRegistrations().catch(error => showToast(error.message));
     }
 
     // CHAIRPERSON EXCLUSIVE RANDOMIZED PIN MANAGEMENT
@@ -3151,35 +3136,17 @@ function doPost(e) {
 
     // Private Register Table Management
     function renderPortalMembersTable() {
-      const tbody = document.getElementById('portal-members-tbody');
-      if (!tbody) return;
-      const q = (document.getElementById('portal-member-search')?.value || '').trim().toLowerCase();
-      const members = getMembers().filter(m => {
-        if (!q) return true;
-        return (
-          m.id.toLowerCase().includes(q) ||
-          m.name.toLowerCase().includes(q) ||
-          m.phone.toLowerCase().includes(q) ||
-          (m.regNo || '').toLowerCase().includes(q) ||
-          (m.role || '').toLowerCase().includes(q)
-        );
-      });
-
-      tbody.innerHTML = members.map(m => `
-        <tr>
-          <td style="font-family: monospace; font-weight: 800; color: var(--forest);">${escapeHtml(m.id)}</td>
-          <td style="font-weight: 700;">${escapeHtml(m.name)}</td>
-          <td style="font-family: monospace;">${escapeHtml(m.phone)}</td>
-          <td>${escapeHtml(m.regNo || '—')}</td>
-          <td><span class="badge ${m.role === 'Registered Member' ? 'badge-forest' : 'badge-gold'}">${escapeHtml(m.role)}</span></td>
-          <td>
-            <div style="display: flex; gap: 6px;">
-              <button type="button" onclick="selectVerifiedById('${escapeHtml(m.id)}')" class="chip-btn">Pass</button>
-              <button type="button" onclick="copyMemberSyncLinkById('${escapeHtml(m.id)}')" class="chip-btn">Link</button>
-            </div>
-          </td>
-        </tr>
-      `).join('');
+      const tbody=document.getElementById('portal-members-tbody');if(!tbody)return;
+      const q=(document.getElementById('portal-member-search')?.value||'').trim().toLowerCase();
+      if(activeExecutiveSession?.isChairperson&&executiveAccessToken){
+        const rows=supabaseRegistrationRows.filter(m=>!q||[m.registration_no,m.full_name,m.student_id,m.email,m.phone,m.mpesa_code,m.payment_status].some(v=>String(v||'').toLowerCase().includes(q)));
+        tbody.innerHTML=rows.map(m=>{
+          const decision=m.chair_approved?'<span class="badge badge-forest">Approved</span>':`<button type="button" onclick="chairpersonApproveRegistration('${escapeHtml(m.registration_no)}')" class="btn btn-forest" style="padding:7px 10px;font-size:.76rem;">Approve</button>`;
+          return `<tr><td style="font-family:monospace;font-weight:800;color:var(--forest);">${escapeHtml(m.registration_no||'')}</td><td style="font-weight:700;">${escapeHtml(m.full_name||'')}<br><small>${escapeHtml(m.email||'')}</small></td><td>${escapeHtml(m.phone||'')}</td><td>${escapeHtml(m.student_id||'—')}</td><td>${decision}</td><td><span class="badge badge-gold">${escapeHtml(m.payment_status||'pending')}</span><br><small>Treasurer: ${m.treasurer_approved?'Approved':'Pending'}</small><br><small>M-Pesa: ${escapeHtml(m.mpesa_code||'—')}</small></td></tr>`;
+        }).join('')||'<tr><td colspan="6">No registration submissions found yet.</td></tr>';return;
+      }
+      const members=getMembers().filter(m=>!q||[m.id,m.name,m.phone,m.regNo,m.role].some(v=>String(v||'').toLowerCase().includes(q)));
+      tbody.innerHTML=members.map(m=>`<tr><td style="font-family:monospace;font-weight:800;color:var(--forest);">${escapeHtml(m.id)}</td><td style="font-weight:700;">${escapeHtml(m.name)}</td><td style="font-family:monospace;">${escapeHtml(m.phone)}</td><td>${escapeHtml(m.regNo||'—')}</td><td><span class="badge ${m.role==='Registered Member'?'badge-forest':'badge-gold'}">${escapeHtml(m.role)}</span></td><td><div style="display:flex;gap:6px;"><button type="button" onclick="selectVerifiedById('${escapeHtml(m.id)}')" class="chip-btn">Pass</button><button type="button" onclick="copyMemberSyncLinkById('${escapeHtml(m.id)}')" class="chip-btn">Link</button></div></td></tr>`).join('');
     }
 
     function togglePortalAddMemberForm(forceState) {
