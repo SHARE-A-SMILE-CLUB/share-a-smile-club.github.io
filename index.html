@@ -1629,10 +1629,13 @@
             <button type="button" class="portal-tab-btn" data-tab="register" onclick="switchPortalTab('register')">
               <span>Private Register Lookup &amp; Management</span>
             </button>
+            <button type="button" id="chairperson-pin-tab-btn" class="portal-tab-btn hidden" data-tab="pins" onclick="switchPortalTab('pins')">
+              <span>Chairperson Office: Executive PIN Issuance</span>
+            </button>
             <button type="button" class="portal-tab-btn" data-tab="cloud" onclick="switchPortalTab('cloud')">
               <span>Cloud Auto-Sync Setup</span>
             </button>
-            <button type="button" class="portal-tab-btn" data-tab="branding" onclick="switchPortalTab('branding')">
+            <button type="button" id="chairperson-branding-tab-btn" class="portal-tab-btn hidden" data-tab="branding" onclick="switchPortalTab('branding')">
               <span>Club Branding &amp; Logo</span>
             </button>
           </div>
@@ -1719,6 +1722,50 @@
             </div>
           </div>
 
+          <!-- TAB: CHAIRPERSON OFFICE ONLY — RANDOMIZED EXECUTIVE PIN ISSUANCE -->
+          <div id="portal-pane-pins" class="hidden">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+              <div>
+                <span class="badge badge-gold">Chairperson Exclusive Authority</span>
+                <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--forest); margin-top: 6px;">Chairperson Office: Randomized Executive PIN Issuance</h4>
+                <p style="font-size: 0.82rem; color: var(--muted); margin-top: 2px;">
+                  Generate unique cryptographically randomized PINs (<code>SAS-XXXX</code>) for the 9 other constitutional executive officers and issue each PIN privately via WhatsApp. Other executive officers cannot view, generate, or modify any PINs.
+                </p>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <button type="button" id="toggle-pin-visibility-btn" onclick="toggleChairpersonPinVisibility()" class="btn btn-outline-forest" style="padding: 8px 14px; font-size: 0.78rem;">Show PINs</button>
+                <button type="button" onclick="randomizeAllExecPins()" class="btn btn-gold" style="padding: 8px 14px; font-size: 0.78rem;">Randomize All 9 Exec PINs</button>
+              </div>
+            </div>
+
+            <div class="portal-table-wrap" style="margin-bottom: 18px;">
+              <table class="portal-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Executive Office &amp; Officer</th>
+                    <th>Phone</th>
+                    <th>Randomized PIN</th>
+                    <th>Issuance Status</th>
+                    <th>Chairperson Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="chairperson-pins-tbody"></tbody>
+              </table>
+            </div>
+
+            <div style="background: var(--cream); border: 1.5px solid var(--forest-border); border-radius: 14px; padding: 16px;">
+              <h5 style="font-size: 0.9rem; font-weight: 800; color: var(--forest); margin-bottom: 6px;">Update Chairperson Master PIN</h5>
+              <p style="font-size: 0.78rem; color: var(--muted); margin-bottom: 10px;">
+                Change the confidential Master PIN used by Chairperson Rooney Ogongo to unlock this Chairperson Office.
+              </p>
+              <form id="update-master-pin-form" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                <input type="password" id="new-master-pin-input" class="field-input" style="max-width: 260px;" minlength="6" required placeholder="New Master PIN (min 6 chars)" />
+                <button type="submit" class="btn btn-forest" style="padding: 10px 16px; font-size: 0.8rem;">Save New Master PIN</button>
+              </form>
+            </div>
+          </div>
+
           <!-- TAB 3: CLOUD AUTO-SYNC SETUP (FREE GOOGLE APPS SCRIPT WEBHOOK) -->
           <div id="portal-pane-cloud" class="hidden">
             <h4 style="font-size: 1rem; font-weight: 800; color: var(--forest); margin-bottom: 6px;">Cross-Device Cloud Auto-Sync (Google Sheets Web App)</h4>
@@ -1800,11 +1847,11 @@ function doPost(e) {
       {
         officeId: 'OFF-01',
         position: 'Chairperson',
-        name: 'Rooney Ogongo',
+        name: 'Rooney David Ogongo',
         regNo: 'ED/ART/1591/24',
         phone: '0769529801',
         memberId: 'SAS/2026/042',
-        pin: 'EXEC-01',
+        isChairperson: true,
         resourceReq: 'Official Chairperson Seal, Master Register & Executive Device'
       },
       {
@@ -1814,7 +1861,7 @@ function doPost(e) {
         regNo: 'ED/ART/4377/25',
         phone: '0725729609',
         memberId: 'SAS/2026/019',
-        pin: 'EXEC-02',
+        isChairperson: false,
         resourceReq: 'Deputy Governance File, Outreach Schedule & Executive Device'
       },
       {
@@ -1824,7 +1871,7 @@ function doPost(e) {
         regNo: 'BE/EST/2495/24',
         phone: '0758523759',
         memberId: 'SAS/2026/018',
-        pin: 'EXEC-03',
+        isChairperson: false,
         resourceReq: 'Official Minute Book, Membership Roll & Correspondence Log'
       },
       {
@@ -1834,7 +1881,7 @@ function doPost(e) {
         regNo: 'ED/ART/1658/24',
         phone: '0708563143',
         memberId: 'SAS/2026/053',
-        pin: 'EXEC-04',
+        isChairperson: false,
         resourceReq: 'Attendance Register, Documentation Folder & Secretariat Device'
       },
       {
@@ -1844,7 +1891,7 @@ function doPost(e) {
         regNo: 'ED/ART/1807/24',
         phone: '0758712751',
         memberId: 'SAS/2026/031',
-        pin: 'EXEC-05',
+        isChairperson: false,
         resourceReq: 'KSH 100 Fee Receipt Ledger, M-Pesa Statement (0758712751) & Cashbook'
       },
       {
@@ -1854,7 +1901,7 @@ function doPost(e) {
         regNo: '',
         phone: '0113466743',
         memberId: 'SAS/2026/011',
-        pin: 'EXEC-06',
+        isChairperson: false,
         resourceReq: 'Event Logistics Checklist, Mobilization Roster & Coordination Device'
       },
       {
@@ -1864,7 +1911,7 @@ function doPost(e) {
         regNo: 'ED/ART/1670/24',
         phone: '0115940377',
         memberId: 'SAS/2026/003',
-        pin: 'EXEC-07',
+        isChairperson: false,
         resourceReq: 'Official Club Posters, Campus Notice Kit & Communications Device'
       },
       {
@@ -1874,7 +1921,7 @@ function doPost(e) {
         regNo: 'ED/ART/1460/24',
         phone: '0706846072',
         memberId: 'SAS/2026/007',
-        pin: 'EXEC-08',
+        isChairperson: false,
         resourceReq: 'Charity Project Proposals, Impact Tracker & Planning File'
       },
       {
@@ -1884,7 +1931,7 @@ function doPost(e) {
         regNo: 'ED/ART/1593/24',
         phone: '0714388618',
         memberId: 'SAS/2026/014',
-        pin: 'EXEC-09',
+        isChairperson: false,
         resourceReq: 'Member Welfare Log, Support Roster & Care Coordination File'
       },
       {
@@ -1894,12 +1941,12 @@ function doPost(e) {
         regNo: 'ED/ART/0931/24',
         phone: '0798872049',
         memberId: 'SAS/2026/043',
-        pin: 'EXEC-10',
+        isChairperson: false,
         resourceReq: 'Sponsor & Partner Directory, Outreach Letters & Liaison File'
       }
     ];
 
-    const CHAIRPERSON_MASTER_PIN = '202600';
+    const DEFAULT_MASTER_PIN = '202600';
 
     // 2. CLUB PATRON (SAS/2026/000) + ALL 60 FOUNDING MEMBERS (SAS/2026/001 - SAS/2026/060)
     const DEFAULT_MEMBERS = [
@@ -1970,12 +2017,83 @@ function doPost(e) {
       MEMBERS: 'sas_members_registry_v8',
       ALERTS: 'sas_exec_alerts_v8',
       CLOUD_URL: 'sas_cloud_sync_url_v8',
-      LOGO: 'sas_custom_logo_v8'
+      LOGO: 'sas_custom_logo_v8',
+      EXEC_PINS: 'sas_randomized_exec_pins_v9',
+      MASTER_PIN: 'sas_chair_master_pin_v9'
     };
 
     let activeVerifiedRecord = null;
     let lastSearchedRaw = '';
     let activeExecutiveSession = null;
+    let showChairpersonPinsPlain = false;
+
+    // CRYPTOGRAPHICALLY RANDOMIZED EXECUTIVE PIN STORE (ISSUED EXCLUSIVELY BY CHAIRPERSON)
+    function generateCryptoRandomPin(existingPinsSet) {
+      const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+      let candidate = '';
+      do {
+        const bytes = new Uint8Array(4);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(bytes);
+        } else {
+          for (let i = 0; i < 4; i++) bytes[i] = Math.floor(Math.random() * 256);
+        }
+        let suffix = '';
+        for (let i = 0; i < 4; i++) {
+          suffix += alphabet[bytes[i] % alphabet.length];
+        }
+        candidate = 'SAS-' + suffix;
+      } while (existingPinsSet && existingPinsSet.has(candidate));
+      if (existingPinsSet) existingPinsSet.add(candidate);
+      return candidate;
+    }
+
+    function getChairpersonMasterPin() {
+      try {
+        const saved = localStorage.getItem(KEYS.MASTER_PIN);
+        if (saved && saved.trim().length >= 4) return saved.trim();
+      } catch (e) {}
+      return DEFAULT_MASTER_PIN;
+    }
+
+    function getExecutivePinVault() {
+      let vault = null;
+      try {
+        const raw = localStorage.getItem(KEYS.EXEC_PINS);
+        if (raw) vault = JSON.parse(raw);
+      } catch (e) {}
+
+      const usedPins = new Set();
+      if (vault && typeof vault === 'object') {
+        Object.values(vault).forEach(entry => {
+          if (entry && entry.pin) usedPins.add(entry.pin);
+        });
+      } else {
+        vault = {};
+      }
+
+      let mutated = false;
+      EXECUTIVE_OFFICERS.filter(o => !o.isChairperson).forEach(off => {
+        if (!vault[off.officeId] || !vault[off.officeId].pin) {
+          vault[off.officeId] = {
+            pin: generateCryptoRandomPin(usedPins),
+            issued: false,
+            revoked: false,
+            updatedAt: new Date().toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' })
+          };
+          mutated = true;
+        }
+      });
+
+      if (mutated) saveExecutivePinVault(vault);
+      return vault;
+    }
+
+    function saveExecutivePinVault(vault) {
+      try {
+        localStorage.setItem(KEYS.EXEC_PINS, JSON.stringify(vault));
+      } catch (e) {}
+    }
 
     // 3. NORMALIZATION HELPERS (KENYAN PHONES, NAMES & UNIVERSITY REG NUMBERS)
     function normalizeKenyanPhone(raw) {
@@ -2541,17 +2659,28 @@ function doPost(e) {
 
     function openExecutivePortalModal() {
       populateOfficeSelect();
+      getExecutivePinVault();
       document.getElementById('portal-login-error').classList.add('hidden');
       if (activeExecutiveSession) {
         document.getElementById('portal-login-screen').classList.add('hidden');
         document.getElementById('portal-dashboard-screen').classList.remove('hidden');
+        applyRoleBasedPortalVisibility();
         renderAlertsFeed();
         renderPortalMembersTable();
+        if (activeExecutiveSession.isChairperson) renderChairpersonPinTable();
       } else {
         document.getElementById('portal-login-screen').classList.remove('hidden');
         document.getElementById('portal-dashboard-screen').classList.add('hidden');
       }
       openModal('executive-portal-modal');
+    }
+
+    function applyRoleBasedPortalVisibility() {
+      const isChair = Boolean(activeExecutiveSession && activeExecutiveSession.isChairperson);
+      const pinTabBtn = document.getElementById('chairperson-pin-tab-btn');
+      const brandTabBtn = document.getElementById('chairperson-branding-tab-btn');
+      if (pinTabBtn) pinTabBtn.classList.toggle('hidden', !isChair);
+      if (brandTabBtn) brandTabBtn.classList.toggle('hidden', !isChair);
     }
 
     document.getElementById('portal-login-form').addEventListener('submit', function (e) {
@@ -2569,42 +2698,71 @@ function doPost(e) {
         return;
       }
 
-      const credUpper = enteredCred.toUpperCase();
-      const validOfficerPin = credUpper === officer.pin.toUpperCase();
-      const validRegNo = officer.regNo && normalizeRegNo(enteredCred) === normalizeRegNo(officer.regNo);
-      const validMasterPin = enteredCred === CHAIRPERSON_MASTER_PIN;
+      const masterPin = getChairpersonMasterPin();
+      const isMasterMatch = enteredCred === masterPin;
 
-      if (!validOfficerPin && !validRegNo && !validMasterPin) {
-        errBox.textContent = 'Invalid office PIN or registration credential for the selected office.';
-        errBox.classList.remove('hidden');
-        return;
+      if (officer.isChairperson) {
+        if (!isMasterMatch) {
+          errBox.textContent = 'Invalid Chairperson Master PIN.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+      } else {
+        const vault = getExecutivePinVault();
+        const record = vault[officer.officeId];
+        if (record && record.revoked && !isMasterMatch) {
+          errBox.textContent = 'Access for this office PIN has been revoked by the Chairperson.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        const validIssuedPin = record && !record.revoked && enteredCred.toUpperCase() === record.pin.toUpperCase();
+        if (!validIssuedPin && !isMasterMatch) {
+          errBox.textContent = 'Invalid randomized office PIN. Request your personal office PIN from Chairperson Rooney Ogongo.';
+          errBox.classList.remove('hidden');
+          return;
+        }
       }
 
       errBox.classList.add('hidden');
-      activeExecutiveSession = officer;
+      activeExecutiveSession = officer.isChairperson || !isMasterMatch
+        ? officer
+        : EXECUTIVE_OFFICERS.find(o => o.isChairperson);
+
       document.getElementById('portal-pin-input').value = '';
-      document.getElementById('active-officer-banner').textContent = `${officer.position} • ${officer.name} (${officer.memberId})`;
+      document.getElementById('active-officer-banner').textContent =
+        `${activeExecutiveSession.position} • ${activeExecutiveSession.name} (${activeExecutiveSession.memberId})`;
       document.getElementById('portal-login-screen').classList.add('hidden');
       document.getElementById('portal-dashboard-screen').classList.remove('hidden');
+
+      applyRoleBasedPortalVisibility();
+      switchPortalTab('alerts');
 
       const savedCloud = localStorage.getItem(KEYS.CLOUD_URL) || '';
       document.getElementById('cloud-url-input').value = savedCloud;
 
       renderAlertsFeed();
       renderPortalMembersTable();
+      if (activeExecutiveSession.isChairperson) {
+        renderChairpersonPinTable();
+      }
       syncFromCloudEndpoint(false);
-      showToast(`Welcome, ${officer.position} ${officer.name}.`);
+      showToast(`Welcome, ${activeExecutiveSession.position} ${activeExecutiveSession.name}.`);
     });
 
     function logoutExecutivePortal() {
       activeExecutiveSession = null;
+      showChairpersonPinsPlain = false;
       document.getElementById('portal-dashboard-screen').classList.add('hidden');
       document.getElementById('portal-login-screen').classList.remove('hidden');
       showToast('Executive office session locked.');
     }
 
     function switchPortalTab(tabKey) {
-      const panes = ['alerts', 'register', 'cloud', 'branding'];
+      if ((tabKey === 'pins' || tabKey === 'branding') && (!activeExecutiveSession || !activeExecutiveSession.isChairperson)) {
+        showToast('Restricted to Chairperson Office only.');
+        return;
+      }
+      const panes = ['alerts', 'register', 'pins', 'cloud', 'branding'];
       panes.forEach(key => {
         const paneEl = document.getElementById(`portal-pane-${key}`);
         if (paneEl) paneEl.classList.toggle('hidden', key !== tabKey);
@@ -2612,7 +2770,193 @@ function doPost(e) {
       document.querySelectorAll('.portal-tab-btn').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-tab') === tabKey);
       });
+      if (tabKey === 'pins') renderChairpersonPinTable();
     }
+
+    // CHAIRPERSON EXCLUSIVE RANDOMIZED PIN MANAGEMENT
+    function renderChairpersonPinTable() {
+      if (!activeExecutiveSession || !activeExecutiveSession.isChairperson) return;
+      const tbody = document.getElementById('chairperson-pins-tbody');
+      if (!tbody) return;
+      const vault = getExecutivePinVault();
+      const nonChairOfficers = EXECUTIVE_OFFICERS.filter(o => !o.isChairperson);
+
+      tbody.innerHTML = nonChairOfficers.map((off, idx) => {
+        const entry = vault[off.officeId];
+        const pinText = entry.revoked
+          ? 'REVOKED'
+          : (showChairpersonPinsPlain ? entry.pin : 'SAS-••••');
+
+        let statusBadge = '<span class="badge badge-gold">Not Issued</span>';
+        if (entry.revoked) {
+          statusBadge = '<span class="badge" style="background: rgba(230,57,70,0.12); color: #b91c1c; border-color: rgba(185,28,28,0.3);">Revoked</span>';
+        } else if (entry.issued) {
+          statusBadge = '<span class="badge badge-forest">Issued</span>';
+        }
+
+        return `
+          <tr>
+            <td style="font-weight: 800; color: var(--forest);">${idx + 2}</td>
+            <td>
+              <div style="font-weight: 800; color: var(--forest);">${escapeHtml(off.position)}</div>
+              <div style="font-size: 0.78rem; color: var(--muted);">${escapeHtml(off.name)}${off.regNo ? ' • ' + escapeHtml(off.regNo) : ''}</div>
+              <div style="font-size: 0.7rem; color: var(--muted);">Updated: ${escapeHtml(entry.updatedAt || 'Now')}</div>
+            </td>
+            <td style="font-family: monospace; font-weight: 700;">${escapeHtml(off.phone)}</td>
+            <td>
+              <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800; font-size: 0.86rem; padding: 4px 10px; border-radius: 8px; background: var(--cream); border: 1px solid var(--gold-border); color: var(--forest);">
+                ${escapeHtml(pinText)}
+              </span>
+            </td>
+            <td>${statusBadge}</td>
+            <td>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                <button type="button" onclick="regenerateSingleExecPin('${escapeHtml(off.officeId)}')" class="chip-btn">New Random PIN</button>
+                <button type="button" onclick="issueExecPinViaWhatsApp('${escapeHtml(off.officeId)}')" class="btn btn-gold" style="padding: 5px 10px; font-size: 0.72rem;">Issue via WhatsApp</button>
+                <button type="button" onclick="copyExecPinSlip('${escapeHtml(off.officeId)}')" class="chip-btn">Copy Slip</button>
+                <button type="button" onclick="toggleRevokeExecPin('${escapeHtml(off.officeId)}')" class="chip-btn">
+                  ${entry.revoked ? 'Restore' : 'Revoke'}
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleChairpersonPinVisibility() {
+      if (!activeExecutiveSession || !activeExecutiveSession.isChairperson) return;
+      showChairpersonPinsPlain = !showChairpersonPinsPlain;
+      const btn = document.getElementById('toggle-pin-visibility-btn');
+      if (btn) btn.textContent = showChairpersonPinsPlain ? 'Hide PINs' : 'Show PINs';
+      renderChairpersonPinTable();
+    }
+
+    function regenerateSingleExecPin(officeId) {
+      if (!activeExecutiveSession || !activeExecutiveSession.isChairperson) return;
+      const vault = getExecutivePinVault();
+      const usedPins = new Set(Object.values(vault).map(v => v.pin));
+      vault[officeId] = {
+        pin: generateCryptoRandomPin(usedPins),
+        issued: false,
+        revoked: false,
+        updatedAt: new Date().toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' })
+      };
+      saveExecutivePinVault(vault);
+      showChairpersonPinsPlain = true;
+      const btn = document.getElementById('toggle-pin-visibility-btn');
+      if (btn) btn.textContent = 'Hide PINs';
+      renderChairpersonPinTable();
+      const off = EXECUTIVE_OFFICERS.find(o => o.officeId === officeId);
+      showToast(`Generated new randomized PIN for ${off ? off.position : officeId}.`);
+    }
+
+    function randomizeAllExecPins() {
+      if (!activeExecutiveSession || !activeExecutiveSession.isChairperson) return;
+      const vault = {};
+      const usedPins = new Set();
+      const stamp = new Date().toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' });
+      EXECUTIVE_OFFICERS.filter(o => !o.isChairperson).forEach(off => {
+        vault[off.officeId] = {
+          pin: generateCryptoRandomPin(usedPins),
+          issued: false,
+          revoked: false,
+          updatedAt: stamp
+        };
+      });
+      saveExecutivePinVault(vault);
+      showChairpersonPinsPlain = true;
+      const btn = document.getElementById('toggle-pin-visibility-btn');
+      if (btn) btn.textContent = 'Hide PINs';
+      renderChairpersonPinTable();
+      showToast('All 9 Executive Committee PINs randomized!');
+    }
+
+    function buildExecPinSlipMessage(officer, pinCode) {
+      const portalUrl = window.location.href.split('#')[0].split('?')[0];
+      return (
+        `SHARE A SMILE CHARITY CLUB — LAIKIPIA UNIVERSITY\n` +
+        `CONFIDENTIAL EXECUTIVE OFFICE PIN ISSUANCE\n\n` +
+        `Officer: ${officer.name}\n` +
+        `Constitutional Office: ${officer.position}\n` +
+        `Confidential Office PIN: ${pinCode}\n\n` +
+        `Instructions:\n` +
+        `1. Open the club portal: ${portalUrl}\n` +
+        `2. Click 'Executive Portal', select '${officer.position}', confirm In Office presence and required office resources (${officer.resourceReq}), and enter your PIN.\n` +
+        `3. Keep this PIN strictly confidential.\n` +
+        `— Issued by Chairperson Rooney David Ogongo`
+      );
+    }
+
+    function issueExecPinViaWhatsApp(officeId) {
+      if (!activeExecutiveSession || !activeExecutiveSession.isChairperson) return;
+      const officer = EXECUTIVE_OFFICERS.find(o => o.officeId === officeId);
+      const vault = getExecutivePinVault();
+      const entry = vault[officeId];
+      if (!officer || !entry) return;
+
+      if (entry.revoked) {
+        showToast('Restore or generate a new PIN before issuing.');
+        return;
+      }
+
+      entry.issued = true;
+      entry.updatedAt = new Date().toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' });
+      vault[officeId] = entry;
+      saveExecutivePinVault(vault);
+      renderChairpersonPinTable();
+
+      const normPhone = normalizeKenyanPhone(officer.phone);
+      const waDigits = normPhone.startsWith('0') ? '254' + normPhone.slice(1) : normPhone;
+      const msg = buildExecPinSlipMessage(officer, entry.pin);
+      window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      showToast(`Marked Issued & opened WhatsApp for ${officer.position} (${officer.name}).`);
+    }
+
+    function copyExecPinSlip(officeId) {
+      if (!activeExecutiveSession || !activeExecutiveSession.isChairperson) return;
+      const officer = EXECUTIVE_OFFICERS.find(o => o.officeId === officeId);
+      const vault = getExecutivePinVault();
+      const entry = vault[officeId];
+      if (!officer || !entry) return;
+      if (entry.revoked) {
+        showToast('PIN is revoked. Restore or generate a new PIN first.');
+        return;
+      }
+      entry.issued = true;
+      vault[officeId] = entry;
+      saveExecutivePinVault(vault);
+      renderChairpersonPinTable();
+
+      copyTextToClipboard(buildExecPinSlipMessage(officer, entry.pin));
+      showToast(`Confidential PIN slip copied for ${officer.position} (${officer.name}).`);
+    }
+
+    function toggleRevokeExecPin(officeId) {
+      if (!activeExecutiveSession || !activeExecutiveSession.isChairperson) return;
+      const vault = getExecutivePinVault();
+      const entry = vault[officeId];
+      if (!entry) return;
+      entry.revoked = !entry.revoked;
+      entry.updatedAt = new Date().toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' });
+      vault[officeId] = entry;
+      saveExecutivePinVault(vault);
+      renderChairpersonPinTable();
+      showToast(entry.revoked ? 'Executive PIN revoked.' : 'Executive PIN restored.');
+    }
+
+    document.getElementById('update-master-pin-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!activeExecutiveSession || !activeExecutiveSession.isChairperson) return;
+      const newPin = document.getElementById('new-master-pin-input').value.trim();
+      if (newPin.length < 6) {
+        showToast('Chairperson Master PIN must be at least 6 characters.');
+        return;
+      }
+      localStorage.setItem(KEYS.MASTER_PIN, newPin);
+      this.reset();
+      showToast('Chairperson Master PIN updated successfully.');
+    });
 
     // Alerts Feed Actions
     function renderAlertsFeed() {
