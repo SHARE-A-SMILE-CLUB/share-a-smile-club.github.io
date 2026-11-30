@@ -2504,42 +2504,105 @@ function doPost(e) {
       } catch (e) {}
     }
 
-    document.getElementById('student-registration-form').addEventListener('submit', function (e) {
+    // Supabase is the shared source of truth for public registrations.
+    const SUPABASE_URL = 'https://csywwokylektaxegqvhp.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_VTrDPFBemSvqBs68H-bZmg_nB3Iw53T';
+
+    async function submitRegistrationToSupabase({ name, phone, regno, plan, mpesaRef }) {
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/register_member`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+        },
+        body: JSON.stringify({
+          p_name: name,
+          p_phone: phone,
+          p_adm: regno,
+          p_plan: plan,
+          p_mpesa: mpesaRef || ''
+        })
+      });
+
+      const responseText = await response.text();
+      if (!response.ok) {
+        let message = responseText;
+        try {
+          const parsed = JSON.parse(responseText);
+          message = parsed.message || parsed.details || parsed.hint || responseText;
+        } catch (_) {}
+        throw new Error(message || `Registration failed (HTTP ${response.status}).`);
+      }
+
+      let result = responseText;
+      try { result = JSON.parse(responseText); } catch (_) {}
+      return result;
+    }
+
+    document.getElementById('student-registration-form').addEventListener('submit', async function (e) {
       e.preventDefault();
+      const form = this;
+      const submitButton = form.querySelector('button[type="submit"]');
       const name = document.getElementById('reg-name').value.trim();
       const phone = document.getElementById('reg-phone').value.trim();
       const regno = document.getElementById('reg-regno').value.trim().toUpperCase();
       const year = document.getElementById('reg-year').value;
       const faculty = document.getElementById('reg-faculty').value.trim();
       const mpesaRef = document.getElementById('reg-mpesa-ref').value.trim();
+      const plan = `${year} • ${faculty} • KSH 100`;
 
-      const members = getMembers();
-      const nextId = `SAS/2026/${String(members.length).padStart(3, '0')}`;
-      const refNote = mpesaRef ? ` • Ref: ${mpesaRef}` : '';
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.dataset.originalText = submitButton.textContent;
+        submitButton.textContent = 'Submitting registration…';
+      }
 
-      const savedMember = upsertMemberRecord({
-        preferredId: nextId,
-        name,
-        phone,
-        regNo: regno,
-        role: 'Registered Member',
-        cohort: `${year} • ${faculty} • KSH 100 via Treasurer Lewis Ogachi${refNote}`
-      });
+      try {
+        const serverResult = await submitRegistrationToSupabase({
+          name, phone, regno, plan, mpesaRef
+        });
 
-      // Log notification inside Executive Portal inbox & update alert badge
-      pushRegistrationAlert(savedMember, 'Website Registration Form');
+        // Use a server-issued SAS number if the RPC returns one; otherwise keep
+        // the existing display ID while Supabase remains the authoritative record.
+        const resultText = typeof serverResult === 'string'
+          ? serverResult
+          : JSON.stringify(serverResult || '');
+        const serverIdMatch = resultText.match(/SAS\/2026\/\d{3,}/i);
+        const members = getMembers();
+        const nextId = serverIdMatch
+          ? serverIdMatch[0].toUpperCase()
+          : `SAS/2026/${String(members.length).padStart(3, '0')}`;
+        const refNote = mpesaRef ? ` • Ref: ${mpesaRef}` : '';
 
-      // Fire AJAX email notification & optional cloud sync in background
-      sendAjaxEmailNotification(savedMember, mpesaRef);
-      pushMemberToCloudEndpoint(savedMember);
+        const savedMember = upsertMemberRecord({
+          preferredId: nextId,
+          name,
+          phone,
+          regNo: regno,
+          role: 'Registered Member',
+          cohort: `${year} • ${faculty} • KSH 100 via Treasurer Lewis Ogachi${refNote}`
+        });
 
-      this.reset();
-      refreshRegistryCounters();
+        pushRegistrationAlert(savedMember, 'Website Registration Form');
+        sendAjaxEmailNotification(savedMember, mpesaRef);
+        pushMemberToCloudEndpoint(savedMember);
 
-      showVerificationModal(
-        [savedMember],
-        `Welcome ${savedMember.name}! Assigned ID ${savedMember.id}. Tap below to send your receipt to Chairperson WhatsApp (0769529801) or print your pass.`
-      );
+        form.reset();
+        refreshRegistryCounters();
+        showVerificationModal(
+          [savedMember],
+          `Your registration has been received and saved online. Welcome ${savedMember.name}! Assigned ID ${savedMember.id}. Membership verification is subject to Executive Committee approval. Tap below to send your receipt to Chairperson WhatsApp (0769529801) or print your pass.`
+        );
+      } catch (error) {
+        console.error('Supabase registration error:', error);
+        showToast(`Registration was not saved: ${error.message || 'Please try again.'}`);
+      } finally {
+        if (submitButton) {
+          submitButton.disabled = false;
+          submitButton.textContent = submitButton.dataset.originalText || 'Submit Registration';
+        }
+      }
     });
 
     // 7. QUICK-CONFIRM & VERIFY MEMBER HELPER
