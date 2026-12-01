@@ -1902,73 +1902,6 @@ function doPost(e) {
     let showChairpersonPinsPlain = false;
 
     // CRYPTOGRAPHICALLY RANDOMIZED EXECUTIVE PIN STORE (ISSUED EXCLUSIVELY BY CHAIRPERSON)
-    function generateCryptoRandomPin(existingPinsSet) {
-      const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-      let candidate = '';
-      do {
-        const bytes = new Uint8Array(4);
-        if (window.crypto && window.crypto.getRandomValues) {
-          window.crypto.getRandomValues(bytes);
-        } else {
-          for (let i = 0; i < 4; i++) bytes[i] = Math.floor(Math.random() * 256);
-        }
-        let suffix = '';
-        for (let i = 0; i < 4; i++) {
-          suffix += alphabet[bytes[i] % alphabet.length];
-        }
-        candidate = 'SAS-' + suffix;
-      } while (existingPinsSet && existingPinsSet.has(candidate));
-      if (existingPinsSet) existingPinsSet.add(candidate);
-      return candidate;
-    }
-
-    function getChairpersonMasterPin() {
-      try {
-        const saved = localStorage.getItem(KEYS.MASTER_PIN);
-        if (saved && saved.trim().length >= 4) return saved.trim();
-      } catch (e) {}
-      return null;
-    }
-
-    function getExecutivePinVault() {
-      let vault = null;
-      try {
-        const raw = localStorage.getItem(KEYS.EXEC_PINS);
-        if (raw) vault = JSON.parse(raw);
-      } catch (e) {}
-
-      const usedPins = new Set();
-      if (vault && typeof vault === 'object') {
-        Object.values(vault).forEach(entry => {
-          if (entry && entry.pin) usedPins.add(entry.pin);
-        });
-      } else {
-        vault = {};
-      }
-
-      let mutated = false;
-      EXECUTIVE_OFFICERS.filter(o => !o.isChairperson).forEach(off => {
-        if (!vault[off.officeId] || !vault[off.officeId].pin) {
-          vault[off.officeId] = {
-            pin: generateCryptoRandomPin(usedPins),
-            issued: false,
-            revoked: false,
-            updatedAt: new Date().toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' })
-          };
-          mutated = true;
-        }
-      });
-
-      if (mutated) saveExecutivePinVault(vault);
-      return vault;
-    }
-
-    function saveExecutivePinVault(vault) {
-      try {
-        localStorage.setItem(KEYS.EXEC_PINS, JSON.stringify(vault));
-      } catch (e) {}
-    }
-
     // 3. NORMALIZATION HELPERS (KENYAN PHONES, NAMES & UNIVERSITY REG NUMBERS)
     function normalizeKenyanPhone(raw) {
       if (!raw) return '';
@@ -2623,7 +2556,6 @@ function doPost(e) {
       document.getElementById('office-pin-field').classList.toggle('hidden', chair);
       document.getElementById('portal-auth-email').required = chair;
       document.getElementById('portal-auth-password').required = chair;
-      const pinInput = document.getElementById('portal-pin-input'); if (pinInput) pinInput.required = false;
     });
     async function loadSupabaseRegistrations() {
       if (!executiveAccessToken) return;
