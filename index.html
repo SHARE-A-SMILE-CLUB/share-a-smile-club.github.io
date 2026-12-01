@@ -1437,7 +1437,7 @@
         <span class="badge badge-gold">2026/2027 Academic Year Governance</span>
         <h2 class="section-title">Club Patron &amp; Official Executive Committee</h2>
         <p class="section-sub">
-          Constitutional leadership elected to oversee governance, community outreach, and membership registration at Laikipia University.
+          Club leadership and oversight at Laikipia University.
         </p>
       </div>
 
@@ -1716,51 +1716,6 @@
             </div>
           </div>
 
-          <!-- TAB: CHAIRPERSON OFFICE ONLY — RANDOMIZED EXECUTIVE PIN ISSUANCE -->
-          <div id="portal-pane-pins" class="hidden">
-            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
-              <div>
-                <span class="badge badge-gold">The Chair — Exclusive Authority</span>
-                <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--forest); margin-top: 6px;">The Chair: Randomized Executive PIN Issuance</h4>
-                <p style="font-size: 0.82rem; color: var(--muted); margin-top: 2px;">
-                  Generate unique cryptographically randomized PINs (<code>SAS-XXXX</code>) for the 9 other constitutional executive officers and issue each PIN privately via WhatsApp. Other executive officers cannot view, generate, or modify any PINs.
-                </p>
-              </div>
-              <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-                <button type="button" id="toggle-pin-visibility-btn" onclick="toggleChairpersonPinVisibility()" class="btn btn-outline-forest" style="padding: 8px 14px; font-size: 0.78rem;">Show PINs</button>
-                <button type="button" onclick="randomizeAllExecPins()" class="btn btn-gold" style="padding: 8px 14px; font-size: 0.78rem;">Randomize All 9 Exec PINs</button>
-              </div>
-            </div>
-
-            <div class="portal-table-wrap" style="margin-bottom: 18px;">
-              <table class="portal-table">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>Executive Office &amp; Officer</th>
-                    <th>Phone</th>
-                    <th>Randomized PIN</th>
-                    <th>Issuance Status</th>
-                    <th>Chairperson Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="chairperson-pins-tbody"></tbody>
-              </table>
-            </div>
-
-            <div style="background: var(--cream); border: 1.5px solid var(--forest-border); border-radius: 14px; padding: 16px;">
-              <h5 style="font-size: 0.9rem; font-weight: 800; color: var(--forest); margin-bottom: 6px;">Update Chairperson Master PIN</h5>
-              <p style="font-size: 0.78rem; color: var(--muted); margin-bottom: 10px;">
-                Change the confidential Master PIN used by The Chair to unlock this office.
-              </p>
-              <form id="update-master-pin-form" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
-                <input type="password" id="new-master-pin-input" class="field-input" style="max-width: 260px;" minlength="6" required placeholder="New Master PIN (min 6 chars)" />
-                <button type="submit" class="btn btn-forest" style="padding: 10px 16px; font-size: 0.8rem;">Save New Master PIN</button>
-              </form>
-            </div>
-          </div>
-
-          <!-- TAB 3: CLOUD AUTO-SYNC SETUP (FREE GOOGLE APPS SCRIPT WEBHOOK) -->
           <div id="portal-pane-cloud" class="hidden">
             <h4 style="font-size: 1rem; font-weight: 800; color: var(--forest); margin-bottom: 6px;">Cross-Device Cloud Auto-Sync (Google Sheets Web App)</h4>
             <p style="font-size: 0.83rem; color: var(--muted); margin-bottom: 14px;">
@@ -1972,7 +1927,7 @@ function doPost(e) {
         const saved = localStorage.getItem(KEYS.MASTER_PIN);
         if (saved && saved.trim().length >= 4) return saved.trim();
       } catch (e) {}
-      return DEFAULT_MASTER_PIN;
+      return null;
     }
 
     function getExecutivePinVault() {
@@ -2578,7 +2533,7 @@ function doPost(e) {
       );
     });
 
-    // 8. RENDER LEADERSHIP CARDS (PATRON + 10 EXECUTIVE COMMITTEE OFFICERS)
+    // 8. RENDER LEADERSHIP CARDS (PATRON + CHAIRPERSON)
     function renderLeadershipSection() {
       const grid = document.getElementById('leadership-cards-grid');
       if (!grid) return;
@@ -2640,7 +2595,6 @@ function doPost(e) {
     function openExecutivePortalModal() {
       populateOfficeSelect();
       document.getElementById('portal-office-select').dispatchEvent(new Event('change'));
-      getExecutivePinVault();
       document.getElementById('portal-login-error').classList.add('hidden');
       if (activeExecutiveSession) {
         document.getElementById('portal-login-screen').classList.add('hidden');
@@ -2658,9 +2612,7 @@ function doPost(e) {
 
     function applyRoleBasedPortalVisibility() {
       const isChair = Boolean(activeExecutiveSession && activeExecutiveSession.isChairperson);
-      const pinTabBtn = document.getElementById('chairperson-pin-tab-btn');
       const brandTabBtn = document.getElementById('chairperson-branding-tab-btn');
-      if (pinTabBtn) pinTabBtn.classList.toggle('hidden', !isChair);
       if (brandTabBtn) brandTabBtn.classList.toggle('hidden', !isChair);
     }
 
