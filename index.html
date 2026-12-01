@@ -1580,17 +1580,17 @@
             <span class="badge badge-gold">Constitutional Office Verification</span>
             <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--forest); margin-top: 8px; margin-bottom: 6px;">Sign In to Your Executive Office</h3>
             <p style="font-size: 0.84rem; color: var(--muted); margin-bottom: 18px;">
-              Access is granted exclusively to the 10 elected 2026/2027 Executive Committee officers when <strong>In Office</strong> with required office resources confirmed.
+              Access is restricted to The Chairperson through the club's authenticated account.
             </p>
 
             <form id="portal-login-form">
               <div style="margin-bottom: 14px;">
-                <label for="portal-office-select" class="field-label">1. Select Your Constitutional Office *</label>
+                <label for="portal-office-select" class="field-label">Select Office</label>
                 <select id="portal-office-select" class="field-select" required></select>
               </div>
 
               <div style="background: var(--cream); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px;">
-                <div style="font-size: 0.78rem; font-weight: 800; color: var(--forest); margin-bottom: 8px;">2. Office Presence &amp; Required Resources Checklist *</div>
+                <div style="font-size: 0.78rem; font-weight: 800; color: var(--forest); margin-bottom: 8px;">Office Presence &amp; Required Resources</div>
                 <label style="display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem; margin-bottom: 8px; cursor: pointer;">
                   <input type="checkbox" id="chk-in-office" required style="margin-top: 3px; accent-color: var(--forest);" />
                   <span>I confirm I am currently <strong>In Office</strong> discharging official club duties.</span>
@@ -1601,7 +1601,7 @@
                 </label>
               </div>
 
-              <div id="chair-auth-fields" class="hidden"><div style="margin-bottom:12px;"><label for="portal-auth-email" class="field-label">3. Chairperson Supabase Auth email *</label><input type="email" id="portal-auth-email" class="field-input" autocomplete="username" placeholder="Authorized login email" /></div><div style="margin-bottom:16px;"><label for="portal-auth-password" class="field-label">4. Supabase account password *</label><input type="password" id="portal-auth-password" class="field-input" autocomplete="current-password" placeholder="Account password" /><button type="button" id="chair-forgot-password" class="btn btn-outline-forest" style="width:100%;margin-top:8px;">Forgot password? Email me a reset link</button></div></div><div id="office-pin-field" style="margin-bottom:16px;"><label for="portal-pin-input" class="field-label">3. Enter Personal Executive PIN *</label><input type="password" id="portal-pin-input" class="field-input" autocomplete="off" placeholder="Enter confidential office PIN" /></div>
+              <div id="chair-auth-fields" class="hidden"><div style="margin-bottom:12px;"><label for="portal-auth-email" class="field-label">3. Chairperson Supabase Auth email *</label><input type="email" id="portal-auth-email" class="field-input" autocomplete="username" placeholder="Authorized login email" /></div><div style="margin-bottom:16px;"><label for="portal-auth-password" class="field-label">4. Supabase account password *</label><input type="password" id="portal-auth-password" class="field-input" autocomplete="current-password" placeholder="Account password" /><button type="button" id="chair-forgot-password" class="btn btn-outline-forest" style="width:100%;margin-top:8px;">Forgot password? Email me a reset link</button></div></div><div id="office-pin-field" class="hidden"></div>
 
               <div id="portal-login-error" class="hidden" style="background: var(--gold-soft); border: 1px solid var(--gold); color: var(--ink); font-size: 0.82rem; font-weight: 700; padding: 10px 12px; border-radius: 10px; margin-bottom: 14px;"></div>
 
@@ -1630,9 +1630,6 @@
             </button>
             <button type="button" class="portal-tab-btn" data-tab="register" onclick="switchPortalTab('register')">
               <span>Private Register Lookup &amp; Management</span>
-            </button>
-            <button type="button" id="chairperson-pin-tab-btn" class="portal-tab-btn hidden" data-tab="pins" onclick="switchPortalTab('pins')">
-              <span>The Chair: Executive PIN Issuance</span>
             </button>
             <button type="button" class="portal-tab-btn" data-tab="cloud" onclick="switchPortalTab('cloud')">
               <span>Cloud Auto-Sync Setup</span>
@@ -1854,8 +1851,9 @@ function doPost(e) {
   </div>
   <script>
     // 1. CONSTITUTIONAL 2026/2027 EXECUTIVE COMMITTEE (10 OFFICES) + PATRON
+    // The Chairperson is currently the sole executive office displayed and authorized on this site.
     const EXECUTIVE_OFFICERS = [
-      {
+{
         officeId: 'OFF-01',
         position: 'The Chair',
         name: 'Rooney David Ogongo',
@@ -1864,100 +1862,10 @@ function doPost(e) {
         memberId: 'SAS/2026/042',
         isChairperson: true,
         resourceReq: 'Official Chair Seal, Master Register & Executive Device'
-      },
-      {
-        officeId: 'OFF-02',
-        position: 'Vice Chairperson',
-        name: 'Ivy Bundi',
-        regNo: 'ED/ART/4377/25',
-        phone: '0725729609',
-        memberId: 'SAS/2026/019',
-        isChairperson: false,
-        resourceReq: 'Deputy Governance File, Outreach Schedule & Executive Device'
-      },
-      {
-        officeId: 'OFF-03',
-        position: 'Secretary General',
-        name: 'Immanuel Mesocho',
-        regNo: 'BE/EST/2495/24',
-        phone: '0758523759',
-        memberId: 'SAS/2026/018',
-        isChairperson: false,
-        resourceReq: 'Official Minute Book, Membership Roll & Correspondence Log'
-      },
-      {
-        officeId: 'OFF-04',
-        position: 'Assistant Secretary',
-        name: 'Silvia Osore',
-        regNo: 'ED/ART/1658/24',
-        phone: '0708563143',
-        memberId: 'SAS/2026/053',
-        isChairperson: false,
-        resourceReq: 'Attendance Register, Documentation Folder & Secretariat Device'
-      },
-      {
-        officeId: 'OFF-05',
-        position: 'Treasurer',
-        name: 'Lewis Ogachi',
-        regNo: 'ED/ART/1807/24',
-        phone: '0758712751',
-        memberId: 'SAS/2026/031',
-        isChairperson: false,
-        resourceReq: 'KSH 100 Fee Receipt Ledger, M-Pesa Statement (0758712751) & Cashbook'
-      },
-      {
-        officeId: 'OFF-06',
-        position: 'Organising Secretary',
-        name: 'Ebenezar Kiproto',
-        regNo: '',
-        phone: '0113466743',
-        memberId: 'SAS/2026/011',
-        isChairperson: false,
-        resourceReq: 'Event Logistics Checklist, Mobilization Roster & Coordination Device'
-      },
-      {
-        officeId: 'OFF-07',
-        position: 'Publicity Officer',
-        name: 'Caleb Orobo',
-        regNo: 'ED/ART/1670/24',
-        phone: '0115940377',
-        memberId: 'SAS/2026/003',
-        isChairperson: false,
-        resourceReq: 'Official Club Posters, Campus Notice Kit & Communications Device'
-      },
-      {
-        officeId: 'OFF-08',
-        position: 'Projects Coordinator',
-        name: 'Damaris Akinyi',
-        regNo: 'ED/ART/1460/24',
-        phone: '0706846072',
-        memberId: 'SAS/2026/007',
-        isChairperson: false,
-        resourceReq: 'Charity Project Proposals, Impact Tracker & Planning File'
-      },
-      {
-        officeId: 'OFF-09',
-        position: 'Welfare Coordinator',
-        name: 'Faith Matongo',
-        regNo: 'ED/ART/1593/24',
-        phone: '0714388618',
-        memberId: 'SAS/2026/014',
-        isChairperson: false,
-        resourceReq: 'Member Welfare Log, Support Roster & Care Coordination File'
-      },
-      {
-        officeId: 'OFF-10',
-        position: 'Partnership Coordinator',
-        name: 'Rose Khaemba',
-        regNo: 'ED/ART/0931/24',
-        phone: '0798872049',
-        memberId: 'SAS/2026/043',
-        isChairperson: false,
-        resourceReq: 'Sponsor & Partner Directory, Outreach Letters & Liaison File'
       }
     ];
 
-    const DEFAULT_MASTER_PIN = '202600';
+    // Executive PIN authentication has been retired; The Chairperson uses Supabase Auth.
 
     // 2. CLUB PATRON (SAS/2026/000) + ALL 60 FOUNDING MEMBERS (SAS/2026/001 - SAS/2026/060)
     const DEFAULT_MEMBERS = [
@@ -2759,12 +2667,12 @@ function doPost(e) {
     let executiveAccessToken = null;
     let supabaseRegistrationRows = [];
     document.getElementById('portal-office-select').addEventListener('change', function () {
-      const chair = EXECUTIVE_OFFICERS.find(o => o.officeId === this.value)?.isChairperson === true;
+      const chair = this.value === 'OFF-01';
       document.getElementById('chair-auth-fields').classList.toggle('hidden', !chair);
       document.getElementById('office-pin-field').classList.toggle('hidden', chair);
       document.getElementById('portal-auth-email').required = chair;
       document.getElementById('portal-auth-password').required = chair;
-      document.getElementById('portal-pin-input').required = !chair;
+      const pinInput = document.getElementById('portal-pin-input'); if (pinInput) pinInput.required = false;
     });
     async function loadSupabaseRegistrations() {
       if (!executiveAccessToken) return;
@@ -2799,11 +2707,9 @@ function doPost(e) {
           if(!pr.ok||!profiles.some(p=>p.office==='Chairperson'&&p.active===true))throw new Error('This account is not linked to an active Chairperson profile.');
           executiveAccessToken=authToken;activeExecutiveSession=officer;
         } else {
-          const entered=document.getElementById('portal-pin-input').value.trim(),master=getChairpersonMasterPin(),isMaster=entered===master,record=getExecutivePinVault()[officer.officeId],valid=record&&!record.revoked&&entered.toUpperCase()===record.pin.toUpperCase();
-          if((!valid&&!isMaster)||(record?.revoked&&!isMaster))throw new Error('Invalid or revoked office PIN. Contact the Chairperson.');
-          activeExecutiveSession=isMaster?EXECUTIVE_OFFICERS.find(o=>o.isChairperson):officer;executiveAccessToken=null;
+          throw new Error('Only The Chairperson office is currently enabled.');
         }
-        document.getElementById('portal-pin-input').value='';document.getElementById('portal-auth-password').value='';
+        document.getElementById('portal-auth-password').value='';
         document.getElementById('active-officer-banner').textContent=`${activeExecutiveSession.position} • ${activeExecutiveSession.name} — authenticated office session`;
         document.getElementById('portal-login-screen').classList.add('hidden');document.getElementById('portal-dashboard-screen').classList.remove('hidden');
         applyRoleBasedPortalVisibility();switchPortalTab('register');document.getElementById('cloud-url-input').value=localStorage.getItem(KEYS.CLOUD_URL)||'';renderAlertsFeed();
@@ -2819,15 +2725,15 @@ function doPost(e) {
       const token=executiveAccessToken;executiveAccessToken=null;supabaseRegistrationRows=[];activeExecutiveSession=null;showChairpersonPinsPlain=false;
       if(token)await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${token}`}}).catch(()=>{});
       document.getElementById('portal-dashboard-screen').classList.add('hidden');document.getElementById('portal-login-screen').classList.remove('hidden');document.getElementById('portal-login-form').reset();
-      document.getElementById('chair-auth-fields').classList.add('hidden');document.getElementById('office-pin-field').classList.remove('hidden');showToast('Executive office session securely locked.');
+      document.getElementById('chair-auth-fields').classList.remove('hidden');document.getElementById('office-pin-field').classList.add('hidden');showToast('Executive office session securely locked.');
     }
 
     function switchPortalTab(tabKey) {
-      if ((tabKey === 'pins' || tabKey === 'branding') && (!activeExecutiveSession || !activeExecutiveSession.isChairperson)) {
+      if (tabKey === 'branding' && (!activeExecutiveSession || !activeExecutiveSession.isChairperson)) {
         showToast('Restricted to The Chair only.');
         return;
       }
-      const panes = ['alerts', 'register', 'pins', 'cloud', 'branding'];
+      const panes = ['alerts', 'register', 'cloud', 'branding'];
       panes.forEach(key => {
         const paneEl = document.getElementById(`portal-pane-${key}`);
         if (paneEl) paneEl.classList.toggle('hidden', key !== tabKey);
@@ -2835,7 +2741,6 @@ function doPost(e) {
       document.querySelectorAll('.portal-tab-btn').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-tab') === tabKey);
       });
-      if (tabKey === 'pins') renderChairpersonPinTable();
       if (tabKey === 'register' && activeExecutiveSession?.isChairperson && executiveAccessToken) loadSupabaseRegistrations().catch(error => showToast(error.message));
     }
 
