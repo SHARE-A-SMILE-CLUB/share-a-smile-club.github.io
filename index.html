@@ -2664,7 +2664,7 @@ function doPost(e) {
         document.getElementById('active-officer-banner').textContent=`${activeExecutiveSession.position} • ${activeExecutiveSession.name} — authenticated office session`;
         document.getElementById('portal-login-screen').classList.add('hidden');document.getElementById('portal-dashboard-screen').classList.remove('hidden');
         applyRoleBasedPortalVisibility();switchPortalTab('register');document.getElementById('cloud-url-input').value=localStorage.getItem(KEYS.CLOUD_URL)||'';renderAlertsFeed();
-        if(activeExecutiveSession.isChairperson&&executiveAccessToken){await loadSupabaseRegistrations();renderChairpersonPinTable();}else renderPortalMembersTable();
+        if(activeExecutiveSession.isChairperson&&executiveAccessToken){await loadSupabaseRegistrations();}else renderPortalMembersTable();
         syncFromCloudEndpoint(false);showToast(`Welcome, ${activeExecutiveSession.position} ${activeExecutiveSession.name}.`);
       } catch(error) {
         if(authToken)await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${authToken}`}}).catch(()=>{});
@@ -2673,7 +2673,7 @@ function doPost(e) {
     });
 
     async function logoutExecutivePortal() {
-      const token=executiveAccessToken;executiveAccessToken=null;supabaseRegistrationRows=[];activeExecutiveSession=null;showChairpersonPinsPlain=false;
+      const token=executiveAccessToken;executiveAccessToken=null;supabaseRegistrationRows=[];activeExecutiveSession=null;
       if(token)await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${token}`}}).catch(()=>{});
       document.getElementById('portal-dashboard-screen').classList.add('hidden');document.getElementById('portal-login-screen').classList.remove('hidden');document.getElementById('portal-login-form').reset();
       document.getElementById('chair-auth-fields').classList.remove('hidden');document.getElementById('office-pin-field').classList.add('hidden');showToast('Executive office session securely locked.');
