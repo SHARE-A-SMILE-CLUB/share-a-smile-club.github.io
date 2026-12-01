@@ -1632,7 +1632,7 @@
               <span>Private Register Lookup &amp; Management</span>
             </button>
             <button type="button" id="chairperson-pin-tab-btn" class="portal-tab-btn hidden" data-tab="pins" onclick="switchPortalTab('pins')">
-              <span>Chairperson Office: Executive PIN Issuance</span>
+              <span>The Chair: Executive PIN Issuance</span>
             </button>
             <button type="button" class="portal-tab-btn" data-tab="cloud" onclick="switchPortalTab('cloud')">
               <span>Cloud Auto-Sync Setup</span>
@@ -1723,8 +1723,8 @@
           <div id="portal-pane-pins" class="hidden">
             <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
               <div>
-                <span class="badge badge-gold">Chairperson Exclusive Authority</span>
-                <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--forest); margin-top: 6px;">Chairperson Office: Randomized Executive PIN Issuance</h4>
+                <span class="badge badge-gold">The Chair — Exclusive Authority</span>
+                <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--forest); margin-top: 6px;">The Chair: Randomized Executive PIN Issuance</h4>
                 <p style="font-size: 0.82rem; color: var(--muted); margin-top: 2px;">
                   Generate unique cryptographically randomized PINs (<code>SAS-XXXX</code>) for the 9 other constitutional executive officers and issue each PIN privately via WhatsApp. Other executive officers cannot view, generate, or modify any PINs.
                 </p>
@@ -1754,7 +1754,7 @@
             <div style="background: var(--cream); border: 1.5px solid var(--forest-border); border-radius: 14px; padding: 16px;">
               <h5 style="font-size: 0.9rem; font-weight: 800; color: var(--forest); margin-bottom: 6px;">Update Chairperson Master PIN</h5>
               <p style="font-size: 0.78rem; color: var(--muted); margin-bottom: 10px;">
-                Change the confidential Master PIN used by Chairperson Rooney Ogongo to unlock this Chairperson Office.
+                Change the confidential Master PIN used by The Chair to unlock this office.
               </p>
               <form id="update-master-pin-form" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
                 <input type="password" id="new-master-pin-input" class="field-input" style="max-width: 260px;" minlength="6" required placeholder="New Master PIN (min 6 chars)" />
@@ -1840,8 +1840,8 @@ function doPost(e) {
        ========================================================================= -->
   <div id="chair-password-recovery-panel" role="dialog" aria-modal="true" aria-labelledby="chair-recovery-title" style="display:none;position:fixed;inset:0;z-index:20000;background:rgba(10,25,18,.82);padding:24px;overflow:auto;align-items:center;justify-content:center;">
     <div style="width:min(100%,460px);margin:auto;background:#fff;border-radius:18px;padding:24px;box-shadow:0 20px 70px rgba(0,0,0,.3);">
-      <h2 id="chair-recovery-title" style="color:var(--forest);margin:0 0 8px;">Set a new Chairperson password</h2>
-      <p style="color:var(--muted);font-size:.9rem;">Your reset link has been received. Choose a new password for your Chairperson account.</p>
+      <h2 id="chair-recovery-title" style="color:var(--forest);margin:0 0 8px;">Set a new The Chair password</h2>
+      <p style="color:var(--muted);font-size:.9rem;">Your reset link has been received. Choose a new password for your The Chair account.</p>
       <form id="chair-password-recovery-form">
         <label class="field-label" for="chair-new-password">New password</label>
         <input id="chair-new-password" class="field-input" type="password" minlength="8" autocomplete="new-password" required style="margin-bottom:12px;">
@@ -1857,13 +1857,13 @@ function doPost(e) {
     const EXECUTIVE_OFFICERS = [
       {
         officeId: 'OFF-01',
-        position: 'Chairperson',
+        position: 'The Chair',
         name: 'Rooney David Ogongo',
         regNo: 'ED/ART/1591/24',
         phone: '0769529801',
         memberId: 'SAS/2026/042',
         isChairperson: true,
-        resourceReq: 'Official Chairperson Seal, Master Register & Executive Device'
+        resourceReq: 'Official Chair Seal, Master Register & Executive Device'
       },
       {
         officeId: 'OFF-02',
@@ -2774,8 +2774,8 @@ function doPost(e) {
       supabaseRegistrationRows = Array.isArray(rows) ? rows : []; renderPortalMembersTable();
     }
     async function chairpersonApproveRegistration(registrationNo) {
-      if (!activeExecutiveSession?.isChairperson || !executiveAccessToken) return showToast('Chairperson sign-in is required.');
-      if (!confirm(`Approve ${registrationNo} as Chairperson?`)) return;
+      if (!activeExecutiveSession?.isChairperson || !executiveAccessToken) return showToast('The Chair sign-in is required.');
+      if (!confirm(`Approve ${registrationNo} as The Chair?`)) return;
       const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/chairperson_approve_registration`, {method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`},body:JSON.stringify({p_registration_no:registrationNo,p_approved:true})});
       const result = await res.json().catch(()=>({}));
       if (!res.ok) return showToast(result.message || result.details || result.hint || 'Approval failed.');
@@ -2824,7 +2824,7 @@ function doPost(e) {
 
     function switchPortalTab(tabKey) {
       if ((tabKey === 'pins' || tabKey === 'branding') && (!activeExecutiveSession || !activeExecutiveSession.isChairperson)) {
-        showToast('Restricted to Chairperson Office only.');
+        showToast('Restricted to The Chair only.');
         return;
       }
       const panes = ['alerts', 'register', 'pins', 'cloud', 'branding'];
@@ -3382,7 +3382,7 @@ function doPost(e) {
     document.getElementById('chair-forgot-password')?.addEventListener('click', async function () {
       const email = (document.getElementById('portal-auth-email')?.value || '').trim();
       if (!email) {
-        showToast('Enter the Chairperson account email first.');
+        showToast('Enter The Chair account email first.');
         document.getElementById('portal-auth-email')?.focus();
         return;
       }
