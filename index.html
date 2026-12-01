@@ -2566,7 +2566,7 @@ function doPost(e) {
     }
     async function chairpersonApproveRegistration(registrationNo) {
       if (!activeExecutiveSession?.isChairperson || !executiveAccessToken) return showToast('The Chair sign-in is required.');
-      if (!confirm(`Approve ${registrationNo} as The Chair?`)) return;
+      if (!confirm(`Confirm that the M-Pesa payment has been checked and approve membership ${registrationNo}?`)) return;
       const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/chairperson_approve_registration`, {method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`},body:JSON.stringify({p_registration_no:registrationNo,p_approved:true})});
       const result = await res.json().catch(()=>({}));
       if (!res.ok) return showToast(result.message || result.details || result.hint || 'Approval failed.');
@@ -2759,8 +2759,9 @@ function doPost(e) {
       if(activeExecutiveSession?.isChairperson&&executiveAccessToken){
         const rows=supabaseRegistrationRows.filter(m=>!q||[m.registration_no,m.full_name,m.student_id,m.email,m.phone,m.mpesa_code,m.payment_status].some(v=>String(v||'').toLowerCase().includes(q)));
         tbody.innerHTML=rows.map(m=>{
-          const decision=m.chair_approved?'<span class="badge badge-forest">Approved</span>':`<button type="button" onclick="chairpersonApproveRegistration('${escapeHtml(m.registration_no)}')" class="btn btn-forest" style="padding:7px 10px;font-size:.76rem;">Approve</button>`;
-          return `<tr><td style="font-family:monospace;font-weight:800;color:var(--forest);">${escapeHtml(m.registration_no||'')}</td><td style="font-weight:700;">${escapeHtml(m.full_name||'')}<br><small>${escapeHtml(m.email||'')}</small></td><td>${escapeHtml(m.phone||'')}</td><td>${escapeHtml(m.student_id||'—')}</td><td>${decision}</td><td><span class="badge badge-gold">${escapeHtml(m.payment_status||'pending')}</span><br><small>M-Pesa: ${escapeHtml(m.mpesa_code||'—')}</small></td></tr>`;
+          const status=String(m.payment_status||'pending').toLowerCase();
+          const decision=status==='approved'?'<span class="badge badge-forest">Approved</span>':status==='rejected'?'<span class="badge badge-gold">Rejected</span>':`<button type="button" onclick="chairpersonApproveRegistration('${escapeHtml(m.registration_no)}')" class="btn btn-forest" style="padding:7px 10px;font-size:.76rem;">Approve</button>`;
+          return `<tr><td style="font-family:monospace;font-weight:800;color:var(--forest);">${escapeHtml(m.registration_no||'')}</td><td style="font-weight:700;">${escapeHtml(m.full_name||'')}<br><small>${escapeHtml(m.email||'')}</small></td><td>${escapeHtml(m.phone||'')}</td><td>${escapeHtml(m.student_id||'—')}</td><td>${decision}</td><td><span class="badge badge-gold">${escapeHtml(status)}</span><br><small>M-Pesa: ${escapeHtml(m.mpesa_code||'—')}</small></td></tr>`;
         }).join('')||'<tr><td colspan="6">No registration submissions found yet.</td></tr>';return;
       }
       const members=getMembers().filter(m=>!q||[m.id,m.name,m.phone,m.regNo,m.role].some(v=>String(v||'').toLowerCase().includes(q)));
