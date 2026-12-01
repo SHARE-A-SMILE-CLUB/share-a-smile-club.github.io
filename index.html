@@ -638,7 +638,7 @@
       padding: 20px;
     }
 
-    /* Registration & Treasurer Payment Grid */
+    /* Registration & Club Payment Instructions Grid */
     .two-col-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -675,7 +675,7 @@
       }
     }
 
-    /* Treasurer M-Pesa Box */
+    /* Club M-Pesa Payment Contact Box */
     .mpesa-box {
       background: var(--forest);
       color: var(--white);
@@ -1101,7 +1101,7 @@
         <a href="#values">Our Values</a>
         <a href="#register">Register (KSH 100)</a>
         <a href="#verify">Verify Membership</a>
-        <a href="#leadership">Executive Committee</a>
+        <a href="#leadership">Club Leadership</a>
       </nav>
 
       <div class="nav-actions">
@@ -1124,7 +1124,7 @@
         <a href="#values" class="mob-link">Our Five Core Values</a>
         <a href="#register" class="mob-link">Member Registration (KSH 100)</a>
         <a href="#verify" class="mob-link">Private Membership Verification</a>
-        <a href="#leadership" class="mob-link">2026/2027 Executive Committee</a>
+        <a href="#leadership" class="mob-link">2026/2027 Club Leadership</a>
       </div>
       <div class="mobile-drawer-actions">
         <a href="#verify" onclick="closeMobileDrawer();" class="btn btn-outline-forest">Verify Status</a>
@@ -1301,7 +1301,7 @@
             <div class="col-span-2">
               <label style="display: flex; align-items: flex-start; gap: 10px; background: var(--cream); border: 1.5px solid var(--gold-border); border-radius: 12px; padding: 12px 14px; font-size: 0.84rem; font-weight: 600; color: var(--ink); cursor: pointer;">
                 <input type="checkbox" id="reg-fee-confirm" required style="margin-top: 3px; width: 17px; height: 17px; accent-color: var(--forest);" />
-                <span>I confirm I have sent / am sending the <strong>KSH 100</strong> registration fee via M-Pesa to Treasurer <strong>Lewis Ogachi (0758712751)</strong> before the <strong>31st December 2026</strong> deadline. *</span>
+                <span>I confirm I have sent / am sending the <strong>KSH 100</strong> registration fee via M-Pesa to the Club Payment Contact <strong>Lewis Ogachi (0758712751)</strong> before the <strong>31st December 2026</strong> deadline. *</span>
               </label>
             </div>
           </div>
@@ -1312,17 +1312,17 @@
         </form>
       </div>
 
-      <!-- Right: Treasurer Payment Card & Instructions -->
+      <!-- Right: Club Payment Instructions -->
       <div class="panel-card">
         <span class="badge badge-forest">Official Payment Instructions</span>
         <h2 class="section-title" style="margin-top: 8px; margin-bottom: 12px;">KSH 100 Registration Fee</h2>
 
         <div class="mpesa-box">
           <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.85); font-weight: 700;">
-            Send KSH 100 via M-Pesa To Club Treasurer
+            Send KSH 100 via M-Pesa to the Club Payment Contact
           </div>
           <div style="font-size: 1.05rem; font-weight: 800; color: var(--white); margin-top: 4px;">
-            Lewis Ogachi (Club Treasurer)
+            Lewis Ogachi (Club Payment Contact)
           </div>
           <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px;">
             <span class="mpesa-number">0758712751</span>
@@ -1338,7 +1338,7 @@
         <div class="steps-list">
           <div class="step-item">
             <span class="step-num">1</span>
-            <div>Send <strong>KSH 100</strong> via M-Pesa to Treasurer <strong>Lewis Ogachi</strong> on <strong>0758712751</strong>.</div>
+            <div>Send <strong>KSH 100</strong> via M-Pesa to the Club Payment Contact, <strong>Lewis Ogachi</strong>, on <strong>0758712751</strong>.</div>
           </div>
           <div class="step-item">
             <span class="step-num">2</span>
@@ -1429,13 +1429,13 @@
   </section>
 
   <!-- =========================================================================
-       OFFICIAL 2026/2027 EXECUTIVE COMMITTEE & PATRON LEADERSHIP SECTION
+       OFFICIAL 2026/2027 CLUB LEADERSHIP SECTION
        ========================================================================= -->
   <section id="leadership" class="section">
     <div class="container">
       <div class="section-head">
         <span class="badge badge-gold">2026/2027 Academic Year Governance</span>
-        <h2 class="section-title">Club Patron &amp; Official Executive Committee</h2>
+        <h2 class="section-title">Club Patron &amp; Chairperson</h2>
         <p class="section-sub">
           Club leadership and oversight at Laikipia University.
         </p>
@@ -1567,7 +1567,7 @@
     <div class="modal-card wide">
       <div class="modal-header">
         <div>
-          <div style="font-size: 1.02rem; font-weight: 800;">Executive Committee Portal</div>
+          <div style="font-size: 1.02rem; font-weight: 800;">Chairperson Portal</div>
           <div id="portal-header-sub" style="font-size: 0.74rem; color: var(--gold-bright);">Office-Gated Governance &amp; Registration Alerts • Laikipia University</div>
         </div>
         <button type="button" onclick="closeModal('executive-portal-modal')" style="width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(255,255,255,0.18); color: #fff; font-weight: 800; cursor: pointer;">✕</button>
@@ -1805,7 +1805,7 @@ function doPost(e) {
     </div>
   </div>
   <script>
-    // 1. CONSTITUTIONAL 2026/2027 EXECUTIVE COMMITTEE (10 OFFICES) + PATRON
+    // 1. CLUB LEADERSHIP: THE PATRON AND SOLE OFFICE-HOLDER, THE CHAIRPERSON
     // The Chairperson is currently the sole executive office displayed and authorized on this site.
     const EXECUTIVE_OFFICERS = [
 {
@@ -2397,7 +2397,7 @@ function doPost(e) {
         refreshRegistryCounters();
         showVerificationModal(
           [savedMember],
-          `Your registration has been received and saved online. Welcome ${savedMember.name}! Assigned ID ${savedMember.id}. Membership verification is subject to Executive Committee approval. Tap below to send your receipt to Chairperson WhatsApp (0769529801) or print your pass.`
+          `Your registration has been received and saved online. Welcome ${savedMember.name}! Assigned ID ${savedMember.id}. Membership verification and payment confirmation are subject to approval by The Chairperson. Tap below to send your receipt to Chairperson WhatsApp (0769529801) or print your pass.`
         );
       } catch (error) {
         console.error('Supabase registration error:', error);
@@ -2559,7 +2559,7 @@ function doPost(e) {
     });
     async function loadSupabaseRegistrations() {
       if (!executiveAccessToken) return;
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/members?select=registration_no,full_name,student_id,email,phone,mpesa_code,payment_status,created_at,chair_approved,treasurer_approved&order=created_at.desc`, {headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`}});
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/members?select=registration_no,full_name,student_id,email,phone,mpesa_code,payment_status,created_at,chair_approved&order=created_at.desc`, {headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`}});
       const rows = await res.json().catch(()=>[]);
       if (!res.ok) throw new Error(rows.message || rows.details || rows.hint || 'Could not load registrations. Check the members SELECT policy.');
       supabaseRegistrationRows = Array.isArray(rows) ? rows : []; renderPortalMembersTable();
@@ -2570,7 +2570,7 @@ function doPost(e) {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/chairperson_approve_registration`, {method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`},body:JSON.stringify({p_registration_no:registrationNo,p_approved:true})});
       const result = await res.json().catch(()=>({}));
       if (!res.ok) return showToast(result.message || result.details || result.hint || 'Approval failed.');
-      await loadSupabaseRegistrations(); showToast(`Chairperson approval saved for ${registrationNo}; Treasurer approval remains separate.`);
+      await loadSupabaseRegistrations(); showToast(`Chairperson approval saved for ${registrationNo}. The Chairperson is responsible for membership and payment approval.`);
     }
     window.chairpersonApproveRegistration = chairpersonApproveRegistration;
     document.getElementById('portal-login-form').addEventListener('submit', async function(e) {
@@ -2691,7 +2691,7 @@ function doPost(e) {
         cohort: alertItem.cohort
       });
 
-      showVerificationModal([member], `${member.name} (${member.id}) has been approved and verified by the Executive Committee.`);
+      showVerificationModal([member], `${member.name} (${member.id}) has been approved and verified by The Chairperson.`);
     }
 
     function markAllAlertsRead() {
@@ -2760,7 +2760,7 @@ function doPost(e) {
         const rows=supabaseRegistrationRows.filter(m=>!q||[m.registration_no,m.full_name,m.student_id,m.email,m.phone,m.mpesa_code,m.payment_status].some(v=>String(v||'').toLowerCase().includes(q)));
         tbody.innerHTML=rows.map(m=>{
           const decision=m.chair_approved?'<span class="badge badge-forest">Approved</span>':`<button type="button" onclick="chairpersonApproveRegistration('${escapeHtml(m.registration_no)}')" class="btn btn-forest" style="padding:7px 10px;font-size:.76rem;">Approve</button>`;
-          return `<tr><td style="font-family:monospace;font-weight:800;color:var(--forest);">${escapeHtml(m.registration_no||'')}</td><td style="font-weight:700;">${escapeHtml(m.full_name||'')}<br><small>${escapeHtml(m.email||'')}</small></td><td>${escapeHtml(m.phone||'')}</td><td>${escapeHtml(m.student_id||'—')}</td><td>${decision}</td><td><span class="badge badge-gold">${escapeHtml(m.payment_status||'pending')}</span><br><small>Treasurer: ${m.treasurer_approved?'Approved':'Pending'}</small><br><small>M-Pesa: ${escapeHtml(m.mpesa_code||'—')}</small></td></tr>`;
+          return `<tr><td style="font-family:monospace;font-weight:800;color:var(--forest);">${escapeHtml(m.registration_no||'')}</td><td style="font-weight:700;">${escapeHtml(m.full_name||'')}<br><small>${escapeHtml(m.email||'')}</small></td><td>${escapeHtml(m.phone||'')}</td><td>${escapeHtml(m.student_id||'—')}</td><td>${decision}</td><td><span class="badge badge-gold">${escapeHtml(m.payment_status||'pending')}</span><br><small>M-Pesa: ${escapeHtml(m.mpesa_code||'—')}</small></td></tr>`;
         }).join('')||'<tr><td colspan="6">No registration submissions found yet.</td></tr>';return;
       }
       const members=getMembers().filter(m=>!q||[m.id,m.name,m.phone,m.regNo,m.role].some(v=>String(v||'').toLowerCase().includes(q)));
@@ -2876,7 +2876,7 @@ function doPost(e) {
       showToast('Google Apps Script template copied!');
     }
 
-    // 10. TREASURER NUMBER COPY & CUSTOM LOGO UPLOADER
+    // 10. CLUB PAYMENT CONTACT NUMBER COPY & CUSTOM LOGO UPLOADER
     function copyTextToClipboard(text) {
       const temp = document.createElement('textarea');
       temp.value = text;
@@ -2893,7 +2893,7 @@ function doPost(e) {
         btnText.textContent = 'Copied 0758712751!';
         setTimeout(() => { btnText.textContent = 'Copy 0758712751'; }, 2200);
       }
-      showToast('Treasurer Lewis Ogachi M-Pesa (0758712751) copied!');
+      showToast('Club M-Pesa payment contact (0758712751) copied!');
     }
 
     function applyClubLogo(dataUrl) {
@@ -3065,7 +3065,7 @@ function doPost(e) {
       if (syncedRecord) {
         showVerificationModal(
           [syncedRecord],
-          `Synced & verified on this device for ${syncedRecord.name} (${syncedRecord.id})! Also logged in your Executive Portal alerts.`
+          `Synced & verified on this device for ${syncedRecord.name} (${syncedRecord.id})! Also logged in the Chairperson Portal alerts.`
         );
       } else {
         syncFromCloudEndpoint(false);
