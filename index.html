@@ -2476,7 +2476,7 @@ function doPost(e) {
       document.getElementById('member-dash-date').textContent=m.created_at?new Date(m.created_at).toLocaleDateString():'—';
       memberMessage(status==='approved'?'Your membership is approved. Welcome to your member account.':status==='rejected'?'Your registration was rejected. Please contact the club office.':'Your registration is received and awaiting approval.');
     }
-    document.getElementById('member-signup-form').addEventListener('submit',async function(e){
+    document.getElementById('member-signup-form')?.addEventListener('submit',async function(e){
       e.preventDefault();const btn=this.querySelector('button[type="submit"]');btn.disabled=true;memberMessage('Creating your secure account…');
       try{
         const email=document.getElementById('member-signup-email').value.trim();
@@ -2488,7 +2488,7 @@ function doPost(e) {
       }catch(error){memberMessage(error.message,true);}
       finally{btn.disabled=false;}
     });
-    document.getElementById('member-login-form').addEventListener('submit',async function(e){
+    document.getElementById('member-login-form')?.addEventListener('submit',async function(e){
       e.preventDefault();const btn=this.querySelector('button[type="submit"]');btn.disabled=true;memberMessage('Signing in…');
       try{
         const data=await memberAuthFetch('/auth/v1/token?grant_type=password',{email:document.getElementById('member-login-email').value.trim(),password:document.getElementById('member-login-password').value});
@@ -2498,7 +2498,7 @@ function doPost(e) {
       }catch(error){memberMessage(error.message,true);}
       finally{btn.disabled=false;}
     });
-    document.getElementById('member-claim-form').addEventListener('submit',async function(e){
+    document.getElementById('member-claim-form')?.addEventListener('submit',async function(e){
       e.preventDefault();if(!memberAccessToken)return memberMessage('Please log in first.',true);
       const btn=this.querySelector('button[type="submit"]');btn.disabled=true;memberMessage('Linking your membership securely…');
       try{
@@ -2508,7 +2508,7 @@ function doPost(e) {
       }catch(error){memberMessage(error.message,true);}
       finally{btn.disabled=false;}
     });
-    document.getElementById('member-logout-btn').addEventListener('click',async()=>{
+    document.getElementById('member-logout-btn')?.addEventListener('click',async()=>{
       const token=memberAccessToken;memberAccessToken=null;memberAuthUser=null;
       if(token)await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${token}`}}).catch(()=>{});
       document.getElementById('member-dashboard').classList.add('hidden');
