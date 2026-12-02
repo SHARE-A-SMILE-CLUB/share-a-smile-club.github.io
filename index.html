@@ -1840,7 +1840,8 @@ function doPost(e) {
               <label class="field-label" for="member-login-email">Email address</label>
               <input id="member-login-email" class="field-input" type="email" autocomplete="email" required style="margin-bottom:10px;">
               <label class="field-label" for="member-login-password">Password</label>
-              <input id="member-login-password" class="field-input" type="password" autocomplete="current-password" required style="margin-bottom:12px;">
+              <input id="member-login-password" class="field-input" type="password" autocomplete="current-password" required style="margin-bottom:8px;">
+              <button type="button" id="member-forgot-password" class="btn btn-outline-gold" style="width:100%;margin-bottom:10px;padding:8px 10px;">Forgot password? Send reset link</button>
               <button type="submit" class="btn btn-gold" style="width:100%;">Sign In</button>
             </form>
           </div>
@@ -1873,6 +1874,21 @@ function doPost(e) {
         <p style="font-size:.72rem;color:var(--muted);margin-top:12px;">Member accounts are separate from Executive Portal accounts. Never share your password with anyone.</p>
       </div>
     </section>
+  </div>
+
+  <div id="member-password-recovery-panel" role="dialog" aria-modal="true" aria-labelledby="member-recovery-title" style="display:none;position:fixed;inset:0;z-index:20001;background:rgba(10,25,18,.82);padding:24px;overflow:auto;align-items:center;justify-content:center;">
+    <div style="width:min(100%,460px);margin:auto;background:#fff;border-radius:18px;padding:24px;box-shadow:0 20px 70px rgba(0,0,0,.3);">
+      <h2 id="member-recovery-title" style="color:var(--forest);margin:0 0 8px;">Reset Member Password</h2>
+      <p style="color:var(--muted);font-size:.9rem;">Choose a new password for your member account.</p>
+      <form id="member-password-recovery-form">
+        <label class="field-label" for="member-new-password">New password</label>
+        <input id="member-new-password" class="field-input" type="password" minlength="8" autocomplete="new-password" required style="margin-bottom:12px;">
+        <label class="field-label" for="member-confirm-password">Confirm new password</label>
+        <input id="member-confirm-password" class="field-input" type="password" minlength="8" autocomplete="new-password" required style="margin-bottom:12px;">
+        <div id="member-recovery-message" role="status" style="font-size:.85rem;margin:8px 0 14px;"></div>
+        <button id="member-recovery-submit" type="submit" class="btn btn-forest" style="width:100%;">Save new password</button>
+      </form>
+    </div>
   </div>
 
   <!-- Toast Notification -->
@@ -3205,6 +3221,50 @@ function doPost(e) {
       toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
+    // MEMBER PASSWORD RECOVERY
+    const MEMBER_RECOVERY_REDIRECT = window.location.origin + window.location.pathname;
+    document.getElementById('member-forgot-password')?.addEventListener('click', async function () {
+      const email=(document.getElementById('member-login-email')?.value||'').trim();
+      if(!email){memberMessage('Enter your member email address first.',true);document.getElementById('member-login-email')?.focus();return;}
+      const button=this;button.disabled=true;button.textContent='Sending reset link…';
+      try{
+        const response=await fetch(`${SUPABASE_URL}/auth/v1/recover?redirect_to=${encodeURIComponent(MEMBER_RECOVERY_REDIRECT)}`,{
+          method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({email})
+        });
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.msg||result.message||result.error_description||'Could not send a reset email. Please try again.');
+        memberMessage('If this account exists, a password reset email has been sent. Open it and follow the link to set a new password.');
+      }catch(error){memberMessage(error.message||'Password reset request failed.',true);}
+      finally{button.disabled=false;button.textContent='Forgot password? Send reset link';}
+    });
+
+    function handleMemberPasswordRecovery(){
+      const params=new URLSearchParams(window.location.hash.replace(/^#/,''));
+      const token=params.get('access_token');const type=params.get('type');
+      if(type!=='recovery'||!token)return;
+      const panel=document.getElementById('member-password-recovery-panel');
+      if(panel)panel.style.display='flex';
+      const form=document.getElementById('member-password-recovery-form');
+      const message=document.getElementById('member-recovery-message');
+      form?.addEventListener('submit',async function(event){
+        event.preventDefault();
+        const password=document.getElementById('member-new-password').value;
+        const confirm=document.getElementById('member-confirm-password').value;
+        const submit=document.getElementById('member-recovery-submit');
+        if(password.length<8){message.textContent='Use at least 8 characters.';return;}
+        if(password!==confirm){message.textContent='The passwords do not match.';return;}
+        submit.disabled=true;submit.textContent='Updating password…';
+        try{
+          const response=await fetch(`${SUPABASE_URL}/auth/v1/user`,{method:'PUT',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${token}`},body:JSON.stringify({password})});
+          const result=await response.json().catch(()=>({}));
+          if(!response.ok)throw new Error(result.msg||result.message||result.error_description||'The reset link may have expired. Request a new one.');
+          message.textContent='Password updated. Return to Member Account and sign in with your new password.';
+          form.reset();window.history.replaceState({},document.title,MEMBER_RECOVERY_REDIRECT);
+        }catch(error){message.textContent=error.message||'Could not update password.';}
+        finally{submit.disabled=false;submit.textContent='Save new password';}
+      },{once:true});
+    }
+
     // CHAIRPERSON PASSWORD RECOVERY
     const CHAIR_RECOVERY_REDIRECT = window.location.origin + window.location.pathname;
     document.getElementById('chair-forgot-password')?.addEventListener('click', async function () {
@@ -3280,6 +3340,7 @@ function doPost(e) {
 
     // INITIALIZE ON LOAD
     window.addEventListener('DOMContentLoaded', function () {
+      handleMemberPasswordRecovery();
       handleChairpersonPasswordRecovery();
       renderLeadershipSection();
       refreshRegistryCounters();
