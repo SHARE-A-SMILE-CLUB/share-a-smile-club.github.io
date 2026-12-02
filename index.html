@@ -2634,6 +2634,7 @@ function doPost(e) {
 
     function openExecutivePortalModal() {
       populateOfficeSelect();
+      updateExecutiveLoginFields();
       document.getElementById('portal-office-select').dispatchEvent(new Event('change'));
       document.getElementById('portal-login-error').classList.add('hidden');
       if (activeExecutiveSession) {
@@ -2659,14 +2660,26 @@ function doPost(e) {
 
     let executiveAccessToken = null;
     let supabaseRegistrationRows = [];
-    document.getElementById('portal-office-select').addEventListener('change', function () {
-      const chair = this.value === 'OFF-01';
-      document.getElementById('chair-auth-fields').classList.toggle('hidden', !chair);
-      document.getElementById('office-pin-field').classList.toggle('hidden', chair);
-      document.getElementById('portal-auth-email').required = chair;
-      document.getElementById('portal-auth-password').required = chair;
-      document.getElementById('portal-office-password').required = !chair;
-    });
+
+    // Keep the correct credential fields visible whenever an office is selected.
+    function updateExecutiveLoginFields() {
+      const officeSelect = document.getElementById('portal-office-select');
+      const chairFields = document.getElementById('chair-auth-fields');
+      const officePasswordField = document.getElementById('office-pin-field');
+      const emailField = document.getElementById('portal-auth-email');
+      const chairPasswordField = document.getElementById('portal-auth-password');
+      const officePasswordInput = document.getElementById('portal-office-password');
+      if (!officeSelect || !chairFields || !officePasswordField) return;
+
+      const isChair = officeSelect.value === 'OFF-01';
+      chairFields.classList.toggle('hidden', !isChair);
+      officePasswordField.classList.toggle('hidden', isChair);
+      if (emailField) emailField.required = isChair;
+      if (chairPasswordField) chairPasswordField.required = isChair;
+      if (officePasswordInput) officePasswordInput.required = !isChair;
+    }
+
+    document.getElementById('portal-office-select').addEventListener('change', updateExecutiveLoginFields);
     function populateCredentialOfficeSelect() {
       const select=document.getElementById('credential-office-select');
       if(!select) return;
