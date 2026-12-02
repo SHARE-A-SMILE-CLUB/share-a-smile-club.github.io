@@ -1,4 +1,5 @@
 name: Deploy Share A Smile website to GitHub Pages
+# Uses a run-specific Pages artifact to avoid duplicate artifact selection.
 
 on:
   push:
