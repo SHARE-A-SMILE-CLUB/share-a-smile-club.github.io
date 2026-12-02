@@ -10,6 +10,17 @@ The base schema and shared registration migration are already part of this repos
 
 Now run `supabase/migrations/20261129_executive_workflow.sql` in Supabase Dashboard → SQL Editor. This adds the Chairperson/Treasurer approval fields and server-side approval RPC.
 
+## 1A. Individual member accounts
+
+After the existing schema and migrations, run `supabase/migrations/20261202_member_accounts.sql` in Supabase Dashboard → SQL Editor. This adds:
+- A unique Auth-user link on each member registration.
+- A secure account-claim RPC that requires the signed-in Auth email to match the registration email and the supplied club registration number.
+- A row-level security policy allowing members to read only their own linked membership record.
+
+Members create an account using the same email they used when registering. If email confirmation is enabled, they must confirm the message first, sign in, then enter their club registration number to link the account. Pending registrations can see their pending status; approval remains an executive responsibility.
+
+Test with a newly registered member account. Confirm it can see only its own record, cannot read other members, and cannot access the Executive Portal unless separately assigned an executive profile.
+
 ## 2. Install and link Supabase CLI on Windows
 
 Node.js and npm are required. In Command Prompt:
