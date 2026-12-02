@@ -41,13 +41,13 @@ Deno.serve(async (req) => {
   if (profileError || profile?.office !== "Chairperson" || profile.active !== true)
     return json({ error: "Only the active Chairperson can issue office credentials." }, 403);
 
-  let body: { office?: string; pin?: string };
+  let body: { office?: string; password?: string; pin?: string };
   try { body = await req.json(); } catch { return json({ error: "Invalid request." }, 400); }
   const office = String(body.office || "");
-  const pin = String(body.pin || "");
+  const pin = String(body.password || body.pin || "");
   if (!offices.includes(office)) return json({ error: "Select a valid office. Chairperson credentials cannot be reset here." }, 400);
   if (!/^[A-Za-z0-9!@#$%^&*()_+=.-]{12,64}$/.test(pin))
-    return json({ error: "Use a strong PIN/password of at least 12 letters, numbers or symbols." }, 400);
+    return json({ error: "Use a strong password of at least 12 letters, numbers or symbols." }, 400);
 
   const email = `${slug(office)}@office.shareasmile.invalid`;
   const { data: listed, error: listError } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
@@ -73,5 +73,5 @@ Deno.serve(async (req) => {
   });
   if (upsertError) return json({ error: "Account created but office assignment failed. Contact technical support." }, 500);
 
-  return json({ success: true, office, message: `Credential issued for ${office}. Give the PIN directly to the office holder.` });
+  return json({ success: true, office, message: `Credential issued for ${office}. Give the password directly to the office holder.` });
 });
