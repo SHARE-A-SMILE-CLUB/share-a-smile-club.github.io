@@ -2742,7 +2742,7 @@ function doPost(e) {
         document.getElementById('active-officer-banner').textContent=`${activeExecutiveSession.position} • ${activeExecutiveSession.name} — authenticated office session`;
         document.getElementById('portal-login-screen').classList.add('hidden');document.getElementById('portal-dashboard-screen').classList.remove('hidden');
         applyRoleBasedPortalVisibility();switchPortalTab('register');document.getElementById('cloud-url-input').value=localStorage.getItem(KEYS.CLOUD_URL)||'';renderAlertsFeed();
-        if(activeExecutiveSession.isChairperson&&executiveAccessToken){await loadSupabaseRegistrations();}else renderPortalMembersTable();
+        if(executiveAccessToken){await loadSupabaseRegistrations();}else renderPortalMembersTable();
         syncFromCloudEndpoint(false);showToast(`Welcome, ${activeExecutiveSession.position} ${activeExecutiveSession.name}.`);
       } catch(error) {
         if(authToken)await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${authToken}`}}).catch(()=>{});
