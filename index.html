@@ -862,6 +862,22 @@
       font-weight: 700;
     }
 
+    /* Laikipia University-inspired watermark — scoped to the Executive Portal only */
+    #executive-portal-modal .modal-body {
+      background-color: #f7f5f3;
+      background-image: url("./laikipia-university-watermark.svg");
+      background-repeat: no-repeat;
+      background-position: center 48%;
+      background-size: min(62%, 440px) auto;
+    }
+
+    @media (max-width: 640px) {
+      #executive-portal-modal .modal-body {
+        background-size: min(88%, 340px) auto;
+        background-position: center 42%;
+      }
+    }
+
     /* Executive Portal Tabs & Cards */
     .portal-tabs {
       display: flex;
