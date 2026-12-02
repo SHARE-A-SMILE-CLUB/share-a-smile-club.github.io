@@ -1123,6 +1123,7 @@
       <div class="nav-actions">
         <a href="#verify" class="btn btn-outline-forest" style="padding: 9px 14px; font-size: 0.82rem;">Verify Status</a>
         <a href="#register" class="btn btn-gold" style="padding: 9px 14px; font-size: 0.82rem;">Register Now</a>
+        <button type="button" onclick="openModal('member-portal-modal')" class="btn btn-outline-forest" style="padding: 9px 14px; font-size: 0.82rem;">Member Account</button>
         <button type="button" onclick="openExecutivePortalModal()" class="btn btn-forest" style="padding: 9px 14px; font-size: 0.82rem;">
           <span>Executive Portal</span>
           <span id="nav-alert-badge" class="alert-pill hidden">0</span>
@@ -1145,6 +1146,7 @@
       <div class="mobile-drawer-actions">
         <a href="#verify" onclick="closeMobileDrawer();" class="btn btn-outline-forest">Verify Status</a>
         <a href="#register" onclick="closeMobileDrawer();" class="btn btn-gold">Register Now</a>
+        <button type="button" onclick="closeMobileDrawer(); openModal('member-portal-modal');" class="btn btn-outline-forest" style="grid-column: span 2;">Member Account</button>
         <button type="button" onclick="closeMobileDrawer(); openExecutivePortalModal();" class="btn btn-forest" style="grid-column: span 2;">
           <span>Executive Portal</span>
           <span id="drawer-alert-badge" class="alert-pill hidden">0</span>
@@ -1808,6 +1810,69 @@ function doPost(e) {
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- Public individual member account portal -->
+  <div id="member-portal-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="member-portal-title" onclick="if(event.target===this)closeModal('member-portal-modal')">
+    <section class="modal-card" style="max-width:760px;">
+      <div class="modal-header">
+        <div>
+          <h2 id="member-portal-title" style="font-size:1.15rem;font-weight:800;">Member Account Portal</h2>
+          <p style="font-size:.78rem;opacity:.85;">Create your own account, sign in and access your private membership details.</p>
+        </div>
+        <button type="button" class="btn btn-outline-gold" onclick="closeModal('member-portal-modal')" aria-label="Close member portal" style="padding:7px 11px;">Close</button>
+      </div>
+      <div class="modal-body">
+        <div id="member-auth-forms">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;">
+            <form id="member-signup-form" style="border:1px solid var(--border);border-radius:14px;padding:16px;">
+              <h3 style="color:var(--forest);font-size:1rem;margin-bottom:8px;">Create Member Account</h3>
+              <p style="font-size:.78rem;color:var(--muted);margin-bottom:12px;">Use the same email address you supplied during club membership registration.</p>
+              <label class="field-label" for="member-signup-email">Email address</label>
+              <input id="member-signup-email" class="field-input" type="email" autocomplete="email" required style="margin-bottom:10px;">
+              <label class="field-label" for="member-signup-password">Create password</label>
+              <input id="member-signup-password" class="field-input" type="password" minlength="8" autocomplete="new-password" required style="margin-bottom:12px;">
+              <button type="submit" class="btn btn-forest" style="width:100%;">Create Account</button>
+            </form>
+            <form id="member-login-form" style="border:1px solid var(--border);border-radius:14px;padding:16px;">
+              <h3 style="color:var(--forest);font-size:1rem;margin-bottom:8px;">Member Login</h3>
+              <p style="font-size:.78rem;color:var(--muted);margin-bottom:12px;">Already registered? Sign in to view your account.</p>
+              <label class="field-label" for="member-login-email">Email address</label>
+              <input id="member-login-email" class="field-input" type="email" autocomplete="email" required style="margin-bottom:10px;">
+              <label class="field-label" for="member-login-password">Password</label>
+              <input id="member-login-password" class="field-input" type="password" autocomplete="current-password" required style="margin-bottom:12px;">
+              <button type="submit" class="btn btn-gold" style="width:100%;">Sign In</button>
+            </form>
+          </div>
+        </div>
+        <div id="member-claim-panel" class="hidden" style="border:1px solid var(--gold-border);border-radius:14px;padding:18px;">
+          <h3 style="color:var(--forest);font-size:1rem;margin-bottom:6px;">Link Your Club Membership</h3>
+          <p style="font-size:.82rem;color:var(--muted);margin-bottom:12px;">Enter the registration number issued after submitting your membership registration. Your signed-in email must match the email on that registration.</p>
+          <form id="member-claim-form">
+            <label class="field-label" for="member-claim-regno">Club registration number</label>
+            <input id="member-claim-regno" class="field-input" type="text" placeholder="e.g. SAS/2026/001" required style="margin-bottom:12px;">
+            <button type="submit" class="btn btn-forest">Link My Membership</button>
+          </form>
+        </div>
+        <div id="member-dashboard" class="hidden" style="border:1px solid var(--forest-border);border-radius:14px;padding:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+            <h3 style="color:var(--forest);font-size:1.05rem;">My Membership</h3>
+            <button type="button" id="member-logout-btn" class="btn btn-outline-gold" style="padding:8px 12px;">Log Out</button>
+          </div>
+          <p style="font-weight:800;color:var(--forest);font-size:1.1rem;margin-bottom:10px;" id="member-dash-name">Member</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;font-size:.84rem;">
+            <div><strong>Registration No.</strong><br><span id="member-dash-regno">—</span></div>
+            <div><strong>Student ID</strong><br><span id="member-dash-studentid">—</span></div>
+            <div><strong>Email</strong><br><span id="member-dash-email">—</span></div>
+            <div><strong>Phone</strong><br><span id="member-dash-phone">—</span></div>
+            <div><strong>Membership Status</strong><br><span id="member-dash-status">—</span></div>
+            <div><strong>Registered On</strong><br><span id="member-dash-date">—</span></div>
+          </div>
+        </div>
+        <p id="member-auth-message" role="status" aria-live="polite" style="font-size:.84rem;font-weight:700;margin-top:14px;"></p>
+        <p style="font-size:.72rem;color:var(--muted);margin-top:12px;">Member accounts are separate from Executive Portal accounts. Never share your password with anyone.</p>
+      </div>
+    </section>
   </div>
 
   <!-- Toast Notification -->
