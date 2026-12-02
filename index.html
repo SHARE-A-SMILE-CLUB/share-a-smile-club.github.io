@@ -2426,6 +2426,90 @@ function doPost(e) {
       }
     });
 
+    // INDIVIDUAL MEMBER AUTHENTICATION AND PRIVATE DASHBOARD
+    let memberAccessToken = null;
+    let memberAuthUser = null;
+    const memberMessage = (message, isError=false) => {
+      const el=document.getElementById('member-auth-message');
+      if(el){el.textContent=message;el.style.color=isError?'#a11b1b':'var(--forest)';}
+    };
+    async function memberAuthFetch(path, body, token) {
+      const response=await fetch(`${SUPABASE_URL}${path}`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,...(token?{Authorization:`Bearer ${token}`}:{})},
+        body:JSON.stringify(body||{})
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok) throw new Error(data.msg||data.message||data.error_description||data.details||'Member account request failed.');
+      return data;
+    }
+    function showMemberClaim() {
+      document.getElementById('member-auth-forms').classList.add('hidden');
+      document.getElementById('member-claim-panel').classList.remove('hidden');
+      document.getElementById('member-dashboard').classList.add('hidden');
+    }
+    async function loadMyMemberRecord() {
+      if(!memberAccessToken||!memberAuthUser)return;
+      const url=`${SUPABASE_URL}/rest/v1/members?select=registration_no,full_name,student_id,email,phone,payment_status,created_at,chair_approved,treasurer_approved&member_user_id=eq.${encodeURIComponent(memberAuthUser.id)}&limit=1`;
+      const res=await fetch(url,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${memberAccessToken}`}});
+      const rows=await res.json().catch(()=>[]);
+      if(!res.ok)throw new Error(rows.message||rows.details||'Could not load your membership. Please try again.');
+      if(!Array.isArray(rows)||!rows.length){showMemberClaim();memberMessage('Your account is signed in. Link your club registration number to open your dashboard.');return;}
+      const m=rows[0];
+      document.getElementById('member-auth-forms').classList.add('hidden');
+      document.getElementById('member-claim-panel').classList.add('hidden');
+      document.getElementById('member-dashboard').classList.remove('hidden');
+      document.getElementById('member-dash-name').textContent=m.full_name||'Member';
+      document.getElementById('member-dash-regno').textContent=m.registration_no||'—';
+      document.getElementById('member-dash-studentid').textContent=m.student_id||'—';
+      document.getElementById('member-dash-email').textContent=m.email||'—';
+      document.getElementById('member-dash-phone').textContent=m.phone||'—';
+      const status=(m.payment_status||'pending').toLowerCase();
+      document.getElementById('member-dash-status').textContent=status==='approved'?'Approved':status==='rejected'?'Rejected':'Pending approval';
+      document.getElementById('member-dash-date').textContent=m.created_at?new Date(m.created_at).toLocaleDateString():'—';
+      memberMessage(status==='approved'?'Your membership is approved. Welcome to your member account.':status==='rejected'?'Your registration was rejected. Please contact the club office.':'Your registration is received and awaiting approval.');
+    }
+    document.getElementById('member-signup-form').addEventListener('submit',async function(e){
+      e.preventDefault();const btn=this.querySelector('button[type="submit"]');btn.disabled=true;memberMessage('Creating your secure account…');
+      try{
+        const email=document.getElementById('member-signup-email').value.trim();
+        const password=document.getElementById('member-signup-password').value;
+        const data=await memberAuthFetch('/auth/v1/signup',{email,password});
+        if(data.access_token&&data.user){memberAccessToken=data.access_token;memberAuthUser=data.user;showMemberClaim();memberMessage('Account created. Enter your club registration number to link your membership.');}
+        else{document.getElementById('member-login-email').value=email;memberMessage('Account created. Check your email to confirm it, then log in here and link your club registration number.');}
+        this.reset();
+      }catch(error){memberMessage(error.message,true);}
+      finally{btn.disabled=false;}
+    });
+    document.getElementById('member-login-form').addEventListener('submit',async function(e){
+      e.preventDefault();const btn=this.querySelector('button[type="submit"]');btn.disabled=true;memberMessage('Signing in…');
+      try{
+        const data=await memberAuthFetch('/auth/v1/token?grant_type=password',{email:document.getElementById('member-login-email').value.trim(),password:document.getElementById('member-login-password').value});
+        if(!data.access_token||!data.user?.id)throw new Error('Sign-in did not return a valid member session.');
+        memberAccessToken=data.access_token;memberAuthUser=data.user;document.getElementById('member-login-password').value='';
+        await loadMyMemberRecord();
+      }catch(error){memberMessage(error.message,true);}
+      finally{btn.disabled=false;}
+    });
+    document.getElementById('member-claim-form').addEventListener('submit',async function(e){
+      e.preventDefault();if(!memberAccessToken)return memberMessage('Please log in first.',true);
+      const btn=this.querySelector('button[type="submit"]');btn.disabled=true;memberMessage('Linking your membership securely…');
+      try{
+        const result=await memberAuthFetch('/rest/v1/rpc/claim_member_account',{p_registration_no:document.getElementById('member-claim-regno').value.trim()},memberAccessToken);
+        if(!Array.isArray(result)||!result.length)throw new Error('Membership could not be linked. Check the registration number and account email.');
+        await loadMyMemberRecord();
+      }catch(error){memberMessage(error.message,true);}
+      finally{btn.disabled=false;}
+    });
+    document.getElementById('member-logout-btn').addEventListener('click',async()=>{
+      const token=memberAccessToken;memberAccessToken=null;memberAuthUser=null;
+      if(token)await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${token}`}}).catch(()=>{});
+      document.getElementById('member-dashboard').classList.add('hidden');
+      document.getElementById('member-claim-panel').classList.add('hidden');
+      document.getElementById('member-auth-forms').classList.remove('hidden');
+      document.getElementById('member-login-form').reset();memberMessage('You have been securely logged out.');
+    });
+
     // 7. QUICK-CONFIRM & VERIFY MEMBER HELPER
     function toggleQuickConfirmPanel(forceOpen) {
       const panel = document.getElementById('quick-confirm-panel');
