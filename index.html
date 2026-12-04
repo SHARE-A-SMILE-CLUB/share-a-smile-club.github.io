@@ -3110,6 +3110,7 @@ function doPost(e) {
     }
     async function loadTreasuryFinance() {
       const status=document.getElementById('finance-status');if(!status)return;
+      const dateField=document.getElementById('finance-date');if(dateField&&!dateField.value)dateField.value=new Date().toLocaleDateString('en-CA');
       try {
         const [ledger,budgets]=await Promise.all([
           financeApi('finance_ledger_entries','GET',null,'?select=*&order=transaction_date.desc,created_at.desc'),
