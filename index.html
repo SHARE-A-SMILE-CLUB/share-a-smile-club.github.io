@@ -1619,7 +1619,7 @@
                 </label>
               </div>
 
-              <div id="chair-auth-fields"><div style="margin-bottom:12px;"><label for="portal-auth-email" class="field-label">3. Chairperson email address *</label><input type="email" id="portal-auth-email" class="field-input" autocomplete="username" placeholder="Chairperson registered email" required /></div><div style="margin-bottom:16px;"><label for="portal-auth-password" class="field-label">4. Chairperson password *</label><input type="password" id="portal-auth-password" class="field-input" autocomplete="current-password" placeholder="Chairperson account password" required /><button type="button" id="chair-forgot-password" class="btn btn-outline-forest" style="width:100%;margin-top:8px;">Forgot password? Send reset link</button></div></div><div id="office-pin-login" class="hidden" style="margin-bottom:16px;"><label for="portal-office-pin" class="field-label">3. Your 12-digit office PIN *</label><input type="password" inputmode="numeric" pattern="[0-9]{12}" maxlength="12" id="portal-office-pin" class="field-input" autocomplete="one-time-code" placeholder="Enter the PIN issued by the Chairperson" /></div>
+              <div id="chair-auth-fields"><div style="margin-bottom:12px;"><label for="portal-auth-email" class="field-label">3. Chairperson email address *</label><input type="email" id="portal-auth-email" class="field-input" autocomplete="username" placeholder="Chairperson registered email" required /></div><div style="margin-bottom:16px;"><label for="portal-auth-password" class="field-label">4. Chairperson password *</label><input type="password" id="portal-auth-password" class="field-input" autocomplete="current-password" placeholder="Chairperson account password" required /><button type="button" id="chair-forgot-password" class="btn btn-outline-forest" style="width:100%;margin-top:8px;">Forgot password? Send reset link</button></div></div><div id="office-pin-login" class="hidden" style="margin-bottom:16px;"><label for="portal-office-pin" class="field-label">3. Your office PIN *</label><input type="password" id="portal-office-pin" class="field-input" minlength="4" maxlength="32" autocomplete="current-password" placeholder="Enter your office PIN (4–32 characters)" /></div>
 
               <div id="portal-login-error" class="hidden" style="background: var(--gold-soft); border: 1px solid var(--gold); color: var(--ink); font-size: 0.82rem; font-weight: 700; padding: 10px 12px; border-radius: 10px; margin-bottom: 14px;"></div>
 
@@ -1658,8 +1658,9 @@
               <span>Private Register Lookup &amp; Management</span>
             </button>
             <button type="button" class="portal-tab-btn" data-tab="resources" onclick="switchPortalTab('resources')">
-              <span>My Office Resources</span>
+              <span>My Office Workspace &amp; Resources</span>
             </button>
+            <button type="button" class="portal-tab-btn" data-tab="pin" onclick="switchPortalTab('pin')"><span>Change My PIN</span></button>
             <button type="button" class="portal-tab-btn" data-tab="cloud" onclick="switchPortalTab('cloud')">
               <span>Cloud Auto-Sync Setup</span>
             </button>
@@ -1676,6 +1677,8 @@
             </div>
             <div id="office-resources-content"></div>
           </div>
+
+          <div id="portal-pane-pin" class="hidden"><section style="max-width:620px;background:var(--white);border:1.5px solid var(--gold-border);border-radius:16px;padding:18px;"><h4 style="font-size:1rem;font-weight:800;color:var(--forest);margin-bottom:6px;">Change Your Office PIN</h4><p style="font-size:.83rem;color:var(--muted);margin-bottom:14px;">Choose a private PIN of 4–32 characters. Letters and numbers are recommended. Your new PIN replaces the old one immediately.</p><form id="change-office-pin-form"><label class="field-label" for="current-office-pin">Current PIN</label><input class="field-input" id="current-office-pin" type="password" autocomplete="current-password" required style="margin-bottom:10px;"><label class="field-label" for="new-office-pin">New PIN (minimum 4 characters)</label><input class="field-input" id="new-office-pin" type="password" minlength="4" maxlength="32" autocomplete="new-password" required style="margin-bottom:10px;"><label class="field-label" for="confirm-office-pin">Confirm new PIN</label><input class="field-input" id="confirm-office-pin" type="password" minlength="4" maxlength="32" autocomplete="new-password" required style="margin-bottom:12px;"><div id="change-office-pin-message" role="status" style="font-size:.82rem;margin-bottom:10px;"></div><button class="btn btn-forest" id="change-office-pin-submit" type="submit">Save New PIN</button></form></section></div>
 
           <!-- TAB 1: NEW REGISTRATION ALERTS INBOX -->
           <div id="portal-pane-alerts">
@@ -2903,7 +2906,7 @@ function doPost(e) {
       const password=document.getElementById('portal-auth-password').value;
       const pin=document.getElementById('portal-office-pin')?.value.trim()||'';
       if(isChair&&(!email||!password)){err.textContent='Enter the Chairperson email address and password.';err.classList.remove('hidden');return;}
-      if(!isChair&&!/^[0-9]{12}$/.test(pin)){err.textContent='Enter the 12-digit PIN issued for this office.';err.classList.remove('hidden');return;}
+      if(!isChair&&(pin.length<4||pin.length>32)){err.textContent='Enter your office PIN (4–32 characters).';err.classList.remove('hidden');return;}
       btn.disabled=true;btn.textContent='Verifying access…';err.classList.add('hidden');let authToken=null;
       try {
         let auth={};
@@ -2947,31 +2950,30 @@ function doPost(e) {
     }
 
     function renderOfficeResources() {
-      const container = document.getElementById('office-resources-content');
-      if (!container || !activeExecutiveSession) return;
-      const offices = activeExecutiveSession.isChairperson
-        ? EXECUTIVE_OFFICERS
-        : EXECUTIVE_OFFICERS.filter(o => o.officeId === activeExecutiveSession.officeId);
-      container.innerHTML = offices.map(off => {
-        const items = String(off.resourceReq || 'No resources specified')
-          .split(/,|&/)
-          .map(item => item.trim())
-          .filter(Boolean);
-        return `
-          <section style="background:var(--white);border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin-bottom:12px;">
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px;">
-              <strong style="color:var(--forest);">${escapeHtml(off.position)}</strong>
-              <span class="badge badge-forest">${escapeHtml(off.name)}</span>
-            </div>
-            <p style="font-size:.8rem;color:var(--muted);margin-bottom:10px;">Required resources for this office:</p>
-            <ul style="padding-left:20px;display:grid;gap:7px;color:var(--ink);font-size:.84rem;">
-              ${items.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
-            </ul>
-          </section>
-        `;
-      }).join('') || '<p style="color:var(--muted);">No office resources are configured yet.</p>';
-      injectPassportUploadPanel();
-      refreshExecutivePassportStatus();
+      const container=document.getElementById('office-resources-content');
+      if(!container||!activeExecutiveSession)return;
+      const guides={
+        'Chairperson':['Lead and represent the Club','Approve membership and oversee executive performance','Safeguard constitutional records, strategy and official decisions'],
+        'Vice Chairperson':['Support the Chairperson and act when delegated','Coordinate follow-up across executive offices','Track implementation of executive resolutions'],
+        'Secretary General':['Prepare agendas, minutes and official correspondence','Maintain minutes and decision registers','Issue meeting notices and track action points'],
+        'Assistant Secretary':['Support minute-taking, filing and meeting administration','Maintain duplicate records and filing indexes','Back up the Secretary General when delegated'],
+        'Treasurer':['Maintain income, expenditure and balance records','Issue and reconcile receipts and payment evidence','Prepare budgets and periodic financial statements'],
+        'Organising Secretary':['Plan meetings, events, venues and logistics','Maintain event calendars and attendance records','Coordinate volunteers and prepare event reports'],
+        'Publicity Officer':['Prepare approved announcements and campaigns','Manage official communication channels','Maintain media assets and publicity performance reports'],
+        'Projects Coordinator':['Develop project proposals, plans and timelines','Coordinate teams, deliverables and resources','Track milestones, risks and project outcomes'],
+        'Welfare Coordinator':['Receive and coordinate member welfare concerns confidentially','Maintain restricted welfare and support records','Coordinate approved assistance and referrals'],
+        'Partnership Coordinator':['Identify and maintain partner relationships','Keep partner contacts, meeting notes and commitments','Coordinate proposals, agreements and follow-ups'],
+        'Ordinary Members Representative':['Collect members’ views and suggestions','Represent ordinary members in executive discussions','Maintain feedback records and communicate decisions'],
+        'Director of Community Outreach':['Identify community needs and outreach opportunities','Coordinate beneficiaries, volunteers and visits','Maintain outreach and impact reports'],
+        'Donations Coordinator':['Coordinate donation drives and donor engagement','Maintain donor register and donation acknowledgements','Track pledges, receipts and fundraising reports']
+      };
+      const offices=activeExecutiveSession.isChairperson?EXECUTIVE_OFFICERS:EXECUTIVE_OFFICERS.filter(o=>o.officeId===activeExecutiveSession.officeId);
+      container.innerHTML=offices.map(off=>{
+        const items=String(off.resourceReq||'No resources specified').split(/,|&/).map(x=>x.trim()).filter(Boolean);
+        const duties=guides[off.position]||['Perform duties assigned under the Club constitution and approved executive resolutions'];
+        return `<section style="background:var(--white);border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin-bottom:14px;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px;"><strong style="color:var(--forest);">${escapeHtml(off.position)} — Office Workspace</strong><span class="badge badge-forest">${escapeHtml(off.name)}</span></div><h5 style="font-size:.86rem;color:var(--forest);margin:8px 0;">Key responsibilities</h5><ul style="padding-left:20px;display:grid;gap:6px;font-size:.83rem;">${duties.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul><h5 style="font-size:.86rem;color:var(--forest);margin:14px 0 7px;">Office records and resources</h5><ul style="padding-left:20px;display:grid;gap:6px;font-size:.83rem;">${items.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></section>`;
+      }).join('')||'<p>No office resources configured.</p>';
+      injectPassportUploadPanel();refreshExecutivePassportStatus();
     }
 
     let executivePassportUploaded = false;
@@ -3034,7 +3036,7 @@ function doPost(e) {
         showToast('Restricted to The Chair only.');
         return;
       }
-      const panes = ['alerts', 'register', 'resources', 'cloud', 'branding'];
+      const panes = ['alerts', 'register', 'resources', 'pin', 'cloud', 'branding'];
       panes.forEach(key => {
         const paneEl = document.getElementById(`portal-pane-${key}`);
         if (paneEl) paneEl.classList.toggle('hidden', key !== tabKey);
@@ -3044,6 +3046,28 @@ function doPost(e) {
       });
       if (tabKey === 'register' && activeExecutiveSession?.isChairperson && executiveAccessToken) loadSupabaseRegistrations().catch(error => showToast(error.message));
     }
+
+    document.getElementById('change-office-pin-form')?.addEventListener('submit',async function(event){
+      event.preventDefault();
+      const current=document.getElementById('current-office-pin').value;
+      const next=document.getElementById('new-office-pin').value;
+      const confirmPin=document.getElementById('confirm-office-pin').value;
+      const message=document.getElementById('change-office-pin-message');
+      const button=document.getElementById('change-office-pin-submit');
+      if(!activeExecutiveSession||activeExecutiveSession.isChairperson||!executiveAccessToken){message.textContent='PIN changes are available to non-Chairperson officers only.';return;}
+      if(current.length<4||current.length>32){message.textContent='Enter your current PIN.';return;}
+      if(next.length<4||next.length>32){message.textContent='New PIN must be 4–32 characters.';return;}
+      if(next!==confirmPin){message.textContent='The new PIN entries do not match.';return;}
+      if(next===current){message.textContent='Choose a different PIN.';return;}
+      button.disabled=true;button.textContent='Updating PIN…';message.textContent='';
+      try{
+        const response=await fetch(SUPABASE_URL+'/auth/v1/user',{method:'PUT',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken},body:JSON.stringify({password:next})});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.msg||result.message||result.error_description||'Could not update your PIN.');
+        message.textContent='PIN changed successfully. Use the new PIN the next time you sign in.';this.reset();
+      }catch(error){message.textContent=error.message||'PIN change failed.';}
+      finally{button.disabled=false;button.textContent='Save New PIN';}
+    });
 
     // Alerts Feed Actions
     function renderAlertsFeed() {
