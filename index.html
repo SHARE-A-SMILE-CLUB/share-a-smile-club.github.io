@@ -2548,7 +2548,24 @@ function doPost(e) {
       const res=await fetch(url,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${memberAccessToken}`}});
       const rows=await res.json().catch(()=>[]);
       if(!res.ok)throw new Error(rows.message||rows.details||'Could not load your membership. Please try again.');
-      if(!Array.isArray(rows)||!rows.length){showMemberClaim();memberMessage('Your account is signed in. Link your club registration number to open your dashboard.');return;}
+      if(!Array.isArray(rows)||!rows.length){
+        // Automatically link a single membership registration when the signed-in
+        // account email exactly matches the email on the registration.
+        try{
+          const linked=await memberAuthFetch('/rest/v1/rpc/claim_member_account_by_email',{},memberAccessToken);
+          if(Array.isArray(linked)&&linked.length){
+            return await loadMyMemberRecord();
+          }
+        }catch(autoLinkError){
+          // Keep the existing registration-number claim as a safe fallback.
+          showMemberClaim();
+          memberMessage(autoLinkError.message||'Enter your club registration number to link your membership.');
+          return;
+        }
+        showMemberClaim();
+        memberMessage('Your account is signed in. Enter your club registration number to link your membership.');
+        return;
+      }
       const m=rows[0];
       document.getElementById('member-auth-forms').classList.add('hidden');
       document.getElementById('member-claim-panel').classList.add('hidden');
