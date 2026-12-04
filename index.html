@@ -1469,7 +1469,7 @@
 
             <div>
               <label for="reg-mpesa-ref" class="field-label">M-Pesa Transaction Code *</label>
-              <input type="text" id="reg-mpesa-ref" name="Mpesa_Code" class="field-input" required minlength="8" maxlength="12" pattern="[A-Za-z0-9]{8,12}" title="Enter the 8–12 character M-Pesa transaction code." placeholder="e.g., SJK8921LP" />
+              <input type="text" id="reg-mpesa-ref" name="Mpesa_Code" class="field-input" required minlength="1" maxlength="30" pattern="[A-Za-z0-9]{1,30}" title="Enter the M-Pesa transaction code exactly as shown in your confirmation message." placeholder="e.g., SJK8921LP" />
             </div>
 
             <div class="col-span-2">
@@ -2634,7 +2634,7 @@ function doPost(e) {
       const regno = document.getElementById('reg-regno').value.trim().toUpperCase();
       const year = document.getElementById('reg-year').value;
       const faculty = document.getElementById('reg-faculty').value.trim();
-      const mpesaRef = document.getElementById('reg-mpesa-ref').value.trim().toUpperCase();
+      const mpesaRef = document.getElementById('reg-mpesa-ref').value.trim().replace(/\s+/g, '').toUpperCase();
       const email = document.getElementById('reg-email').value.trim();
       const plan = `${year} • ${faculty} • KSH 100`;
 
