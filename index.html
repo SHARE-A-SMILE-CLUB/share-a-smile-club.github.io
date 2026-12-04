@@ -1646,7 +1646,6 @@
             <p style="font-size:.8rem;color:var(--muted);margin:0 0 12px;">Select any of the 11 non-Chairperson executive offices, generate or reset its private 12-digit PIN, then share it privately through WhatsApp. A reset immediately replaces the previous PIN.</p>
             <form id="issue-office-password-form" style="display:grid;grid-template-columns:1fr;gap:10px;">
               <div><label class="field-label" for="credential-office-select">Executive office</label><select id="credential-office-select" class="field-select" required></select></div>
-              <div><label class="field-label" for="credential-officer-email">Officer's Supabase account email</label><input id="credential-officer-email" type="email" class="field-input" placeholder="Enter officer's email address" required /></div>
               <div><button id="issue-office-password-btn" type="submit" class="btn btn-forest" style="width:100%;">Generate / Reset Office PIN</button><button id="share-office-pin-whatsapp" type="button" class="btn btn-outline-forest hidden" style="width:100%;margin-top:8px;" onclick="shareLatestOfficePinOnWhatsApp()">Share PIN through WhatsApp</button><div id="office-credential-message" role="status" aria-live="polite" style="font-size:.82rem;margin-top:8px;white-space:pre-wrap;"></div></div>
             </form>
           </div>
@@ -1923,8 +1922,8 @@ function doPost(e) {
       { officeId:'OFF-08', position:'Projects Coordinator', name:'Damaris Molyne Akinyi', regNo:'ED/ART/1460/24', phone:'0706846072', memberId:'SAS/2026/007', resourceReq:'Projects Register, Workplans & Executive Device' },
       { officeId:'OFF-09', position:'Welfare Coordinator', name:'Faith Kwamboka Matongo', regNo:'ED/ART/1593/24', phone:'0714388618', memberId:'SAS/2026/014', resourceReq:'Welfare Register, Support Records & Executive Device' },
       { officeId:'OFF-10', position:'Partnership Coordinator', name:'Rose Khaemba', regNo:'ED/ART/0931/24', phone:'0798872049', memberId:'SAS/2026/043', resourceReq:'Partnership Register, Contacts & Executive Device' },
-      { officeId:'OFF-11', position:'Ordinary Members Representative', name:'Maria Juma', regNo:'', phone:'', memberId:'', resourceReq:'Ordinary Members Representation & Feedback Register' },
-      { officeId:'OFF-12', position:'Director of Community Outreach', name:'Joycaren Njogu', regNo:'', phone:'', memberId:'', resourceReq:'Community Outreach Plans & Engagement Records' }
+      { officeId:'OFF-11', position:'Ordinary Members Representative', name:'Maria Juma', regNo:'', phone:'0797072362', memberId:'SAS/2026/033', resourceReq:'Ordinary Members Representation & Feedback Register' },
+      { officeId:'OFF-12', position:'Director of Community Outreach', name:'Joycaren Njogu', regNo:'', phone:'0115066240', memberId:'SAS/2026/004', resourceReq:'Community Outreach Plans & Engagement Records' }
     ];
 
     // 2. CLUB PATRON (SAS/2026/000) + ALL 60 FOUNDING MEMBERS (SAS/2026/001 - SAS/2026/060)
@@ -2808,14 +2807,11 @@ function doPost(e) {
       updateCredentialOfficerEmail();
     }
     function updateCredentialOfficerEmail(){
-      const office=document.getElementById('credential-office-select')?.value;
-      const email=document.getElementById('credential-officer-email');
-      if(email)email.value=KNOWN_EXECUTIVE_EMAILS[office]||'';
       latestIssuedOfficePin=null;
       document.getElementById('share-office-pin-whatsapp')?.classList.add('hidden');
     }
     document.getElementById('credential-office-select')?.addEventListener('change',updateCredentialOfficerEmail);
-    async function requestExecutiveOfficePin(office,email){
+    async function requestExecutiveOfficePin(office){
       const response=await fetch(SUPABASE_URL+'/functions/v1/issue-office-pin',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken},body:JSON.stringify({office,email})});
       const result=await response.json().catch(()=>({}));
       if(!response.ok||!result.success)throw new Error(result.error||'Could not issue the office PIN.');
@@ -2836,8 +2832,6 @@ function doPost(e) {
       const message=document.getElementById('office-credential-message');
       const button=document.getElementById('issue-office-password-btn');
       const office=document.getElementById('credential-office-select').value;
-      const email=document.getElementById('credential-officer-email').value.trim();
-      if(!email){message.textContent='Enter the officer’s Supabase account email address.';return;}
       if(!confirm('Generate or reset the PIN for '+office+'? Any previous PIN for this office will stop working.'))return;
       button.disabled=true;
       document.getElementById('share-office-pin-whatsapp').classList.add('hidden');
