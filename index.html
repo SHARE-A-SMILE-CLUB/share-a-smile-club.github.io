@@ -2840,12 +2840,30 @@ function doPost(e) {
       supabaseRegistrationRows = Array.isArray(rows) ? rows : []; renderPortalMembersTable();
     }
     async function chairpersonApproveRegistration(registrationNo) {
-      if (!activeExecutiveSession?.isChairperson || !executiveAccessToken) return showToast('The Chair sign-in is required.');
-      if (!confirm(`Confirm that the M-Pesa payment has been checked and approve membership ${registrationNo}?`)) return;
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/chairperson_approve_registration`, {method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`},body:JSON.stringify({p_registration_no:registrationNo,p_approved:true})});
-      const result = await res.json().catch(()=>({}));
-      if (!res.ok) return showToast(result.message || result.details || result.hint || 'Approval failed.');
-      await loadSupabaseRegistrations(); showToast(`Chairperson approval saved for ${registrationNo}. The Chairperson is responsible for membership and payment approval.`);
+      if (!activeExecutiveSession?.isChairperson || !executiveAccessToken) {
+        showToast('The Chairperson must sign in again before approving registrations.');
+        return;
+      }
+      if (!confirm(`Confirm that you have checked the M-Pesa payment and approve membership ${registrationNo}?`)) return;
+      const button = Array.from(document.querySelectorAll('#portal-members-tbody button')).find(b => (b.getAttribute('onclick') || '').includes(registrationNo));
+      if (button) { button.disabled = true; button.textContent = 'Approving…'; }
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/chairperson_approve_registration`, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json', apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${executiveAccessToken}`},
+          body: JSON.stringify({p_registration_no:registrationNo,p_approved:true})
+        });
+        const result = await res.json().catch(()=>({}));
+        if (!res.ok) {
+          const detail = result.message || result.details || result.hint || result.error || `HTTP ${res.status}`;
+          throw new Error(detail);
+        }
+        await loadSupabaseRegistrations();
+        showToast(`Approved ${registrationNo}. It should now appear in public paid-member verification.`);
+      } catch (error) {
+        if (button) { button.disabled = false; button.textContent = 'Approve'; }
+        showToast(`Approval failed: ${error.message || 'Please try again.'}`);
+      }
     }
     window.chairpersonApproveRegistration = chairpersonApproveRegistration;
     document.getElementById('portal-login-form').addEventListener('submit', async function(e) {
