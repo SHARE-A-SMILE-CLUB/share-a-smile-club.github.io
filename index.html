@@ -869,6 +869,46 @@
       max-width: 960px;
     }
 
+    /* Full-screen authenticated Executive Portal workspace */
+    #executive-portal-modal.executive-fullscreen {
+      padding: 0;
+      align-items: stretch;
+      justify-content: stretch;
+      overflow: hidden;
+      background: #f7f5f3;
+      backdrop-filter: none;
+    }
+    #executive-portal-modal.executive-fullscreen .modal-card,
+    #executive-portal-modal.executive-fullscreen .modal-card.wide {
+      width: 100%;
+      max-width: none;
+      height: 100vh;
+      height: 100dvh;
+      max-height: none;
+      border: 0;
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    #executive-portal-modal.executive-fullscreen .modal-header {
+      flex: 0 0 auto;
+      padding: 14px 22px;
+    }
+    #executive-portal-modal.executive-fullscreen .modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 22px clamp(14px, 2.5vw, 34px);
+    }
+    @media (max-width: 640px) {
+      #executive-portal-modal.executive-fullscreen .modal-header {
+        padding: 12px 14px;
+      }
+      #executive-portal-modal.executive-fullscreen .modal-body {
+        padding: 14px 12px;
+      }
+    }
+
     .modal-header {
       background: var(--forest);
       color: var(--white);
@@ -2826,6 +2866,7 @@ function doPost(e) {
         if (officeSelect) officeSelect.dispatchEvent(new Event('change'));
         document.getElementById('portal-login-error')?.classList.add('hidden');
         if (activeExecutiveSession) {
+          document.getElementById('executive-portal-modal')?.classList.add('executive-fullscreen');
           document.getElementById('portal-login-screen')?.classList.add('hidden');
           document.getElementById('portal-dashboard-screen')?.classList.remove('hidden');
           applyRoleBasedPortalVisibility();
@@ -3000,6 +3041,7 @@ function doPost(e) {
         document.getElementById('portal-auth-password').value='';
         if(document.getElementById('portal-office-pin'))document.getElementById('portal-office-pin').value='';
         document.getElementById('active-officer-banner').textContent=`${activeExecutiveSession.position} • ${activeExecutiveSession.name} — authenticated office session`;
+        document.getElementById('executive-portal-modal').classList.add('executive-fullscreen');
         document.getElementById('portal-login-screen').classList.add('hidden');document.getElementById('portal-dashboard-screen').classList.remove('hidden');
         renderOfficeResources();
         await refreshExecutivePassportStatus();
@@ -3015,6 +3057,7 @@ function doPost(e) {
     async function logoutExecutivePortal() {
       const token=executiveAccessToken;executiveAccessToken=null;executivePassportUploaded=false;supabaseRegistrationRows=[];activeExecutiveSession=null;
       if(token)await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${token}`}}).catch(()=>{});
+      document.getElementById('executive-portal-modal').classList.remove('executive-fullscreen');
       document.getElementById('portal-dashboard-screen').classList.add('hidden');document.getElementById('portal-login-screen').classList.remove('hidden');document.getElementById('portal-login-form').reset();
       document.getElementById('chair-auth-fields').classList.remove('hidden');
       document.getElementById('office-pin-login').classList.add('hidden');
