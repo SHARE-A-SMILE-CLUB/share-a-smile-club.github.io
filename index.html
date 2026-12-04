@@ -2927,7 +2927,8 @@ function doPost(e) {
         document.getElementById('active-officer-banner').textContent=`${activeExecutiveSession.position} • ${activeExecutiveSession.name} — authenticated office session`;
         document.getElementById('portal-login-screen').classList.add('hidden');document.getElementById('portal-dashboard-screen').classList.remove('hidden');
         renderOfficeResources();
-        applyRoleBasedPortalVisibility();switchPortalTab('register');document.getElementById('cloud-url-input').value=localStorage.getItem(KEYS.CLOUD_URL)||'';renderAlertsFeed();
+        await refreshExecutivePassportStatus();
+        applyRoleBasedPortalVisibility();switchPortalTab(executivePassportUploaded ? 'register' : 'resources');document.getElementById('cloud-url-input').value=localStorage.getItem(KEYS.CLOUD_URL)||'';renderAlertsFeed();
         if(executiveAccessToken){await loadSupabaseRegistrations();}else renderPortalMembersTable();
         syncFromCloudEndpoint(false);showToast(`Welcome, ${activeExecutiveSession.position} ${activeExecutiveSession.name}.`);
       } catch(error) {
@@ -2937,7 +2938,7 @@ function doPost(e) {
     });
 
     async function logoutExecutivePortal() {
-      const token=executiveAccessToken;executiveAccessToken=null;supabaseRegistrationRows=[];activeExecutiveSession=null;
+      const token=executiveAccessToken;executiveAccessToken=null;executivePassportUploaded=false;supabaseRegistrationRows=[];activeExecutiveSession=null;
       if(token)await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${token}`}}).catch(()=>{});
       document.getElementById('portal-dashboard-screen').classList.add('hidden');document.getElementById('portal-login-screen').classList.remove('hidden');document.getElementById('portal-login-form').reset();
       document.getElementById('chair-auth-fields').classList.remove('hidden');
@@ -2969,10 +2970,66 @@ function doPost(e) {
           </section>
         `;
       }).join('') || '<p style="color:var(--muted);">No office resources are configured yet.</p>';
+      injectPassportUploadPanel();
+      refreshExecutivePassportStatus();
+    }
+
+    let executivePassportUploaded = false;
+    function passportStoragePath(path) { return String(path).split('/').map(part => encodeURIComponent(part)).join('/'); }
+    function injectPassportUploadPanel() {
+      const container = document.getElementById('office-resources-content');
+      if (!container || !activeExecutiveSession) return;
+      container.insertAdjacentHTML('afterbegin', '<section style="background:var(--gold-soft);border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin-bottom:14px;"><strong style="color:var(--forest);">Compulsory Passport Photograph Upload</strong><p style="font-size:.82rem;margin:7px 0;">Every office holder must upload a clear, recent passport-size photograph. JPG, PNG or WEBP only; maximum 2 MB. Other portal sections remain locked until your photo is submitted.</p><div id="passport-photo-current-status" style="font-size:.82rem;font-weight:800;margin:8px 0;">Checking your photo…</div><img id="passport-photo-preview" alt="Your uploaded passport photograph" style="display:none;width:112px;height:132px;object-fit:cover;border-radius:10px;margin:8px 0;border:1px solid var(--border);" /><label class="field-label" for="executive-passport-photo-file">Choose passport photograph</label><input id="executive-passport-photo-file" type="file" accept="image/jpeg,image/png,image/webp" class="field-input" style="margin-bottom:8px;" /><button type="button" id="upload-executive-passport-photo" onclick="uploadExecutivePassportPhoto()" class="btn btn-forest" style="width:100%;">Upload Passport Photograph</button></section>');
+    }
+
+    async function refreshExecutivePassportStatus() {
+      const officer = EXECUTIVE_OFFICERS.find(o => o.officeId === activeExecutiveSession?.officeId);
+      if (!officer || !executiveAccessToken) return;
+      const status = document.getElementById('passport-photo-current-status');
+      try {
+        const response = await fetch(SUPABASE_URL + '/storage/v1/object/list/executive-passport-photos', {method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer ' + executiveAccessToken},body:JSON.stringify({prefix:officer.position,limit:20,offset:0})});
+        const files = await response.json().catch(() => []);
+        if (!response.ok) throw new Error(files.message || files.error || 'Could not check photo status.');
+        const photo = Array.isArray(files) ? files.find(file => file.name === 'passport') : null;
+        executivePassportUploaded = Boolean(photo);
+        if (status) status.textContent = photo ? 'Passport photograph received. You may now access the other office sections.' : 'REQUIRED: Your passport photograph has not been uploaded.';
+        const preview = document.getElementById('passport-photo-preview');
+        if (photo && preview) {
+          const signedResponse = await fetch(SUPABASE_URL + '/storage/v1/object/sign/executive-passport-photos/' + passportStoragePath(officer.position + '/passport'), {method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer ' + executiveAccessToken},body:JSON.stringify({expiresIn:3600})});
+          const signed = await signedResponse.json().catch(() => ({}));
+          const path = signed.signedURL || signed.signedUrl;
+          if (signedResponse.ok && path) { preview.src = path.startsWith('http') ? path : SUPABASE_URL + (path.startsWith('/storage/v1') ? path : '/storage/v1' + path); preview.style.display = 'block'; }
+        }
+      } catch(error) {
+        executivePassportUploaded = false;
+        if (status) status.textContent = 'Photo storage check failed: ' + error.message;
+      }
+    }
+
+    async function uploadExecutivePassportPhoto() {
+      const officer = EXECUTIVE_OFFICERS.find(o => o.officeId === activeExecutiveSession?.officeId);
+      const file = document.getElementById('executive-passport-photo-file')?.files?.[0];
+      const status = document.getElementById('passport-photo-current-status');
+      const button = document.getElementById('upload-executive-passport-photo');
+      if (!officer || !executiveAccessToken) { if(status)status.textContent='Please sign in again.'; return; }
+      if (!file) { if(status)status.textContent='Choose your passport photo first.'; return; }
+      if (!['image/jpeg','image/png','image/webp'].includes(file.type)) { if(status)status.textContent='Please use JPG, PNG or WEBP.'; return; }
+      if (file.size > 2 * 1024 * 1024) { if(status)status.textContent='The photo must not exceed 2 MB.'; return; }
+      button.disabled = true; button.textContent = 'Uploading…';
+      try {
+        const path = officer.position + '/passport';
+        const response = await fetch(SUPABASE_URL + '/storage/v1/object/executive-passport-photos/' + passportStoragePath(path), {method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer ' + executiveAccessToken,'Content-Type':file.type,'x-upsert':'true'},body:file});
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.message || result.error || 'Upload failed.');
+        await refreshExecutivePassportStatus();
+        if (executivePassportUploaded) { showToast('Passport photograph uploaded successfully.'); button.textContent='Replace Passport Photograph'; }
+      } catch(error) { if(status)status.textContent='Upload failed: ' + error.message; }
+      finally { button.disabled=false; }
     }
 
     function switchPortalTab(tabKey) {
       if (tabKey === 'resources') renderOfficeResources();
+      if (!executivePassportUploaded && tabKey !== 'resources') { showToast('Upload your compulsory passport photo before opening other office sections.'); tabKey = 'resources'; }
       if (tabKey === 'branding' && (!activeExecutiveSession || !activeExecutiveSession.isChairperson)) {
         showToast('Restricted to The Chair only.');
         return;
