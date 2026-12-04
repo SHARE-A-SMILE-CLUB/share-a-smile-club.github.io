@@ -1147,17 +1147,6 @@
     }
 
 
-    /* Official club merchandise */
-    .merch-grid{display:grid;grid-template-columns:1fr;gap:28px;align-items:center}
-    @media(min-width:820px){.merch-grid{grid-template-columns:1fr 1fr;gap:54px}}
-    .merch-visual{min-height:340px;border-radius:26px;background:linear-gradient(145deg,#f4eee2,#fffdf8);border:1px solid #e8dfd1;display:flex;align-items:center;justify-content:center;padding:26px;position:relative;overflow:hidden}
-    .merch-shirt{width:min(100%,390px);filter:drop-shadow(0 18px 18px rgba(55,45,30,.16))}
-    .merch-details{background:var(--white);border:1px solid var(--border);border-radius:22px;padding:clamp(22px,4vw,34px);box-shadow:var(--shadow-sm)}
-    .merch-price{font-size:2rem;font-weight:900;color:var(--forest);letter-spacing:-.04em}
-    .merch-note{font-size:.84rem;color:var(--muted);line-height:1.65}
-    .merch-size-list{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
-    .merch-size{border:1px solid var(--border);background:var(--cream);padding:7px 12px;border-radius:9px;font-size:.8rem;font-weight:800;color:var(--forest)}
-
 </style>
 </head>
 <body>
@@ -1285,7 +1274,6 @@
         <a href="#register">Register (KSH 100)</a>
         <a href="#verify">Verify Membership</a>
         <a href="#leadership">Club Leadership</a>
-        <a href="#merchandise">Merchandise</a>
       </nav>
 
       <div class="nav-actions">
@@ -1310,7 +1298,6 @@
         <a href="#register" class="mob-link">Member Registration (KSH 100)</a>
         <a href="#verify" class="mob-link">Private Membership Verification</a>
         <a href="#leadership" class="mob-link">2026/2027 Club Leadership</a>
-        <a href="#merchandise" class="mob-link">Club Merchandise</a>
       </div>
       <div class="mobile-drawer-actions">
         <a href="#verify" onclick="closeMobileDrawer();" class="btn btn-outline-forest">Verify Status</a>
@@ -1632,50 +1619,7 @@
     </div>
   </section>
 
-  <!-- =========================================================================
-       OFFICIAL SHARE A SMILE CLUB MERCHANDISE
-       ========================================================================= -->
-  <section id="merchandise" class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="badge badge-gold">Wear the mission • Spread the smile</span>
-        <h2 class="section-title">Official Club Merchandise</h2>
-        <p class="section-sub">Show your support for kindness, hope, unity, compassion and service.</p>
-      </div>
-      <div class="merch-grid">
-        <div class="merch-visual" aria-label="Cream Share A Smile Charity Club polo shirt preview">
-          <svg class="merch-shirt" viewBox="0 0 420 420" role="img" aria-label="Cream polo shirt with Share A Smile logo on the left chest">
-            <defs>
-              <linearGradient id="polo-fabric" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf7"/><stop offset=".55" stop-color="#eee5d5"/><stop offset="1" stop-color="#e4d8c5"/></linearGradient>
-              <filter id="polo-shadow"><feGaussianBlur stdDeviation="5"/></filter>
-            </defs>
-            <ellipse cx="210" cy="382" rx="132" ry="13" fill="#796d5d" opacity=".16" filter="url(#polo-shadow)"/>
-            <path d="M139 55 L176 38 Q210 62 244 38 L281 55 L365 103 L329 177 L292 157 L292 365 Q210 389 128 365 L128 157 L91 177 L55 103 Z" fill="url(#polo-fabric)" stroke="#d7cbb8" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M176 38 L210 83 L244 38 L232 119 L210 139 L188 119 Z" fill="#e6dccb" stroke="#d0c4b1" stroke-width="2"/>
-            <path d="M188 119 L210 139 L232 119 L228 160 L192 160 Z" fill="#f8f3e9" stroke="#d0c4b1" stroke-width="2"/>
-            <path d="M210 139 L210 196" stroke="#c9bda9" stroke-width="2"/>
-            <circle cx="218" cy="154" r="2.5" fill="#9d8b72"/><circle cx="218" cy="174" r="2.5" fill="#9d8b72"/>
-            <path d="M128 157 L91 177 M292 157 L329 177" stroke="#d3c6b2" stroke-width="2" fill="none"/>
-            <path d="M128 365 Q210 382 292 365" stroke="#d2c5b1" stroke-width="2" fill="none"/>
-            <g transform="translate(142 175) scale(.34)">
-              <use href="#sas-official-logo"/>
-            </g>
-            <path d="M143 250 Q165 258 188 250" fill="none" stroke="#d7cbb8" stroke-width="1.5"/>
-          </svg>
-        </div>
-        <div class="merch-details">
-          <span class="badge badge-forest">Available to members &amp; supporters</span>
-          <h3 style="font-size:1.55rem;font-weight:900;color:var(--forest);margin:14px 0 6px;">Share A Smile Official Polo Shirt</h3>
-          <div class="merch-price">KSh 650</div>
-          <p class="merch-note">Cream-coloured polo shirt featuring the official Share A Smile Charity Club logo on the left chest. A simple way to represent our mission wherever you go.</p>
-          <div style="font-weight:800;color:var(--forest);font-size:.88rem;margin-top:18px;">Available sizes</div>
-          <div class="merch-size-list"><span class="merch-size">XS</span><span class="merch-size">S</span><span class="merch-size">M</span><span class="merch-size">L</span><span class="merch-size">XL</span><span class="merch-size">XXL</span></div>
-          <p class="merch-note">To order, contact the club through its official channels and confirm your size, quantity, payment details and collection arrangements before sending money.</p>
-          <a href="#leadership" class="btn btn-gold" style="display:inline-flex;margin-top:8px;">Enquire about an order</a>
-        </div>
-      </div>
-    </div>
-  </section>
+
 
   <!-- =========================================================================
        FOOTER
