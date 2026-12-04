@@ -253,6 +253,64 @@
       font-weight: 800;
     }
 
+    .floating-notification-bell {
+      position: fixed;
+      right: 22px;
+      bottom: 24px;
+      z-index: 1200;
+      width: 58px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--gold-bright);
+      border-radius: 50%;
+      background: var(--forest);
+      color: #fff;
+      box-shadow: 0 9px 26px rgba(11,45,34,.28);
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .floating-notification-bell:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 13px 30px rgba(11,45,34,.34);
+    }
+    .floating-notification-bell .bell-icon {
+      font-size: 1.55rem;
+      line-height: 1;
+      transform-origin: 50% 8%;
+    }
+    .floating-notification-bell.has-unread .bell-icon {
+      animation: bell-swing 1.8s ease-in-out infinite;
+    }
+    .floating-notification-bell .floating-bell-count {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 23px;
+      height: 23px;
+      padding: 0 5px;
+      border: 2px solid var(--cream);
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #E63946;
+      color: #fff;
+      font-size: .68rem;
+      font-weight: 800;
+    }
+    @keyframes bell-swing {
+      0%, 75%, 100% { transform: rotate(0); }
+      80% { transform: rotate(15deg); }
+      85% { transform: rotate(-13deg); }
+      90% { transform: rotate(9deg); }
+      95% { transform: rotate(-5deg); }
+    }
+    @media (max-width: 600px) {
+      .floating-notification-bell { right: 15px; bottom: 18px; width: 53px; height: 53px; }
+    }
+
     /* Sticky Header */
     .site-header {
       position: sticky;
@@ -1968,6 +2026,12 @@ function doPost(e) {
     </div>
   </div>
 
+  <!-- Floating notification bell -->
+  <button type="button" id="floating-notification-bell" class="floating-notification-bell" aria-label="Open Executive Portal notifications" title="Open Executive Portal notifications" onclick="openExecutivePortalModal()">
+    <span class="bell-icon" aria-hidden="true">🔔</span>
+    <span id="floating-bell-count" class="floating-bell-count hidden">0</span>
+  </button>
+
   <!-- Toast Notification -->
   <div id="toast-banner" class="toast hidden"></div>
 
@@ -2234,6 +2298,14 @@ function doPost(e) {
           el.classList.add('hidden');
         }
       });
+      const bell = document.getElementById('floating-notification-bell');
+      const bellCount = document.getElementById('floating-bell-count');
+      if (bell && bellCount) {
+        bell.classList.toggle('has-unread', unreadCount > 0);
+        bellCount.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+        bellCount.classList.toggle('hidden', unreadCount === 0);
+        bell.setAttribute('aria-label', unreadCount ? `Open Executive Portal notifications, ${unreadCount} unread` : 'Open Executive Portal notifications');
+      }
     }
 
     function upsertMemberRecord({ name, phone, regNo, role, cohort, preferredId }) {
