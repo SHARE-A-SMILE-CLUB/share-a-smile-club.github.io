@@ -1598,7 +1598,7 @@
             <span class="badge badge-gold">Constitutional Office Verification</span>
             <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--forest); margin-top: 8px; margin-bottom: 6px;">Sign In to Your Executive Office</h3>
             <p style="font-size: 0.84rem; color: var(--muted); margin-bottom: 18px;">
-              Each executive officer signs in using their assigned office password. The Chairperson manages office credentials.
+              Each executive officer signs in with their own verified email address and personal account password. Access is granted only when the selected office matches an active executive profile.
             </p>
 
             <form id="portal-login-form">
@@ -1619,7 +1619,7 @@
                 </label>
               </div>
 
-              <div id="chair-auth-fields" class="hidden"><div style="margin-bottom:12px;"><label for="portal-auth-email" class="field-label">3. Chairperson Supabase Auth email *</label><input type="email" id="portal-auth-email" class="field-input" autocomplete="username" placeholder="Authorized login email" /></div><div style="margin-bottom:16px;"><label for="portal-auth-password" class="field-label">4. Supabase account password *</label><input type="password" id="portal-auth-password" class="field-input" autocomplete="current-password" placeholder="Account password" /><button type="button" id="chair-forgot-password" class="btn btn-outline-forest" style="width:100%;margin-top:8px;">Forgot password? Email me a reset link</button></div></div><div id="office-pin-field" class="hidden" style="margin-bottom:16px;"><label for="portal-office-password" class="field-label">Office password *</label><input type="password" id="portal-office-password" class="field-input" autocomplete="current-password" minlength="12" placeholder="Password issued by the Chairperson" /></div>
+              <div id="chair-auth-fields"><div style="margin-bottom:12px;"><label for="portal-auth-email" class="field-label">3. Your registered email address *</label><input type="email" id="portal-auth-email" class="field-input" autocomplete="username" placeholder="Your own verified email address" required /></div><div style="margin-bottom:16px;"><label for="portal-auth-password" class="field-label">4. Your account password *</label><input type="password" id="portal-auth-password" class="field-input" autocomplete="current-password" placeholder="Your personal account password" required /><button type="button" id="chair-forgot-password" class="btn btn-outline-forest" style="width:100%;margin-top:8px;">Forgot password? Send reset link</button></div></div>
 
               <div id="portal-login-error" class="hidden" style="background: var(--gold-soft); border: 1px solid var(--gold); color: var(--ink); font-size: 0.82rem; font-weight: 700; padding: 10px 12px; border-radius: 10px; margin-bottom: 14px;"></div>
 
@@ -2744,20 +2744,10 @@ function doPost(e) {
 
     // Keep the correct credential fields visible whenever an office is selected.
     function updateExecutiveLoginFields() {
-      const officeSelect = document.getElementById('portal-office-select');
-      const chairFields = document.getElementById('chair-auth-fields');
-      const officePasswordField = document.getElementById('office-pin-field');
-      const emailField = document.getElementById('portal-auth-email');
-      const chairPasswordField = document.getElementById('portal-auth-password');
-      const officePasswordInput = document.getElementById('portal-office-password');
-      if (!officeSelect || !chairFields || !officePasswordField) return;
-
-      const isChair = officeSelect.value === 'OFF-01';
-      chairFields.classList.toggle('hidden', !isChair);
-      officePasswordField.classList.toggle('hidden', isChair);
-      if (emailField) emailField.required = isChair;
-      if (chairPasswordField) chairPasswordField.required = isChair;
-      if (officePasswordInput) officePasswordInput.required = !isChair;
+      const emailField=document.getElementById('portal-auth-email');
+      const passwordField=document.getElementById('portal-auth-password');
+      if(emailField) emailField.required=true;
+      if(passwordField) passwordField.required=true;
     }
 
     document.getElementById('portal-office-select').addEventListener('change', updateExecutiveLoginFields);
@@ -2808,31 +2798,20 @@ function doPost(e) {
       const officeId=document.getElementById('portal-office-select').value, officer=EXECUTIVE_OFFICERS.find(o=>o.officeId===officeId);
       const err=document.getElementById('portal-login-error'), btn=this.querySelector('button[type="submit"]');
       if(!officer || !document.getElementById('chk-in-office').checked || !document.getElementById('chk-office-resources').checked) {err.textContent='Please confirm In Office presence and required office resources.';err.classList.remove('hidden');return;}
+      const email=document.getElementById('portal-auth-email').value.trim();
+      const password=document.getElementById('portal-auth-password').value;
+      if(!email||!password){err.textContent='Enter your registered email address and personal account password.';err.classList.remove('hidden');return;}
       btn.disabled=true;btn.textContent='Verifying access…';err.classList.add('hidden');let authToken=null;
       try {
-        if(officer.isChairperson) {
-          const ar=await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({email:document.getElementById('portal-auth-email').value.trim(),password:document.getElementById('portal-auth-password').value})});
-          const auth=await ar.json().catch(()=>({}));
-          if(!ar.ok||!auth.access_token||!auth.user?.id)throw new Error(auth.msg||auth.message||'Supabase sign-in failed. Check your email and password.');
-          authToken=auth.access_token;
-          const pr=await fetch(`${SUPABASE_URL}/rest/v1/executive_profiles?select=office,active&user_id=eq.${encodeURIComponent(auth.user.id)}&limit=1`,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${authToken}`}});
-          const profiles=await pr.json().catch(()=>[]);
-          if(!pr.ok||!profiles.some(p=>p.office==='Chairperson'&&p.active===true))throw new Error('This account is not linked to an active Chairperson profile.');
-          executiveAccessToken=authToken;activeExecutiveSession=officer;
-        } else {
-          const officePassword=document.getElementById('portal-office-password').value;
-          const officeEmail=officer.position.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'@office.shareasmile.invalid';
-          if(!officePassword) throw new Error('Enter the password issued by the Chairperson.');
-          const ar=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({email:officeEmail,password:officePassword})});
-          const auth=await ar.json().catch(()=>({}));
-          if(!ar.ok||!auth.access_token||!auth.user?.id) throw new Error(auth.msg||auth.message||'Office sign-in failed. Check your office password.');
-          authToken=auth.access_token;
-          const pr=await fetch(SUPABASE_URL+'/rest/v1/executive_profiles?select=office,active&user_id=eq.'+encodeURIComponent(auth.user.id)+'&limit=1',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+authToken}});
-          const profiles=await pr.json().catch(()=>[]);
-          if(!pr.ok||!profiles.some(p=>p.office===officer.position&&p.active===true)) throw new Error('This account is not linked to an active profile for the selected office.');
-          executiveAccessToken=authToken;activeExecutiveSession=officer;
-        }
-        document.getElementById('portal-auth-password').value='';document.getElementById('portal-office-password').value='';
+        const ar=await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({email,password})});
+        const auth=await ar.json().catch(()=>({}));
+        if(!ar.ok||!auth.access_token||!auth.user?.id)throw new Error(auth.msg||auth.message||'Sign-in failed. Check your registered email, password, and email verification.');
+        authToken=auth.access_token;
+        const pr=await fetch(`${SUPABASE_URL}/rest/v1/executive_profiles?select=office,active&user_id=eq.${encodeURIComponent(auth.user.id)}&limit=1`,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${authToken}`}});
+        const profiles=await pr.json().catch(()=>[]);
+        if(!pr.ok||!profiles.some(p=>p.office===officer.position&&p.active===true))throw new Error('Your account is signed in, but it is not yet linked to an active profile for the selected office. Contact the Chairperson to complete the executive account link.');
+        executiveAccessToken=authToken;activeExecutiveSession=officer;
+        document.getElementById('portal-auth-password').value='';
         document.getElementById('active-officer-banner').textContent=`${activeExecutiveSession.position} • ${activeExecutiveSession.name} — authenticated office session`;
         document.getElementById('portal-login-screen').classList.add('hidden');document.getElementById('portal-dashboard-screen').classList.remove('hidden');
         applyRoleBasedPortalVisibility();switchPortalTab('register');document.getElementById('cloud-url-input').value=localStorage.getItem(KEYS.CLOUD_URL)||'';renderAlertsFeed();
