@@ -1660,7 +1660,7 @@
             <button type="button" class="portal-tab-btn" data-tab="resources" onclick="switchPortalTab('resources')">
               <span>My Office Workspace &amp; Resources</span>
             </button>
-            <button type="button" class="portal-tab-btn" data-tab="pin" onclick="switchPortalTab('pin')"><span>Change My PIN</span></button>
+            <button type="button" id="change-office-pin-tab" class="portal-tab-btn" data-tab="pin" onclick="switchPortalTab('pin')"><span>Change My PIN</span></button>
             <button type="button" class="portal-tab-btn" data-tab="cloud" onclick="switchPortalTab('cloud')">
               <span>Cloud Auto-Sync Setup</span>
             </button>
@@ -2781,6 +2781,8 @@ function doPost(e) {
       if (brandTabBtn) brandTabBtn.classList.toggle('hidden', !isChair);
       const credentialPanel=document.getElementById('chair-office-credentials');
       if(credentialPanel) credentialPanel.classList.toggle('hidden',!isChair);
+      const pinTab=document.getElementById('change-office-pin-tab');
+      if(pinTab) pinTab.classList.toggle('hidden',isChair);
     }
 
     let executiveAccessToken = null;
