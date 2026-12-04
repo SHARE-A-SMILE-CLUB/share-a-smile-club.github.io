@@ -2251,8 +2251,9 @@ function doPost(e) {
       }
     }
 
+    let publicPaidSearchRows = [];
     function selectVerifiedById(memberId) {
-      const found = getMembers().find(m => m.id === memberId);
+      const found = publicPaidSearchRows.find(m => m.id === memberId);
       if (found) showVerificationModal([found]);
     }
 
@@ -2288,54 +2289,53 @@ function doPost(e) {
       openModal('verification-prompt-modal');
     }
 
-    function triggerVerifyPrompt(queryText) {
+    async function triggerVerifyPrompt(queryText) {
       const inputEl = document.getElementById('verify-input');
-      if (typeof queryText === 'string') {
-        inputEl.value = queryText;
-      }
+      if (typeof queryText === 'string') inputEl.value = queryText;
       const rawQuery = inputEl.value.trim();
       lastSearchedRaw = rawQuery;
       if (!rawQuery) {
-        showToast('Enter a Name, Phone Number, Reg. No., or Member ID.');
+        showToast('Enter a member name or registration number.');
+        return;
+      }
+      if (rawQuery.length < 2) {
+        showToast('Enter at least 2 characters to search.');
         return;
       }
 
-      const normNameQ = normalizeName(rawQuery);
-      const nameTokens = normNameQ.split(' ').filter(Boolean);
-      const normPhoneQ = normalizeKenyanPhone(rawQuery);
-      const rawDigits = rawQuery.replace(/\D/g, '');
-      const normRegQ = normalizeRegNo(rawQuery);
-
-      const matches = getMembers().filter(m => {
-        if (m.id.toLowerCase().includes(rawQuery.toLowerCase())) return true;
-
-        const mNormName = normalizeName(m.name);
-        if (normNameQ.length >= 2 && mNormName.includes(normNameQ)) return true;
-        if (nameTokens.length >= 2 && nameTokens.every(tok => mNormName.includes(tok))) return true;
-
-        if (rawDigits.length >= 4) {
-          const mPhones = extractAllNormalizedPhones(m.phone);
-          if (mPhones.some(p => p.includes(normPhoneQ) || (normPhoneQ.length >= 9 && p.endsWith(normPhoneQ.slice(-9))))) {
-            return true;
-          }
-          if (m.phone.replace(/\D/g, '').includes(rawDigits)) return true;
+      const formButton = document.querySelector('#verify-form button[type="submit"]');
+      if (formButton) formButton.disabled = true;
+      try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/search_paid_members`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: 'Bearer ' + SUPABASE_ANON_KEY
+          },
+          body: JSON.stringify({ p_search: rawQuery })
+        });
+        const rows = await response.json().catch(() => []);
+        if (!response.ok) throw new Error(rows.message || rows.details || 'Could not search the paid-members register.');
+        publicPaidSearchRows = (Array.isArray(rows) ? rows : []).map(m => ({
+          id: m.registration_no,
+          name: m.full_name,
+          phone: '',
+          regNo: m.registration_no,
+          role: 'Paid Member',
+          cohort: 'Paid membership confirmed'
+        }));
+        if (!publicPaidSearchRows.length) {
+          document.getElementById('prompt-notfound-msg').innerHTML =
+            `No paid and approved member matching <strong>"${escapeHtml(rawQuery)}"</strong> was found. Only members whose payment has been confirmed and approved by the Chairperson appear as verified.`;
         }
-
-        if (normRegQ.length >= 4 && m.regNo && normalizeRegNo(m.regNo).includes(normRegQ)) {
-          return true;
-        }
-
-        return false;
-      });
-
-      if (matches.length === 0) {
-        document.getElementById('prompt-notfound-msg').innerHTML =
-          `No verified member matching <strong>"${escapeHtml(rawQuery)}"</strong> was found on this browser yet. If you registered on another device or paid <strong>KSH 100</strong> to Treasurer <strong>Lewis Ogachi (0758712751)</strong>, submit the registration form or use <strong>+ Quick-Confirm Paid Member</strong>.`;
+        showVerificationModal(publicPaidSearchRows);
+      } catch (error) {
+        showToast(error.message || 'Member verification search failed.');
+      } finally {
+        if (formButton) formButton.disabled = false;
       }
-
-      showVerificationModal(matches);
     }
-
     document.getElementById('verify-form').addEventListener('submit', function (e) {
       e.preventDefault();
       triggerVerifyPrompt();
