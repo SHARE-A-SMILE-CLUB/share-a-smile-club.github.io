@@ -2827,7 +2827,7 @@ function doPost(e) {
       const token=executiveAccessToken;executiveAccessToken=null;supabaseRegistrationRows=[];activeExecutiveSession=null;
       if(token)await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${token}`}}).catch(()=>{});
       document.getElementById('portal-dashboard-screen').classList.add('hidden');document.getElementById('portal-login-screen').classList.remove('hidden');document.getElementById('portal-login-form').reset();
-      document.getElementById('chair-auth-fields').classList.remove('hidden');document.getElementById('office-pin-field').classList.add('hidden');showToast('Executive office session securely locked.');
+      document.getElementById('chair-auth-fields').classList.remove('hidden');showToast('Executive office session securely locked.');
     }
 
     function switchPortalTab(tabKey) {
@@ -3249,7 +3249,7 @@ function doPost(e) {
     document.getElementById('chair-forgot-password')?.addEventListener('click', async function () {
       const email = (document.getElementById('portal-auth-email')?.value || '').trim();
       if (!email) {
-        showToast('Enter The Chair account email first.');
+        showToast('Enter your registered email address first.');
         document.getElementById('portal-auth-email')?.focus();
         return;
       }
