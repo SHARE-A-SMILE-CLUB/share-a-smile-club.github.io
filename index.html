@@ -1643,12 +1643,10 @@
 
           <div id="chair-office-credentials" class="hidden" style="background:var(--cream);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;">
             <h3 style="font-size:1rem;color:var(--forest);margin:0 0 6px;">Executive Office Access Management</h3>
-            <p style="font-size:.8rem;color:var(--muted);margin:0 0 12px;">Issue or reset a password for another office. Use at least 12 characters and deliver it privately to the office holder.</p>
-            <form id="issue-office-password-form" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <div style="grid-column:1/-1;"><label class="field-label" for="credential-office-select">Office</label><select id="credential-office-select" class="field-select" required></select></div>
-              <div><label class="field-label" for="new-office-password">New password</label><input id="new-office-password" class="field-input" type="password" minlength="12" maxlength="64" autocomplete="new-password" required /></div>
-              <div><label class="field-label" for="confirm-office-password">Confirm password</label><input id="confirm-office-password" class="field-input" type="password" minlength="12" maxlength="64" autocomplete="new-password" required /></div>
-              <div style="grid-column:1/-1;"><button id="issue-office-password-btn" type="submit" class="btn btn-forest" style="width:100%;">Issue / Reset Office Password</button><div id="office-credential-message" role="status" style="font-size:.82rem;margin-top:8px;"></div></div>
+            <p style="font-size:.8rem;color:var(--muted);margin:0 0 12px;">The Chairperson can send a secure invitation or password setup email to an authorized executive. Each officer creates and keeps their own password.</p>
+            <form id="issue-office-password-form" style="display:grid;grid-template-columns:1fr;gap:10px;">
+              <div><label class="field-label" for="credential-office-select">Executive office</label><select id="credential-office-select" class="field-select" required></select></div>
+              <div><button id="issue-office-password-btn" type="submit" class="btn btn-forest" style="width:100%;">Send Account Setup Email</button><div id="office-credential-message" role="status" aria-live="polite" style="font-size:.82rem;margin-top:8px;"></div></div>
             </form>
           </div>
           <div class="portal-tabs">
@@ -2754,25 +2752,21 @@ function doPost(e) {
     function populateCredentialOfficeSelect() {
       const select=document.getElementById('credential-office-select');
       if(!select) return;
-      select.innerHTML=EXECUTIVE_OFFICERS.filter(o=>!o.isChairperson).map(o=>'<option value="'+escapeHtml(o.position)+'">'+escapeHtml(o.position)+'</option>').join('');
+      const offices=['Ordinary Members Representative','Publicity Officer','Director of Community Outreach','Secretary General','Welfare Coordinator','Organising Secretary'];
+      select.innerHTML=offices.map(o=>'<option value="'+escapeHtml(o)+'">'+escapeHtml(o)+'</option>').join('');
     }
     document.getElementById('issue-office-password-form').addEventListener('submit',async function(e){
       e.preventDefault();
       if(!activeExecutiveSession?.isChairperson||!executiveAccessToken) return;
-      const password=document.getElementById('new-office-password').value;
-      const confirmation=document.getElementById('confirm-office-password').value;
       const message=document.getElementById('office-credential-message');
       const button=document.getElementById('issue-office-password-btn');
-      if(password.length<12||password.length>64){message.textContent='Password must be 12–64 characters.';return;}
-      if(password!==confirmation){message.textContent='The passwords do not match.';return;}
-      button.disabled=true;message.textContent='Issuing secure office credentials…';
+      button.disabled=true;message.textContent='Sending secure account setup email…';
       try{
-        const response=await fetch(SUPABASE_URL+'/functions/v1/issue-office-pin',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken},body:JSON.stringify({office:document.getElementById('credential-office-select').value,password:password})});
+        const response=await fetch(SUPABASE_URL+'/functions/v1/issue-office-pin',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken},body:JSON.stringify({office:document.getElementById('credential-office-select').value})});
         const result=await response.json().catch(()=>({}));
-        if(!response.ok||!result.success) throw new Error(result.error||'Could not issue this office password.');
-        this.reset();
-        message.textContent='Password issued for '+result.office+'. Deliver it privately to that office holder.';
-      }catch(error){message.textContent=error.message||'Credential issuance failed.';}
+        if(!response.ok||!result.success) throw new Error(result.error||'Could not send the account setup email.');
+        message.textContent='Setup email requested for '+result.email+' ('+result.office+'). Ask the officer to check their inbox and spam folder.';
+      }catch(error){message.textContent=error.message||'Invitation failed.';}
       finally{button.disabled=false;}
     });
     populateCredentialOfficeSelect();
