@@ -2870,7 +2870,8 @@ function doPost(e) {
         const profiles=await pr.json().catch(()=>[]);
         if(!pr.ok||!profiles.some(p=>p.office===officer.position&&p.active===true))throw new Error('Your account is signed in, but it is not yet linked to an active profile for the selected office. Contact the Chairperson to complete the executive account link.');
         executiveAccessToken=authToken;activeExecutiveSession=officer;
-        document.getElementById('portal-auth-password').value='';\n        if(document.getElementById('portal-office-pin'))document.getElementById('portal-office-pin').value='';
+        document.getElementById('portal-auth-password').value='';
+        if(document.getElementById('portal-office-pin'))document.getElementById('portal-office-pin').value='';
         document.getElementById('active-officer-banner').textContent=`${activeExecutiveSession.position} • ${activeExecutiveSession.name} — authenticated office session`;
         document.getElementById('portal-login-screen').classList.add('hidden');document.getElementById('portal-dashboard-screen').classList.remove('hidden');
         applyRoleBasedPortalVisibility();switchPortalTab('register');document.getElementById('cloud-url-input').value=localStorage.getItem(KEYS.CLOUD_URL)||'';renderAlertsFeed();
@@ -2886,7 +2887,9 @@ function doPost(e) {
       const token=executiveAccessToken;executiveAccessToken=null;supabaseRegistrationRows=[];activeExecutiveSession=null;
       if(token)await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${token}`}}).catch(()=>{});
       document.getElementById('portal-dashboard-screen').classList.add('hidden');document.getElementById('portal-login-screen').classList.remove('hidden');document.getElementById('portal-login-form').reset();
-      document.getElementById('chair-auth-fields').classList.remove('hidden');\n      document.getElementById('office-pin-login').classList.add('hidden');\n      updateExecutiveLoginFields();showToast('Executive office session securely locked.');
+      document.getElementById('chair-auth-fields').classList.remove('hidden');
+      document.getElementById('office-pin-login').classList.add('hidden');
+      updateExecutiveLoginFields();showToast('Executive office session securely locked.');
     }
 
     function switchPortalTab(tabKey) {
