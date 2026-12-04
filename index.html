@@ -2975,6 +2975,69 @@ function doPost(e) {
         const duties=guides[off.position]||['Perform duties assigned under the Club constitution and approved executive resolutions'];
         return `<section style="background:var(--white);border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin-bottom:14px;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px;"><strong style="color:var(--forest);">${escapeHtml(off.position)} — Office Workspace</strong><span class="badge badge-forest">${escapeHtml(off.name)}</span></div><h5 style="font-size:.86rem;color:var(--forest);margin:8px 0;">Key responsibilities</h5><ul style="padding-left:20px;display:grid;gap:6px;font-size:.83rem;">${duties.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul><h5 style="font-size:.86rem;color:var(--forest);margin:14px 0 7px;">Office records and resources</h5><ul style="padding-left:20px;display:grid;gap:6px;font-size:.83rem;">${items.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></section>`;
       }).join('')||'<p>No office resources configured.</p>';
+
+      if (['Treasurer','Chairperson'].includes(activeExecutiveSession.position)) {
+        container.insertAdjacentHTML('beforeend', `
+          <section id="treasurer-finance-workspace" style="background:var(--white);border:2px solid var(--gold-border);border-radius:16px;padding:16px;margin:16px 0;">
+            <h3 style="color:var(--forest);font-size:1.15rem;font-weight:900;">Treasury &amp; Accounting Workspace</h3>
+            <p style="font-size:.82rem;color:var(--muted);margin:5px 0 14px;">Record club income and expenditure, monitor budgets, calculate balances and download accounting reports. Amounts are in Kenyan Shillings (KSh).</p>
+            <div id="finance-status" role="status" style="font-size:.82rem;margin-bottom:10px;">Loading secure finance records…</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-bottom:16px;">
+              <div style="padding:12px;border-radius:10px;background:#edf7f0;"><small>Total income</small><div id="finance-total-income" style="font-size:1.1rem;font-weight:900;">KSh 0.00</div></div>
+              <div style="padding:12px;border-radius:10px;background:#fff1ee;"><small>Total expenditure</small><div id="finance-total-expense" style="font-size:1.1rem;font-weight:900;">KSh 0.00</div></div>
+              <div style="padding:12px;border-radius:10px;background:#f0f3f8;"><small>Current balance</small><div id="finance-net-balance" style="font-size:1.1rem;font-weight:900;">KSh 0.00</div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">
+              <div style="border:1px solid var(--gold-border);border-radius:12px;padding:13px;">
+                <h4 style="color:var(--forest);font-weight:800;margin-bottom:9px;">Virtual Cashbook / Ledger</h4>
+                <form id="finance-ledger-form" onsubmit="saveFinanceLedgerEntry(event)">
+                  <label class="field-label">Transaction date</label><input class="field-input" type="date" id="finance-date" required style="margin-bottom:8px;">
+                  <label class="field-label">Transaction type</label><select class="field-input" id="finance-type" required style="margin-bottom:8px;"><option value="income">Income / Money received</option><option value="expense">Expense / Money paid out</option></select>
+                  <label class="field-label">Category</label><select class="field-input" id="finance-category" required style="margin-bottom:8px;"><option>Membership fees</option><option>Donations</option><option>Fundraising</option><option>Grants / Sponsorship</option><option>Transport</option><option>Food and refreshments</option><option>Community outreach</option><option>Office administration</option><option>Events</option><option>Other</option></select>
+                  <label class="field-label">Description</label><input class="field-input" id="finance-description" maxlength="180" required placeholder="What was received or paid?" style="margin-bottom:8px;">
+                  <label class="field-label">M-Pesa / receipt / reference (optional)</label><input class="field-input" id="finance-reference" maxlength="100" placeholder="Transaction code or receipt no." style="margin-bottom:8px;">
+                  <label class="field-label">Amount (KSh)</label><input class="field-input" id="finance-amount" type="number" min="0.01" step="0.01" required style="margin-bottom:10px;">
+                  <button class="btn btn-forest" type="submit" style="width:100%;">Save Ledger Entry</button>
+                </form>
+              </div>
+              <div style="border:1px solid var(--gold-border);border-radius:12px;padding:13px;">
+                <h4 style="color:var(--forest);font-weight:800;margin-bottom:9px;">Budget Planner</h4>
+                <form id="finance-budget-form" onsubmit="saveFinanceBudget(event)">
+                  <label class="field-label">Budget name / period</label><input class="field-input" id="finance-budget-name" required maxlength="100" placeholder="e.g. December outreach" style="margin-bottom:8px;">
+                  <label class="field-label">Budget category</label><input class="field-input" id="finance-budget-category" required maxlength="80" placeholder="e.g. Community outreach" style="margin-bottom:8px;">
+                  <label class="field-label">Start date</label><input class="field-input" type="date" id="finance-budget-start" required style="margin-bottom:8px;">
+                  <label class="field-label">End date</label><input class="field-input" type="date" id="finance-budget-end" required style="margin-bottom:8px;">
+                  <label class="field-label">Planned amount (KSh)</label><input class="field-input" type="number" min="0" step="0.01" id="finance-budget-amount" required style="margin-bottom:8px;">
+                  <label class="field-label">Notes (optional)</label><input class="field-input" id="finance-budget-notes" maxlength="250" style="margin-bottom:10px;">
+                  <button class="btn btn-forest" type="submit" style="width:100%;">Save Budget</button>
+                </form>
+              </div>
+              <div style="border:1px solid var(--gold-border);border-radius:12px;padding:13px;">
+                <h4 style="color:var(--forest);font-weight:800;margin-bottom:9px;">Accounting Calculator</h4>
+                <label class="field-label">First amount (KSh)</label><input class="field-input" type="number" id="finance-calc-a" step="any" value="0" style="margin-bottom:8px;">
+                <label class="field-label">Operation</label><select class="field-input" id="finance-calc-op" style="margin-bottom:8px;"><option value="+">Addition (+)</option><option value="-">Subtraction (−)</option><option value="*">Multiplication (×)</option><option value="/">Division (÷)</option></select>
+                <label class="field-label">Second amount</label><input class="field-input" type="number" id="finance-calc-b" step="any" value="0" style="margin-bottom:10px;">
+                <button type="button" class="btn btn-outline-gold" onclick="calculateFinanceAmount()" style="width:100%;">Calculate</button>
+                <div id="finance-calc-result" style="font-weight:900;font-size:1.1rem;margin-top:12px;">Result: KSh 0.00</div>
+              </div>
+            </div>
+            <div style="margin-top:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h4 style="color:var(--forest);font-weight:800;">Ledger entries</h4><button type="button" class="btn btn-outline-gold" onclick="loadTreasuryFinance()">Refresh records</button></div>
+              <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.78rem;min-width:650px;"><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Description / Reference</th><th style="text-align:right;">Amount (KSh)</th><th>Action</th></tr></thead><tbody id="finance-ledger-rows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div>
+            </div>
+            <div style="margin-top:16px;">
+              <h4 style="color:var(--forest);font-weight:800;">Budgets</h4>
+              <div id="finance-budget-list" style="display:grid;gap:8px;margin-top:8px;">Loading…</div>
+            </div>
+            <div style="margin-top:16px;border-top:1px solid var(--gold-border);padding-top:14px;">
+              <h4 style="color:var(--forest);font-weight:800;margin-bottom:8px;">Download accounting reports</h4>
+              <p style="font-size:.78rem;color:var(--muted);margin-bottom:10px;">Export the saved ledger, budgets or a combined finance summary as CSV files that open in Excel.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-forest" type="button" onclick="downloadFinanceReport('ledger')">Download Ledger (CSV)</button><button class="btn btn-outline-gold" type="button" onclick="downloadFinanceReport('budgets')">Download Budgets (CSV)</button><button class="btn btn-outline-gold" type="button" onclick="downloadFinanceReport('summary')">Download Financial Summary (CSV)</button></div>
+            </div>
+            <p style="font-size:.72rem;color:var(--muted);margin-top:12px;">Keep original M-Pesa messages, receipts and invoices. This tool is a club recordkeeping aid and does not replace independent reconciliation, approval controls or statutory accounting records.</p>
+          </section>`);
+        loadTreasuryFinance();
+      }
       injectPassportUploadPanel();refreshExecutivePassportStatus();
     }
 
@@ -3031,6 +3094,78 @@ function doPost(e) {
       finally { button.disabled=false; }
     }
 
+
+    let financeLedgerRows = [];
+    let financeBudgetRows = [];
+    function financeMoney(value) { return 'KSh ' + Number(value || 0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+    async function financeApi(table,method='GET',body=null,query='') {
+      if(!executiveAccessToken) throw new Error('Please sign in again to access finance records.');
+      const response=await fetch(SUPABASE_URL+'/rest/v1/'+table+query,{
+        method,headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,'Content-Type':'application/json',Prefer:method==='POST'?'return=representation': 'return=representation'},
+        ...(body?{body:JSON.stringify(body)}:{})
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.message||data.details||data.hint||'Finance request failed (HTTP '+response.status+').');
+      return data;
+    }
+    async function loadTreasuryFinance() {
+      const status=document.getElementById('finance-status');if(!status)return;
+      try {
+        const [ledger,budgets]=await Promise.all([
+          financeApi('finance_ledger_entries','GET',null,'?select=*&order=transaction_date.desc,created_at.desc'),
+          financeApi('finance_budgets','GET',null,'?select=*&order=period_start.desc,created_at.desc')
+        ]);
+        financeLedgerRows=Array.isArray(ledger)?ledger:[];financeBudgetRows=Array.isArray(budgets)?budgets:[];
+        renderTreasuryFinance();status.textContent='Finance records loaded securely.';
+      } catch(error) { status.textContent='Could not load finance records: '+error.message; }
+    }
+    function renderTreasuryFinance() {
+      const income=financeLedgerRows.filter(x=>x.entry_type==='income').reduce((a,x)=>a+Number(x.amount),0);
+      const expense=financeLedgerRows.filter(x=>x.entry_type==='expense').reduce((a,x)=>a+Number(x.amount),0);
+      const el=id=>document.getElementById(id);
+      if(!el('finance-total-income'))return;
+      el('finance-total-income').textContent=financeMoney(income);el('finance-total-expense').textContent=financeMoney(expense);el('finance-net-balance').textContent=financeMoney(income-expense);
+      el('finance-ledger-rows').innerHTML=financeLedgerRows.length?financeLedgerRows.map(row=>'<tr style="border-top:1px solid #e7e7e7;"><td>'+escapeHtml(row.transaction_date)+'</td><td>'+escapeHtml(row.entry_type)+'</td><td>'+escapeHtml(row.category)+'</td><td>'+escapeHtml(row.description)+(row.reference?'<br><small>'+escapeHtml(row.reference)+'</small>':'')+'</td><td style="text-align:right;font-weight:800;">'+Number(row.amount).toLocaleString('en-KE',{minimumFractionDigits:2})+'</td><td><button type="button" onclick="deleteFinanceLedgerEntry(\''+row.id+'\')" style="color:#a22;">Delete</button></td></tr>').join(''):'<tr><td colspan="6" style="padding:12px;">No transactions recorded yet.</td></tr>';
+      el('finance-budget-list').innerHTML=financeBudgetRows.length?financeBudgetRows.map(b=>{
+        const actual=financeLedgerRows.filter(t=>t.entry_type==='expense'&&t.category.toLowerCase()===b.category.toLowerCase()&&t.transaction_date>=b.period_start&&t.transaction_date<=b.period_end).reduce((a,t)=>a+Number(t.amount),0);
+        const remaining=Number(b.planned_amount)-actual;
+        return '<div style="border:1px solid var(--gold-border);border-radius:10px;padding:10px;"><strong>'+escapeHtml(b.budget_name)+'</strong> · '+escapeHtml(b.category)+'<div style="font-size:.78rem;">'+escapeHtml(b.period_start)+' to '+escapeHtml(b.period_end)+' | Planned: '+financeMoney(b.planned_amount)+' | Recorded spend: '+financeMoney(actual)+' | '+(remaining>=0?'Remaining: ':'Over budget: ')+financeMoney(Math.abs(remaining))+'</div></div>';
+      }).join(''):'<p style="font-size:.8rem;">No budgets saved yet.</p>';
+    }
+    async function saveFinanceLedgerEntry(event) {
+      event.preventDefault();const amount=Number(document.getElementById('finance-amount').value);
+      if(!(amount>0)){showToast('Enter an amount greater than zero.');return;}
+      const payload={transaction_date:document.getElementById('finance-date').value,entry_type:document.getElementById('finance-type').value,category:document.getElementById('finance-category').value,description:document.getElementById('finance-description').value.trim(),reference:document.getElementById('finance-reference').value.trim()||null,amount};
+      try{await financeApi('finance_ledger_entries','POST',payload);event.target.reset();document.getElementById('finance-date').value=new Date().toLocaleDateString('en-CA');await loadTreasuryFinance();showToast('Ledger entry saved.');}catch(error){showToast('Could not save entry: '+error.message);}
+    }
+    async function saveFinanceBudget(event) {
+      event.preventDefault();const start=document.getElementById('finance-budget-start').value,end=document.getElementById('finance-budget-end').value,amount=Number(document.getElementById('finance-budget-amount').value);
+      if(end<start||amount<0){showToast('Check the budget dates and amount.');return;}
+      const payload={budget_name:document.getElementById('finance-budget-name').value.trim(),category:document.getElementById('finance-budget-category').value.trim(),period_start:start,period_end:end,planned_amount:amount,notes:document.getElementById('finance-budget-notes').value.trim()||null};
+      try{await financeApi('finance_budgets','POST',payload);event.target.reset();await loadTreasuryFinance();showToast('Budget saved.');}catch(error){showToast('Could not save budget: '+error.message);}
+    }
+    async function deleteFinanceLedgerEntry(id) {
+      if(!confirm('Delete this ledger entry? This cannot be undone.'))return;
+      try{await financeApi('finance_ledger_entries','DELETE',null,'?id=eq.'+encodeURIComponent(id));await loadTreasuryFinance();showToast('Ledger entry deleted.');}catch(error){showToast('Could not delete entry: '+error.message);}
+    }
+    function calculateFinanceAmount() {
+      const a=Number(document.getElementById('finance-calc-a').value),b=Number(document.getElementById('finance-calc-b').value),op=document.getElementById('finance-calc-op').value;
+      if(op==='/'&&b===0){document.getElementById('finance-calc-result').textContent='Cannot divide by zero.';return;}
+      const value=op==='+'?a+b:op==='-'?a-b:op==='*'?a*b:a/b;
+      document.getElementById('finance-calc-result').textContent='Result: '+financeMoney(value);
+    }
+    function financeCsvCell(value) { return '"'+String(value??'').replace(/"/g,'""')+'"'; }
+    function downloadFinanceReport(kind) {
+      let rows=[],filename='share-a-smile-finance-'+kind+'.csv';
+      if(kind==='ledger')rows=[['Date','Type','Category','Description','Reference','Amount KSh'],...financeLedgerRows.map(x=>[x.transaction_date,x.entry_type,x.category,x.description,x.reference,x.amount])];
+      else if(kind==='budgets')rows=[['Budget','Category','Start date','End date','Planned amount KSh','Notes'],...financeBudgetRows.map(x=>[x.budget_name,x.category,x.period_start,x.period_end,x.planned_amount,x.notes])];
+      else {
+        const income=financeLedgerRows.filter(x=>x.entry_type==='income').reduce((a,x)=>a+Number(x.amount),0),expense=financeLedgerRows.filter(x=>x.entry_type==='expense').reduce((a,x)=>a+Number(x.amount),0);
+        rows=[['Share A Smile Charity Club — Financial Summary','Value'],['Report generated',new Date().toLocaleString()],['Total income (KSh)',income.toFixed(2)],['Total expenditure (KSh)',expense.toFixed(2)],['Net balance (KSh)',(income-expense).toFixed(2)],['Number of ledger entries',financeLedgerRows.length],['Number of budgets',financeBudgetRows.length]];
+      }
+      const csv='\\uFEFF'+rows.map(row=>row.map(financeCsvCell).join(',')).join('\\r\\n');
+      const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+    }
     function switchPortalTab(tabKey) {
       if (tabKey === 'resources') renderOfficeResources();
       if (!executivePassportUploaded && tabKey !== 'resources') { showToast('Upload your compulsory passport photo before opening other office sections.'); tabKey = 'resources'; }
