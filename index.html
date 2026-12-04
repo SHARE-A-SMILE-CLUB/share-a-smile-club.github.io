@@ -110,6 +110,46 @@
       color: var(--gold-bright);
     }
 
+    .registration-countdown {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 8px;
+      font-size: 0.72rem;
+      letter-spacing: 0.02em;
+    }
+    .countdown-unit {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      padding: 4px 9px;
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.09);
+      min-width: 62px;
+      justify-content: center;
+    }
+    .countdown-number {
+      color: var(--gold-bright);
+      font-size: 1rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .countdown-label {
+      color: rgba(255,255,255,0.86);
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .countdown-message {
+      flex-basis: 100%;
+      color: rgba(255,255,255,0.92);
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+
     /* Buttons */
     .btn {
       display: inline-flex;
@@ -1112,6 +1152,13 @@
        ========================================================================= -->
   <div class="deadline-bar">
     MEMBERSHIP REGISTRATION DEADLINE: <strong>31ST DECEMBER 2026</strong> • REGISTRATION FEE: <strong>KSH 100</strong> VIA M-PESA TO TREASURER <strong>LEWIS OGACHI (0758712751)</strong>
+    <div class="registration-countdown" id="registration-countdown" role="timer" aria-live="off" aria-label="Time remaining until membership registration closes">
+      <span class="countdown-unit"><strong class="countdown-number" id="countdown-days">--</strong><span class="countdown-label">Days</span></span>
+      <span class="countdown-unit"><strong class="countdown-number" id="countdown-hours">--</strong><span class="countdown-label">Hours</span></span>
+      <span class="countdown-unit"><strong class="countdown-number" id="countdown-minutes">--</strong><span class="countdown-label">Minutes</span></span>
+      <span class="countdown-unit"><strong class="countdown-number" id="countdown-seconds">--</strong><span class="countdown-label">Seconds</span></span>
+      <span class="countdown-message" id="countdown-message">Time remaining to join the club and make a difference.</span>
+    </div>
   </div>
 
   <!-- =========================================================================
@@ -3698,8 +3745,32 @@ function doPost(e) {
       }, { once: true });
     }
 
+    // Live registration countdown: closes at 11:59:59 PM East Africa Time.
+    function updateRegistrationCountdown() {
+      const deadline = new Date('2026-12-31T23:59:59+03:00').getTime();
+      const remaining = deadline - Date.now();
+      const message = document.getElementById('countdown-message');
+      const ids = ['countdown-days', 'countdown-hours', 'countdown-minutes', 'countdown-seconds'];
+      if (remaining <= 0) {
+        ids.forEach(id => { const node = document.getElementById(id); if (node) node.textContent = '00'; });
+        if (message) message.textContent = 'The membership registration deadline has passed.';
+        return;
+      }
+      const days = Math.floor(remaining / 86400000);
+      const hours = Math.floor((remaining % 86400000) / 3600000);
+      const minutes = Math.floor((remaining % 3600000) / 60000);
+      const seconds = Math.floor((remaining % 60000) / 1000);
+      [days, hours, minutes, seconds].forEach((value, index) => {
+        const node = document.getElementById(ids[index]);
+        if (node) node.textContent = String(value).padStart(2, '0');
+      });
+      if (message) message.textContent = 'Time remaining to register and make a difference!';
+    }
+
     // INITIALIZE ON LOAD
     window.addEventListener('DOMContentLoaded', function () {
+      updateRegistrationCountdown();
+      window.setInterval(updateRegistrationCountdown, 1000);
       handleMemberPasswordRecovery();
       handleChairpersonPasswordRecovery();
       renderLeadershipSection();
