@@ -1648,6 +1648,12 @@
               <div><label class="field-label" for="credential-office-select">Executive office</label><select id="credential-office-select" class="field-select" required></select></div>
               <div><button id="issue-office-password-btn" type="submit" class="btn btn-forest" style="width:100%;">Send Account Setup Email</button><div id="office-credential-message" role="status" aria-live="polite" style="font-size:.82rem;margin-top:8px;"></div></div>
             </form>
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+              <div style="font-size:.82rem;font-weight:800;color:var(--forest);margin-bottom:8px;">Send setup emails to multiple executives</div>
+              <div id="bulk-office-checklist" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;"></div>
+              <button id="bulk-office-password-btn" type="button" class="btn btn-gold" style="width:100%;margin-top:10px;">Send to Selected Offices</button>
+              <div id="bulk-office-credential-message" role="status" aria-live="polite" style="font-size:.82rem;margin-top:8px;"></div>
+            </div>
           </div>
           <div class="portal-tabs">
             <button type="button" class="portal-tab-btn active" data-tab="alerts" onclick="switchPortalTab('alerts')">
@@ -2757,6 +2763,18 @@ function doPost(e) {
       const offices=['Ordinary Members Representative','Publicity Officer','Director of Community Outreach','Secretary General','Welfare Coordinator','Organising Secretary'];
       select.innerHTML=offices.map(o=>'<option value="'+escapeHtml(o)+'">'+escapeHtml(o)+'</option>').join('');
     }
+    const credentialOffices=['Ordinary Members Representative','Publicity Officer','Director of Community Outreach','Secretary General','Welfare Coordinator','Organising Secretary'];
+    function populateBulkOfficeChecklist(){
+      const host=document.getElementById('bulk-office-checklist');
+      if(!host) return;
+      host.innerHTML=credentialOffices.filter(o=>o!=='Secretary General').map((office,index)=>'<label style="display:flex;align-items:flex-start;gap:8px;padding:9px;border:1px solid var(--border);border-radius:10px;background:var(--white);font-size:.78rem;font-weight:600;color:var(--ink);"><input type="checkbox" class="bulk-office-choice" value="'+escapeHtml(office)+'" style="margin-top:3px;">'+escapeHtml(office)+'</label>').join('');
+    }
+    async function requestExecutiveSetupEmail(office){
+      const response=await fetch(SUPABASE_URL+'/functions/v1/issue-office-pin',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken},body:JSON.stringify({office})});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok||!result.success) throw new Error(result.error||'Could not send the account setup email.');
+      return result;
+    }
     document.getElementById('issue-office-password-form').addEventListener('submit',async function(e){
       e.preventDefault();
       if(!activeExecutiveSession?.isChairperson||!executiveAccessToken) return;
@@ -2764,14 +2782,38 @@ function doPost(e) {
       const button=document.getElementById('issue-office-password-btn');
       button.disabled=true;message.textContent='Sending secure account setup email…';
       try{
-        const response=await fetch(SUPABASE_URL+'/functions/v1/issue-office-pin',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken},body:JSON.stringify({office:document.getElementById('credential-office-select').value})});
-        const result=await response.json().catch(()=>({}));
-        if(!response.ok||!result.success) throw new Error(result.error||'Could not send the account setup email.');
+        const result=await requestExecutiveSetupEmail(document.getElementById('credential-office-select').value);
         message.textContent='Setup email requested for '+result.email+' ('+result.office+'). Ask the officer to check their inbox and spam folder.';
       }catch(error){message.textContent=error.message||'Invitation failed.';}
       finally{button.disabled=false;}
     });
+    document.getElementById('bulk-office-password-btn').addEventListener('click',async function(){
+      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken) return;
+      const button=this;
+      const message=document.getElementById('bulk-office-credential-message');
+      const selected=[...document.querySelectorAll('.bulk-office-choice:checked')].map(input=>input.value);
+      if(!selected.length){message.textContent='Select at least one office first.';return;}
+      if(!confirm('Send secure setup emails to '+selected.length+' selected executive office(s)?')) return;
+      button.disabled=true;
+      const results=[];
+      try{
+        for(let i=0;i<selected.length;i++){
+          const office=selected[i];
+          message.textContent='Sending '+(i+1)+' of '+selected.length+': '+office+'…';
+          try{
+            const result=await requestExecutiveSetupEmail(office);
+            results.push({office,email:result.email,ok:true});
+          }catch(error){results.push({office,error:error.message||'Request failed',ok:false});}
+        }
+        const successes=results.filter(x=>x.ok);
+        const failures=results.filter(x=>!x.ok);
+        message.textContent='Completed: '+successes.length+' sent successfully; '+failures.length+' failed.'+
+          (successes.length?' Successful: '+successes.map(x=>x.email).join(', ')+'.':'')+
+          (failures.length?' Failed: '+failures.map(x=>x.office+' ('+x.error+')').join('; '):'');
+      }finally{button.disabled=false;}
+    });
     populateCredentialOfficeSelect();
+    populateBulkOfficeChecklist();
 
     async function loadSupabaseRegistrations() {
       if (!executiveAccessToken) return;
