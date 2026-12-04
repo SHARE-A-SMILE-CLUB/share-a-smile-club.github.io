@@ -1921,7 +1921,9 @@ function doPost(e) {
       { officeId:'OFF-07', position:'Publicity Officer', name:'Caleb Mbata Orobo', regNo:'ED/ART/1670/24', phone:'0115940377', memberId:'SAS/2026/003', resourceReq:'Publicity Plan, Official Media Records & Executive Device' },
       { officeId:'OFF-08', position:'Projects Coordinator', name:'Damaris Molyne Akinyi', regNo:'ED/ART/1460/24', phone:'0706846072', memberId:'SAS/2026/007', resourceReq:'Projects Register, Workplans & Executive Device' },
       { officeId:'OFF-09', position:'Welfare Coordinator', name:'Faith Kwamboka Matongo', regNo:'ED/ART/1593/24', phone:'0714388618', memberId:'SAS/2026/014', resourceReq:'Welfare Register, Support Records & Executive Device' },
-      { officeId:'OFF-10', position:'Partnership Coordinator', name:'Rose Khaemba', regNo:'ED/ART/0931/24', phone:'0798872049', memberId:'SAS/2026/043', resourceReq:'Partnership Register, Contacts & Executive Device' }
+      { officeId:'OFF-10', position:'Partnership Coordinator', name:'Rose Khaemba', regNo:'ED/ART/0931/24', phone:'0798872049', memberId:'SAS/2026/043', resourceReq:'Partnership Register, Contacts & Executive Device' },
+      { officeId:'OFF-11', position:'Ordinary Members Representative', name:'Maria Juma', regNo:'', phone:'', memberId:'', resourceReq:'Ordinary Members Representation & Feedback Register' },
+      { officeId:'OFF-12', position:'Director of Community Outreach', name:'Joycaren Njogu', regNo:'', phone:'', memberId:'', resourceReq:'Community Outreach Plans & Engagement Records' }
     ];
 
     // 2. CLUB PATRON (SAS/2026/000) + ALL 60 FOUNDING MEMBERS (SAS/2026/001 - SAS/2026/060)
@@ -3271,11 +3273,11 @@ function doPost(e) {
       const params = new URLSearchParams(window.location.hash.replace(/^#/, ''));
       const token = params.get('access_token');
       const type = params.get('type');
-      if (type !== 'recovery' || !token) return;
+      if ((type !== 'recovery' && type !== 'invite') || !token) return;
       const panel = document.getElementById('chair-password-recovery-panel');
       if (panel) panel.style.display = 'flex';
       const message = document.getElementById('chair-recovery-message');
-      if (message) message.textContent = 'Enter and confirm your new password.';
+      if (message) message.textContent = type === 'invite' ? 'Welcome. Create and confirm your private Executive Portal password.' : 'Enter and confirm your new password.';
       document.getElementById('chair-password-recovery-form')?.addEventListener('submit', async function (event) {
         event.preventDefault();
         const password = document.getElementById('chair-new-password').value;
