@@ -1643,10 +1643,11 @@
 
           <div id="chair-office-credentials" class="hidden" style="background:var(--cream);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;">
             <h3 style="font-size:1rem;color:var(--forest);margin:0 0 6px;">Executive Office PIN Management</h3>
-            <p style="font-size:.8rem;color:var(--muted);margin:0 0 12px;">Select an office to generate or reset its private 12-digit PIN. Share the PIN directly with that officer. A reset immediately replaces the previous PIN.</p>
+            <p style="font-size:.8rem;color:var(--muted);margin:0 0 12px;">Select any of the 11 non-Chairperson executive offices, generate or reset its private 12-digit PIN, then share it privately through WhatsApp. A reset immediately replaces the previous PIN.</p>
             <form id="issue-office-password-form" style="display:grid;grid-template-columns:1fr;gap:10px;">
               <div><label class="field-label" for="credential-office-select">Executive office</label><select id="credential-office-select" class="field-select" required></select></div>
-              <div><button id="issue-office-password-btn" type="submit" class="btn btn-forest" style="width:100%;">Generate / Reset Office PIN</button><div id="office-credential-message" role="status" aria-live="polite" style="font-size:.82rem;margin-top:8px;white-space:pre-wrap;"></div></div>
+              <div><label class="field-label" for="credential-officer-email">Officer's Supabase account email</label><input id="credential-officer-email" type="email" class="field-input" placeholder="Enter officer's email address" required /></div>
+              <div><button id="issue-office-password-btn" type="submit" class="btn btn-forest" style="width:100%;">Generate / Reset Office PIN</button><button id="share-office-pin-whatsapp" type="button" class="btn btn-outline-forest hidden" style="width:100%;margin-top:8px;" onclick="shareLatestOfficePinOnWhatsApp()">Share PIN through WhatsApp</button><div id="office-credential-message" role="status" aria-live="polite" style="font-size:.82rem;margin-top:8px;white-space:pre-wrap;"></div></div>
             </form>
           </div>
           <div class="portal-tabs">
@@ -2790,17 +2791,44 @@ function doPost(e) {
     }
     document.getElementById('portal-office-select').addEventListener('change',updateExecutiveLoginFields);
 
+    let latestIssuedOfficePin = null;
+    const KNOWN_EXECUTIVE_EMAILS = {
+      'Ordinary Members Representative':'jumamaria004@gmail.com',
+      'Publicity Officer':'mbatacaleb56@gmail.com',
+      'Director of Community Outreach':'joycaren@gmail.com',
+      'Secretary General':'immanuelmesocho@gmail.com',
+      'Welfare Coordinator':'matongofaith599@gmail.com',
+      'Organising Secretary':'ebenezerkip12@gmail.com'
+    };
     function populateCredentialOfficeSelect() {
       const select=document.getElementById('credential-office-select');
       if(!select)return;
-      const offices=['Ordinary Members Representative','Publicity Officer','Director of Community Outreach','Secretary General','Welfare Coordinator','Organising Secretary'];
-      select.innerHTML=offices.map(o=>'<option value="'+escapeHtml(o)+'">'+escapeHtml(o)+'</option>').join('');
+      const offices=EXECUTIVE_OFFICERS.filter(o=>!o.isChairperson);
+      select.innerHTML=offices.map(o=>'<option value="'+escapeHtml(o.position)+'">'+escapeHtml(o.position)+' — '+escapeHtml(o.name)+'</option>').join('');
+      updateCredentialOfficerEmail();
     }
-    async function requestExecutiveOfficePin(office){
-      const response=await fetch(SUPABASE_URL+'/functions/v1/issue-office-pin',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken},body:JSON.stringify({office})});
+    function updateCredentialOfficerEmail(){
+      const office=document.getElementById('credential-office-select')?.value;
+      const email=document.getElementById('credential-officer-email');
+      if(email)email.value=KNOWN_EXECUTIVE_EMAILS[office]||'';
+      latestIssuedOfficePin=null;
+      document.getElementById('share-office-pin-whatsapp')?.classList.add('hidden');
+    }
+    document.getElementById('credential-office-select')?.addEventListener('change',updateCredentialOfficerEmail);
+    async function requestExecutiveOfficePin(office,email){
+      const response=await fetch(SUPABASE_URL+'/functions/v1/issue-office-pin',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken},body:JSON.stringify({office,email})});
       const result=await response.json().catch(()=>({}));
       if(!response.ok||!result.success)throw new Error(result.error||'Could not issue the office PIN.');
       return result;
+    }
+    function shareLatestOfficePinOnWhatsApp(){
+      if(!latestIssuedOfficePin)return;
+      const record=EXECUTIVE_OFFICERS.find(o=>o.position===latestIssuedOfficePin.office);
+      const phone=String(record?.phone||'').replace(/\\D/g,'');
+      const internationalPhone=phone?(phone.startsWith('0')?'254'+phone.slice(1):phone):'';
+      const message='SHARE A SMILE CHARITY CLUB — EXECUTIVE OFFICE ACCESS\\n\\nDear '+latestIssuedOfficePin.name+',\\nYour office PIN has been created by the Chairperson.\\nOffice: '+latestIssuedOfficePin.office+'\\nYour 12-digit PIN: '+latestIssuedOfficePin.pin+'\\n\\nVisit https://share-a-smile-club.github.io/ and select your office under Executive Portal. Keep this PIN private and do not forward it. If you receive a replacement PIN, the previous one will stop working.';
+      const url='https://wa.me/'+internationalPhone+'?text='+encodeURIComponent(message);
+      window.open(url,'_blank','noopener');
     }
     document.getElementById('issue-office-password-form').addEventListener('submit',async function(e){
       e.preventDefault();
@@ -2808,11 +2836,17 @@ function doPost(e) {
       const message=document.getElementById('office-credential-message');
       const button=document.getElementById('issue-office-password-btn');
       const office=document.getElementById('credential-office-select').value;
+      const email=document.getElementById('credential-officer-email').value.trim();
+      if(!email){message.textContent='Enter the officer’s Supabase account email address.';return;}
       if(!confirm('Generate or reset the PIN for '+office+'? Any previous PIN for this office will stop working.'))return;
-      button.disabled=true;message.textContent='Generating a secure PIN…';
+      button.disabled=true;
+      document.getElementById('share-office-pin-whatsapp').classList.add('hidden');
+      message.textContent='Generating a secure PIN…';
       try{
-        const result=await requestExecutiveOfficePin(office);
-        message.textContent='PIN issued for '+result.name+' — '+result.office+'\\n\\nNEW PIN: '+result.pin+'\\n\\nCopy it now and share it privately with the officer. It will not be displayed again.';
+        const result=await requestExecutiveOfficePin(office,email);
+        latestIssuedOfficePin={office:result.office,name:result.name,pin:result.pin};
+        message.textContent='PIN issued for '+result.name+' — '+result.office+'\\n\\nNEW PIN: '+result.pin+'\\n\\nClick “Share PIN through WhatsApp” to send it. The PIN will not be displayed again after you leave this page.';
+        document.getElementById('share-office-pin-whatsapp').classList.remove('hidden');
       }catch(error){message.textContent=error.message||'PIN issuance failed.';}
       finally{button.disabled=false;}
     });
