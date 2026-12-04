@@ -2812,7 +2812,7 @@ function doPost(e) {
     }
     document.getElementById('credential-office-select')?.addEventListener('change',updateCredentialOfficerEmail);
     async function requestExecutiveOfficePin(office){
-      const response=await fetch(SUPABASE_URL+'/functions/v1/issue-office-pin',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken},body:JSON.stringify({office,email})});
+      const response=await fetch(SUPABASE_URL+'/functions/v1/issue-office-pin',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken},body:JSON.stringify({office})});
       const result=await response.json().catch(()=>({}));
       if(!response.ok||!result.success)throw new Error(result.error||'Could not issue the office PIN.');
       return result;
@@ -2837,7 +2837,7 @@ function doPost(e) {
       document.getElementById('share-office-pin-whatsapp').classList.add('hidden');
       message.textContent='Generating a secure PIN…';
       try{
-        const result=await requestExecutiveOfficePin(office,email);
+        const result=await requestExecutiveOfficePin(office);
         latestIssuedOfficePin={office:result.office,name:result.name,pin:result.pin};
         message.textContent='PIN issued for '+result.name+' — '+result.office+'\\n\\nNEW PIN: '+result.pin+'\\n\\nClick “Share PIN through WhatsApp” to send it. The PIN will not be displayed again after you leave this page.';
         document.getElementById('share-office-pin-whatsapp').classList.remove('hidden');
