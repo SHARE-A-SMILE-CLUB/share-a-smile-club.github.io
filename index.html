@@ -2731,21 +2731,32 @@ function doPost(e) {
     document.getElementById('portal-office-select').addEventListener('change', updateOfficeResourcePrompt);
 
     function openExecutivePortalModal() {
-      populateOfficeSelect();
-      updateExecutiveLoginFields();
-      document.getElementById('portal-office-select').dispatchEvent(new Event('change'));
-      document.getElementById('portal-login-error').classList.add('hidden');
-      if (activeExecutiveSession) {
-        document.getElementById('portal-login-screen').classList.add('hidden');
-        document.getElementById('portal-dashboard-screen').classList.remove('hidden');
-        applyRoleBasedPortalVisibility();
-        renderAlertsFeed();
-        renderPortalMembersTable();
-      } else {
-        document.getElementById('portal-login-screen').classList.remove('hidden');
-        document.getElementById('portal-dashboard-screen').classList.add('hidden');
-      }
+      // Show the portal immediately so a setup/rendering issue cannot make the button appear dead.
       openModal('executive-portal-modal');
+      try {
+        populateOfficeSelect();
+        updateExecutiveLoginFields();
+        const officeSelect = document.getElementById('portal-office-select');
+        if (officeSelect) officeSelect.dispatchEvent(new Event('change'));
+        document.getElementById('portal-login-error')?.classList.add('hidden');
+        if (activeExecutiveSession) {
+          document.getElementById('portal-login-screen')?.classList.add('hidden');
+          document.getElementById('portal-dashboard-screen')?.classList.remove('hidden');
+          applyRoleBasedPortalVisibility();
+          renderAlertsFeed();
+          renderPortalMembersTable();
+        } else {
+          document.getElementById('portal-login-screen')?.classList.remove('hidden');
+          document.getElementById('portal-dashboard-screen')?.classList.add('hidden');
+        }
+      } catch (error) {
+        console.error('Executive Portal opening error:', error);
+        const errorBox = document.getElementById('portal-login-error');
+        if (errorBox) {
+          errorBox.textContent = 'The portal opened, but some information could not load. Please refresh the page and try again.';
+          errorBox.classList.remove('hidden');
+        }
+      }
     }
 
     function applyRoleBasedPortalVisibility() {
