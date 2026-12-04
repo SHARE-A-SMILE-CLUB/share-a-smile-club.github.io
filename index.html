@@ -3131,7 +3131,21 @@ function doPost(e) {
         'Donations Coordinator':['Coordinate donation drives and donor engagement','Maintain donor register and donation acknowledgements','Track pledges, receipts and fundraising reports']
       };
       const offices=activeExecutiveSession.isChairperson?EXECUTIVE_OFFICERS:EXECUTIVE_OFFICERS.filter(o=>o.officeId===activeExecutiveSession.officeId);
-      container.innerHTML=offices.map(off=>{
+      const retreatNotice = `
+        <section id="executive-retreat-notice" role="status" aria-label="Upcoming executive retreat announcement" style="background:linear-gradient(135deg,#114232,#1c6047);color:#fff;border:2px solid #d97706;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 8px 22px rgba(17,66,50,.16);">
+          <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px;">
+            <span style="font-size:1.35rem;" aria-hidden="true">🔔</span>
+            <span style="font-size:.72rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#f9d58a;">Executive Notice • Upcoming Retreat</span>
+          </div>
+          <h3 style="font-size:1.18rem;font-weight:900;margin:0 0 8px;color:#fff;">Share A Smile Executive Retreat</h3>
+          <p style="font-size:.9rem;line-height:1.6;margin:0 0 10px;color:#fff;">All executive members are notified of the upcoming retreat at <strong>Menengai Crater</strong> on <strong>23 January 2027</strong>.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <span style="background:#fff;color:#114232;border-radius:999px;padding:7px 12px;font-size:.84rem;font-weight:900;">Contribution: KSh 1,000</span>
+            <span style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 12px;font-size:.82rem;font-weight:800;color:#fff;">Lipa mdogomdogo accepted</span>
+          </div>
+          <p style="font-size:.76rem;line-height:1.5;margin:10px 0 0;color:#f8ead0;">Members may pay in instalments. Please retain payment confirmation and coordinate payment arrangements with the Treasurer.</p>
+        </section>`;
+      container.innerHTML=retreatNotice + offices.map(off=>{
         const items=String(off.resourceReq||'No resources specified').split(/,|&/).map(x=>x.trim()).filter(Boolean);
         const duties=guides[off.position]||['Perform duties assigned under the Club constitution and approved executive resolutions'];
         return `<section style="background:var(--white);border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin-bottom:14px;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px;"><strong style="color:var(--forest);">${escapeHtml(off.position)} — Office Workspace</strong><span class="badge badge-forest">${escapeHtml(off.name)}</span></div><h5 style="font-size:.86rem;color:var(--forest);margin:8px 0;">Key responsibilities</h5><ul style="padding-left:20px;display:grid;gap:6px;font-size:.83rem;">${duties.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul><h5 style="font-size:.86rem;color:var(--forest);margin:14px 0 7px;">Office records and resources</h5><ul style="padding-left:20px;display:grid;gap:6px;font-size:.83rem;">${items.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></section>`;
