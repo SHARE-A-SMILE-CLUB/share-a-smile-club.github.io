@@ -1657,12 +1657,24 @@
             <button type="button" class="portal-tab-btn" data-tab="register" onclick="switchPortalTab('register')">
               <span>Private Register Lookup &amp; Management</span>
             </button>
+            <button type="button" class="portal-tab-btn" data-tab="resources" onclick="switchPortalTab('resources')">
+              <span>My Office Resources</span>
+            </button>
             <button type="button" class="portal-tab-btn" data-tab="cloud" onclick="switchPortalTab('cloud')">
               <span>Cloud Auto-Sync Setup</span>
             </button>
             <button type="button" id="chairperson-branding-tab-btn" class="portal-tab-btn hidden" data-tab="branding" onclick="switchPortalTab('branding')">
               <span>Club Branding &amp; Logo</span>
             </button>
+          </div>
+
+          <!-- OFFICE-SPECIFIC RESOURCES -->
+          <div id="portal-pane-resources" class="hidden">
+            <div style="margin-bottom:16px;">
+              <h4 style="font-size:1rem;font-weight:800;color:var(--forest);">Office Resource Allocation</h4>
+              <p style="font-size:.8rem;color:var(--muted);">The resources listed here are assigned to the authenticated office. Use this checklist to confirm the records, registers and equipment available for your duties.</p>
+            </div>
+            <div id="office-resources-content"></div>
           </div>
 
           <!-- TAB 1: NEW REGISTRATION ALERTS INBOX -->
@@ -2914,6 +2926,7 @@ function doPost(e) {
         if(document.getElementById('portal-office-pin'))document.getElementById('portal-office-pin').value='';
         document.getElementById('active-officer-banner').textContent=`${activeExecutiveSession.position} • ${activeExecutiveSession.name} — authenticated office session`;
         document.getElementById('portal-login-screen').classList.add('hidden');document.getElementById('portal-dashboard-screen').classList.remove('hidden');
+        renderOfficeResources();
         applyRoleBasedPortalVisibility();switchPortalTab('register');document.getElementById('cloud-url-input').value=localStorage.getItem(KEYS.CLOUD_URL)||'';renderAlertsFeed();
         if(executiveAccessToken){await loadSupabaseRegistrations();}else renderPortalMembersTable();
         syncFromCloudEndpoint(false);showToast(`Welcome, ${activeExecutiveSession.position} ${activeExecutiveSession.name}.`);
@@ -2932,12 +2945,39 @@ function doPost(e) {
       updateExecutiveLoginFields();showToast('Executive office session securely locked.');
     }
 
+    function renderOfficeResources() {
+      const container = document.getElementById('office-resources-content');
+      if (!container || !activeExecutiveSession) return;
+      const offices = activeExecutiveSession.isChairperson
+        ? EXECUTIVE_OFFICERS
+        : EXECUTIVE_OFFICERS.filter(o => o.officeId === activeExecutiveSession.officeId);
+      container.innerHTML = offices.map(off => {
+        const items = String(off.resourceReq || 'No resources specified')
+          .split(/,|&/)
+          .map(item => item.trim())
+          .filter(Boolean);
+        return `
+          <section style="background:var(--white);border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin-bottom:12px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px;">
+              <strong style="color:var(--forest);">${escapeHtml(off.position)}</strong>
+              <span class="badge badge-forest">${escapeHtml(off.name)}</span>
+            </div>
+            <p style="font-size:.8rem;color:var(--muted);margin-bottom:10px;">Required resources for this office:</p>
+            <ul style="padding-left:20px;display:grid;gap:7px;color:var(--ink);font-size:.84rem;">
+              ${items.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+            </ul>
+          </section>
+        `;
+      }).join('') || '<p style="color:var(--muted);">No office resources are configured yet.</p>';
+    }
+
     function switchPortalTab(tabKey) {
+      if (tabKey === 'resources') renderOfficeResources();
       if (tabKey === 'branding' && (!activeExecutiveSession || !activeExecutiveSession.isChairperson)) {
         showToast('Restricted to The Chair only.');
         return;
       }
-      const panes = ['alerts', 'register', 'cloud', 'branding'];
+      const panes = ['alerts', 'register', 'resources', 'cloud', 'branding'];
       panes.forEach(key => {
         const paneEl = document.getElementById(`portal-pane-${key}`);
         if (paneEl) paneEl.classList.toggle('hidden', key !== tabKey);
