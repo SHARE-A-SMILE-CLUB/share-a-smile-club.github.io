@@ -3056,12 +3056,15 @@ function doPost(e) {
       const button=document.getElementById('change-office-pin-submit');
       if(!activeExecutiveSession||activeExecutiveSession.isChairperson||!executiveAccessToken){message.textContent='PIN changes are available to non-Chairperson officers only.';return;}
       if(current.length<4||current.length>32){message.textContent='Enter your current PIN.';return;}
-      if(next.length<4||next.length>32){message.textContent='New PIN must be 4–32 characters.';return;}
+      if(next.length<4||next.length>32||/\\s/.test(next)){message.textContent='New PIN must be 4–32 characters with no spaces.';return;}
       if(next!==confirmPin){message.textContent='The new PIN entries do not match.';return;}
       if(next===current){message.textContent='Choose a different PIN.';return;}
       button.disabled=true;button.textContent='Updating PIN…';message.textContent='';
       try{
-        const response=await fetch(SUPABASE_URL+'/auth/v1/user',{method:'PUT',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken},body:JSON.stringify({password:next})});
+        const verifyResponse=await fetch(SUPABASE_URL+'/functions/v1/login-office-pin',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({office:activeExecutiveSession.position,pin:current})});
+        const verified=await verifyResponse.json().catch(()=>({}));
+        if(!verifyResponse.ok||!verified.access_token)throw new Error('Your current PIN is incorrect. Enter the PIN you use to sign in.');
+        const response=await fetch(SUPABASE_URL+'/auth/v1/user',{method:'PUT',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+verified.access_token},body:JSON.stringify({password:next})});
         const result=await response.json().catch(()=>({}));
         if(!response.ok)throw new Error(result.msg||result.message||result.error_description||'Could not update your PIN.');
         message.textContent='PIN changed successfully. Use the new PIN the next time you sign in.';this.reset();
