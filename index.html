@@ -3055,7 +3055,75 @@ function doPost(e) {
     let executiveAccessToken = null;
     let supabaseRegistrationRows = [];
     let executivePresenceTimer = null;
+    let executiveSessionId = null;
     let chairRegistrationRefreshTimer = null;
+    async function recordExecutiveActivity(activity, details='') {
+      if(!executiveAccessToken||!activeExecutiveSession?.authUserId)return;
+      try{
+        await fetch(`${SUPABASE_URL}/rest/v1/executive_activity_log`,{
+          method:'POST',
+          headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`,Prefer:'return=minimal'},
+          body:JSON.stringify({session_id:executiveSessionId,user_id:activeExecutiveSession.authUserId,office:activeExecutiveSession.position,activity:String(activity||'Portal activity').slice(0,160),details:String(details||'').slice(0,1000)})
+        });
+      }catch(error){}
+    }
+    async function startExecutiveAuditSession(authUserId) {
+      executiveSessionId=null;
+      try{
+        await fetch(`${SUPABASE_URL}/rest/v1/executive_office_sessions?user_id=eq.${encodeURIComponent(authUserId)}&ended_at=is.null`,{
+          method:'PATCH',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`,Prefer:'return=minimal'},
+          body:JSON.stringify({ended_at:new Date().toISOString()})
+        });
+        const response=await fetch(`${SUPABASE_URL}/rest/v1/executive_office_sessions`,{
+          method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`,Prefer:'return=representation'},
+          body:JSON.stringify({user_id:authUserId,office:activeExecutiveSession.position})
+        });
+        const rows=await response.json().catch(()=>[]);
+        if(response.ok&&Array.isArray(rows)&&rows[0]?.id)executiveSessionId=rows[0].id;
+      }catch(error){}
+      await recordExecutiveActivity('Signed in to executive portal','Office session started');
+    }
+    async function heartbeatExecutiveAuditSession() {
+      if(!executiveSessionId||!executiveAccessToken)return;
+      try{
+        await fetch(`${SUPABASE_URL}/rest/v1/executive_office_sessions?id=eq.${encodeURIComponent(executiveSessionId)}`,{
+          method:'PATCH',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`,Prefer:'return=minimal'},
+          body:JSON.stringify({last_seen:new Date().toISOString()})
+        });
+      }catch(error){}
+    }
+    async function loadChairExecutiveAudit() {
+      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return;
+      const sessionsNode=document.getElementById('chair-executive-sessions');
+      const activityNode=document.getElementById('chair-executive-activity');
+      if(!sessionsNode||!activityNode)return;
+      sessionsNode.innerHTML='<p style="font-size:.8rem;color:var(--muted);">Loading executive office records…</p>';
+      activityNode.innerHTML='';
+      try{
+        const [sr,ar]=await Promise.all([
+          fetch(`${SUPABASE_URL}/rest/v1/executive_office_sessions?select=id,user_id,office,started_at,last_seen,ended_at&order=started_at.desc&limit=150`,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`}}),
+          fetch(`${SUPABASE_URL}/rest/v1/executive_activity_log?select=id,user_id,office,activity,details,occurred_at&order=occurred_at.desc&limit=200`,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`}})
+        ]);
+        const sessions=await sr.json().catch(()=>[]),activities=await ar.json().catch(()=>[]);
+        if(!sr.ok)throw new Error(sessions.message||'Could not load office sessions');
+        if(!ar.ok)throw new Error(activities.message||'Could not load activity history');
+        const names={};(EXECUTIVE_OFFICERS||[]).forEach(o=>{names[o.position]=o.name;});
+        const fmt=d=>d?new Date(d).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Nairobi'}):'—';
+        const duration=(start,end)=>{
+          const ms=Math.max(0,new Date(end||Date.now()).getTime()-new Date(start).getTime());
+          const mins=Math.floor(ms/60000),days=Math.floor(mins/1440),hours=Math.floor((mins%1440)/60),m=mins%60;
+          return days?days+'d '+hours+'h '+m+'m':hours?hours+'h '+m+'m':m+'m';
+        };
+        sessionsNode.innerHTML=sessions.length?'<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.76rem;min-width:650px;"><thead><tr><th style="text-align:left;padding:8px;">Executive / Office</th><th style="text-align:left;padding:8px;">Signed in</th><th style="text-align:left;padding:8px;">Time in portal</th><th style="text-align:left;padding:8px;">Status</th></tr></thead><tbody>'+sessions.map(s=>{
+          const live=!s.ended_at&&(Date.now()-new Date(s.last_seen).getTime()<120000);
+          const end=s.ended_at||s.last_seen;
+          return '<tr style="border-top:1px solid var(--border);"><td style="padding:8px;"><strong>'+escapeHtml(names[s.office]||'Executive')+'</strong><br>'+escapeHtml(s.office)+'</td><td style="padding:8px;">'+fmt(s.started_at)+'</td><td style="padding:8px;font-weight:800;">'+duration(s.started_at,end)+'</td><td style="padding:8px;">'+(live?'<span class="badge badge-forest">Active now</span>':s.ended_at?'Signed out':'Connection ended / last seen')+'</td></tr>';
+        }).join('')+'</tbody></table></div>':'<p style="font-size:.8rem;color:var(--muted);">No recorded office sessions yet. New sessions will appear after executives sign in.</p>';
+        activityNode.innerHTML=activities.length?'<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.76rem;min-width:650px;"><thead><tr><th style="text-align:left;padding:8px;">Date &amp; time</th><th style="text-align:left;padding:8px;">Executive</th><th style="text-align:left;padding:8px;">Activity</th><th style="text-align:left;padding:8px;">Details</th></tr></thead><tbody>'+activities.map(a=>'<tr style="border-top:1px solid var(--border);"><td style="padding:8px;white-space:nowrap;">'+fmt(a.occurred_at)+'</td><td style="padding:8px;">'+escapeHtml(names[a.office]||'Executive')+'<br><small>'+escapeHtml(a.office)+'</small></td><td style="padding:8px;font-weight:700;">'+escapeHtml(a.activity)+'</td><td style="padding:8px;">'+escapeHtml(a.details||'—')+'</td></tr>').join('')+'</tbody></table></div>':'<p style="font-size:.8rem;color:var(--muted);">No recorded activities yet. Portal actions will be listed here.</p>';
+      }catch(error){
+        sessionsNode.innerHTML='<p style="font-size:.8rem;color:#9a3412;">Audit records could not be loaded: '+escapeHtml(error.message||'Please retry.')+'</p>';
+      }
+    }
     async function refreshExecutivePresence() {
       if(!executiveAccessToken)return;
       const cutoff=new Date(Date.now()-120000).toISOString();
@@ -3076,11 +3144,13 @@ function doPost(e) {
         const response=await fetch(`${SUPABASE_URL}/rest/v1/executive_presence`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`,Prefer:'resolution=merge-duplicates'},body:JSON.stringify({user_id:activeExecutiveSession.authUserId,office:activeExecutiveSession.position,last_seen:new Date().toISOString()})});
         if(!response.ok)throw new Error('Presence update failed');
       }catch(error){}
+      await heartbeatExecutiveAuditSession();
       await refreshExecutivePresence();
     }
-    function startExecutivePresence(authUserId) {
+    async function startExecutivePresence(authUserId) {
       if(executivePresenceTimer)clearInterval(executivePresenceTimer);
       if(activeExecutiveSession)activeExecutiveSession.authUserId=authUserId;
+      await startExecutiveAuditSession(authUserId);
       sendExecutivePresence();
       executivePresenceTimer=setInterval(sendExecutivePresence,60000);
     }
@@ -3088,6 +3158,11 @@ function doPost(e) {
       if(executivePresenceTimer)clearInterval(executivePresenceTimer);
       executivePresenceTimer=null;
       const userId=activeExecutiveSession?.authUserId;
+      if(token&&executiveSessionId){
+        await recordExecutiveActivity('Signed out of executive portal','Office session ended');
+        await fetch(`${SUPABASE_URL}/rest/v1/executive_office_sessions?id=eq.${encodeURIComponent(executiveSessionId)}`,{method:'PATCH',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${token}`,Prefer:'return=minimal'},body:JSON.stringify({ended_at:new Date().toISOString(),last_seen:new Date().toISOString()})}).catch(()=>{});
+      }
+      executiveSessionId=null;
       if(token&&userId)await fetch(`${SUPABASE_URL}/rest/v1/executive_presence?user_id=eq.${encodeURIComponent(userId)}`,{method:'DELETE',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${token}`}}).catch(()=>{});
     }
 
@@ -3202,6 +3277,7 @@ function doPost(e) {
           throw new Error(detail);
         }
         await loadSupabaseRegistrations();
+        await recordExecutiveActivity('Approved member registration',registrationNo);
         showToast(`Approved ${registrationNo}. It should now appear in public paid-member verification.`);
       } catch (error) {
         if (button) { button.disabled = false; button.textContent = 'Approve'; }
@@ -3242,13 +3318,14 @@ function doPost(e) {
         const profiles=await pr.json().catch(()=>[]);
         if(!pr.ok||!profiles.some(p=>p.office===officer.position&&p.active===true))throw new Error('Your account is signed in, but it is not yet linked to an active profile for the selected office. Contact the Chairperson to complete the executive account link.');
         executiveAccessToken=authToken;activeExecutiveSession=officer;
-        startExecutivePresence(auth.user.id);
+        await startExecutivePresence(auth.user.id);
         document.getElementById('portal-auth-password').value='';
         if(document.getElementById('portal-office-pin'))document.getElementById('portal-office-pin').value='';
         document.getElementById('active-officer-banner').textContent=`${activeExecutiveSession.position} • ${activeExecutiveSession.name} — authenticated office session`;
         document.getElementById('executive-portal-modal').classList.add('executive-fullscreen');
         document.getElementById('portal-login-screen').classList.add('hidden');document.getElementById('portal-dashboard-screen').classList.remove('hidden');
         renderOfficeResources();
+        if(activeExecutiveSession.isChairperson)await loadChairExecutiveAudit();
         await refreshExecutivePassportStatus();
         applyRoleBasedPortalVisibility();switchPortalTab(executivePassportUploaded ? 'register' : 'resources');document.getElementById('cloud-url-input').value=localStorage.getItem(KEYS.CLOUD_URL)||'';renderAlertsFeed();
         if(executiveAccessToken){await loadSupabaseRegistrations();startChairRegistrationPolling();}else renderPortalMembersTable();
@@ -3337,7 +3414,16 @@ function doPost(e) {
           <p id="executive-online-offices" style="font-size:.78rem;color:var(--muted);margin-top:6px;">Checking active executive offices…</p>
           <p style="font-size:.68rem;color:var(--muted);margin-top:5px;">Updates automatically. An executive is counted as active while their portal checks in within the last 2 minutes.</p>
         </section>`;
-      container.innerHTML=calendarCard + retreatNotice + presenceCard + offices.map(off=>{
+      const chairAuditCard = activeExecutiveSession.isChairperson ? `
+        <section style="background:#fff;border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow-sm);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div><div style="font-size:.72rem;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;">Chairperson oversight</div><h4 style="font-size:1rem;color:var(--forest);">Executive Office Attendance &amp; Activity Audit</h4><p style="font-size:.76rem;color:var(--muted);">See portal session durations and the actions recorded by each executive.</p></div>
+            <button type="button" class="btn btn-outline-forest" style="padding:8px 12px;" onclick="loadChairExecutiveAudit()">↻ Refresh records</button>
+          </div>
+          <h5 style="font-size:.86rem;color:var(--forest);margin:14px 0 8px;">Time spent in the Executive Portal</h5><div id="chair-executive-sessions"><p style="font-size:.8rem;color:var(--muted);">Loading session records…</p></div>
+          <h5 style="font-size:.86rem;color:var(--forest);margin:18px 0 8px;">Activities carried out</h5><div id="chair-executive-activity"><p style="font-size:.8rem;color:var(--muted);">Loading activity history…</p></div>
+        </section>` : '';
+      container.innerHTML=calendarCard + retreatNotice + presenceCard + chairAuditCard + offices.map(off=>{
         const items=String(off.resourceReq||'No resources specified').split(/,|&/).map(x=>x.trim()).filter(Boolean);
         const duties=guides[off.position]||['Perform duties assigned under the Club constitution and approved executive resolutions'];
         return `<section style="background:var(--white);border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin-bottom:14px;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px;"><strong style="color:var(--forest);">${escapeHtml(off.position)} — Office Workspace</strong><span class="badge badge-forest">${escapeHtml(off.name)}</span></div><h5 style="font-size:.86rem;color:var(--forest);margin:8px 0;">Key responsibilities</h5><ul style="padding-left:20px;display:grid;gap:6px;font-size:.83rem;">${duties.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul><h5 style="font-size:.86rem;color:var(--forest);margin:14px 0 7px;">Office records and resources</h5><ul style="padding-left:20px;display:grid;gap:6px;font-size:.83rem;">${items.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></section>`;
@@ -3484,7 +3570,7 @@ function doPost(e) {
       button.disabled=true;status.textContent=editId?'Saving calendar changes…':'Adding activity…';
       try {
         await executiveCalendarApi(editId?'PATCH':'POST',payload,editId?'?id=eq.'+encodeURIComponent(editId):'');
-        resetExecutiveCalendarForm();await loadExecutiveCalendar();status.textContent='Calendar activity saved successfully.';
+        resetExecutiveCalendarForm();await loadExecutiveCalendar();await recordExecutiveActivity(editId?'Updated club calendar activity':'Added club calendar activity',payload.title);status.textContent='Calendar activity saved successfully.';
       } catch(error) {status.textContent='Could not save activity: '+error.message;}
       finally {button.disabled=false;}
     }
@@ -3596,13 +3682,13 @@ function doPost(e) {
       event.preventDefault();const amount=Number(document.getElementById('finance-amount').value);
       if(!(amount>0)){showToast('Enter an amount greater than zero.');return;}
       const payload={transaction_date:document.getElementById('finance-date').value,entry_type:document.getElementById('finance-type').value,category:document.getElementById('finance-category').value,description:document.getElementById('finance-description').value.trim(),reference:document.getElementById('finance-reference').value.trim()||null,amount};
-      try{await financeApi('finance_ledger_entries','POST',payload);event.target.reset();document.getElementById('finance-date').value=new Date().toLocaleDateString('en-CA');await loadTreasuryFinance();showToast('Ledger entry saved.');}catch(error){showToast('Could not save entry: '+error.message);}
+      try{await financeApi('finance_ledger_entries','POST',payload);await recordExecutiveActivity('Saved finance ledger entry',payload.entry_type+' • '+payload.category+' • KSh '+payload.amount);event.target.reset();document.getElementById('finance-date').value=new Date().toLocaleDateString('en-CA');await loadTreasuryFinance();showToast('Ledger entry saved.');}catch(error){showToast('Could not save entry: '+error.message);}
     }
     async function saveFinanceBudget(event) {
       event.preventDefault();const start=document.getElementById('finance-budget-start').value,end=document.getElementById('finance-budget-end').value,amount=Number(document.getElementById('finance-budget-amount').value);
       if(end<start||amount<0){showToast('Check the budget dates and amount.');return;}
       const payload={budget_name:document.getElementById('finance-budget-name').value.trim(),category:document.getElementById('finance-budget-category').value.trim(),period_start:start,period_end:end,planned_amount:amount,notes:document.getElementById('finance-budget-notes').value.trim()||null};
-      try{await financeApi('finance_budgets','POST',payload);event.target.reset();await loadTreasuryFinance();showToast('Budget saved.');}catch(error){showToast('Could not save budget: '+error.message);}
+      try{await financeApi('finance_budgets','POST',payload);await recordExecutiveActivity('Created finance budget',payload.budget_name+' • KSh '+payload.planned_amount);event.target.reset();await loadTreasuryFinance();showToast('Budget saved.');}catch(error){showToast('Could not save budget: '+error.message);}
     }
     async function deleteFinanceLedgerEntry(id) {
       if(!confirm('Delete this ledger entry? This cannot be undone.'))return;
@@ -4125,6 +4211,15 @@ function doPost(e) {
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
     }
+
+    // Record named workspace controls used by an authenticated executive; never capture typed values.
+    document.addEventListener('click',function(event){
+      if(!activeExecutiveSession||!executiveAccessToken)return;
+      const button=event.target?.closest?.('#office-resources-content button');
+      if(!button||button.disabled||button.id==='calendar-save-btn')return;
+      const label=(button.innerText||button.getAttribute('aria-label')||'Workspace control').replace(/\\s+/g,' ').trim().slice(0,140);
+      if(label)recordExecutiveActivity('Used office workspace control',label);
+    },true);
 
     // MEMBER PASSWORD RECOVERY
     const MEMBER_RECOVERY_REDIRECT = window.location.origin + window.location.pathname;
