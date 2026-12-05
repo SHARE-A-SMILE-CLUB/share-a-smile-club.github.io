@@ -6,6 +6,13 @@
   <title>Share a Smile Charity Club • Laikipia University</title>
   <meta name="description" content="Share A Smile Charity Club at Laikipia University brings people together through compassion, community service and positive change." />
   <link rel="canonical" href="https://share-a-smile-club.github.io/" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#114232" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Share A Smile" />
+  <link rel="apple-touch-icon" href="/assets/share-a-smile-emblem.svg" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Share A Smile Charity Club" />
   <meta property="og:title" content="Share A Smile Charity Club • Laikipia University" />
@@ -1218,6 +1225,24 @@
       -webkit-overflow-scrolling: touch;
     }
 
+    /* Installable club app prompt */
+    .pwa-install-card {
+      position: fixed; right: 18px; bottom: 18px; z-index: 15000;
+      width: min(360px, calc(100vw - 28px)); padding: 16px;
+      border: 1px solid var(--gold-border); border-radius: 18px;
+      background: rgba(255,255,255,.98); box-shadow: 0 18px 48px rgba(11,45,34,.22);
+      display: none; gap: 12px; align-items: center;
+    }
+    .pwa-install-card.visible { display: flex; }
+    .pwa-install-icon { width: 48px; height: 48px; border-radius: 12px; flex: 0 0 48px; }
+    .pwa-install-copy { min-width: 0; flex: 1; }
+    .pwa-install-copy strong { display:block; color:var(--forest); font-size:.9rem; }
+    .pwa-install-copy span { display:block; color:var(--muted); font-size:.75rem; line-height:1.4; }
+    .pwa-install-actions { display:flex; gap:6px; align-items:center; }
+    .pwa-install-actions button { border:0; cursor:pointer; font:inherit; }
+    .pwa-install-button { background:var(--forest); color:#fff; padding:9px 12px; border-radius:10px; font-size:.78rem; font-weight:800; }
+    .pwa-dismiss { background:transparent; color:var(--muted); padding:6px; font-size:1.1rem; }
+    @media (max-width:480px) { .pwa-install-card { right:10px; bottom:10px; } }
 
 </style>
 </head>
@@ -2135,6 +2160,18 @@ function doPost(e) {
 
   <!-- Toast Notification -->
   <div id="toast-banner" class="toast hidden"></div>
+
+  <aside id="pwa-install-card" class="pwa-install-card" aria-label="Install Share A Smile app">
+    <img class="pwa-install-icon" src="/assets/share-a-smile-emblem.svg" alt="" />
+    <div class="pwa-install-copy">
+      <strong>Get the Share A Smile App</strong>
+      <span id="pwa-install-help">Install the club app for quick access to membership and executive services.</span>
+    </div>
+    <div class="pwa-install-actions">
+      <button id="pwa-install-button" class="pwa-install-button" type="button">Install</button>
+      <button id="pwa-install-dismiss" class="pwa-dismiss" type="button" aria-label="Dismiss install prompt">×</button>
+    </div>
+  </aside>
 
   <!-- =========================================================================
        APPLICATION JAVASCRIPT
@@ -4136,6 +4173,53 @@ function doPost(e) {
       });
       if (message) message.textContent = 'Time remaining to register and make a difference!';
     }
+
+    // INSTALLABLE SHARE A SMILE CLUB APP (PWA)
+    let deferredInstallPrompt = null;
+    const pwaInstallCard = document.getElementById('pwa-install-card');
+    const pwaInstallButton = document.getElementById('pwa-install-button');
+    const pwaInstallHelp = document.getElementById('pwa-install-help');
+    const isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isAppleMobile = /iphone|ipad|ipod/i.test(window.navigator.userAgent) && !window.MSStream;
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function (error) {
+          console.warn('App offline support could not be registered:', error);
+        });
+      });
+    }
+    if (!isStandaloneApp && pwaInstallCard && !sessionStorage.getItem('sas-pwa-dismissed')) {
+      if (isAppleMobile) {
+        pwaInstallCard.classList.add('visible');
+        pwaInstallHelp.textContent = 'On iPhone/iPad, tap Share, then choose “Add to Home Screen”.';
+        pwaInstallButton.textContent = 'How to install';
+        pwaInstallButton.addEventListener('click', function () {
+          pwaInstallHelp.textContent = 'Open the browser Share menu and select “Add to Home Screen”, then tap Add.';
+        });
+      }
+    }
+    window.addEventListener('beforeinstallprompt', function (event) {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      if (!isStandaloneApp && pwaInstallCard && !sessionStorage.getItem('sas-pwa-dismissed')) {
+        pwaInstallCard.classList.add('visible');
+      }
+    });
+    pwaInstallButton?.addEventListener('click', async function () {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      pwaInstallCard?.classList.remove('visible');
+    });
+    document.getElementById('pwa-install-dismiss')?.addEventListener('click', function () {
+      pwaInstallCard?.classList.remove('visible');
+      sessionStorage.setItem('sas-pwa-dismissed', '1');
+    });
+    window.addEventListener('appinstalled', function () {
+      pwaInstallCard?.classList.remove('visible');
+      showToast('Share A Smile app installed successfully.');
+    });
 
     // INITIALIZE ON LOAD
     window.addEventListener('DOMContentLoaded', function () {
