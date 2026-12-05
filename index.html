@@ -122,6 +122,32 @@
       border-image: linear-gradient(90deg, #114232 0 34%, #D97706 34% 67%, #be2637 67% 100%) 1;
     }
 
+    /* Visible Christmas corner decorations */
+    .festive-corner-decor {
+      position: fixed;
+      bottom: 16px;
+      z-index: 8;
+      pointer-events: none;
+      font-size: clamp(48px, 6vw, 82px);
+      line-height: 1;
+      filter: drop-shadow(0 5px 8px rgba(0,0,0,.22));
+      animation: festive-float 3.5s ease-in-out infinite;
+    }
+    .festive-santa { left: 16px; }
+    .festive-tree { right: 16px; animation-delay: 1.2s; }
+    @keyframes festive-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+    @media (max-width: 700px) {
+      .festive-corner-decor { bottom: 10px; font-size: 48px; }
+      .festive-santa { left: 8px; }
+      .festive-tree { right: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .festive-corner-decor { animation: none; }
+    }
+
     /* A calm, uplifting canvas inspired by compassion, growth and togetherness. */
     @media (max-width: 700px) {
       .site-header { top: 92px; }
@@ -1297,6 +1323,8 @@
 </style>
 </head>
 <body>
+  <div class="festive-corner-decor festive-santa" aria-hidden="true">🎅</div>
+  <div class="festive-corner-decor festive-tree" aria-hidden="true">🎄</div>
   <!-- =========================================================================
        SHARED OFFICIAL EMBLEM & FULL LOCKUP SVG DEFINITIONS
        Golden sun halo with 7 rays, smiling coral-red heart, two green leaves,
