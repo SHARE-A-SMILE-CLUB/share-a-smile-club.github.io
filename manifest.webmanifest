@@ -1,0 +1,23 @@
+{
+  "name": "Share A Smile Charity Club",
+  "short_name": "Share A Smile",
+  "description": "The official Share A Smile Charity Club app for Laikipia University members and executives.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#FAF8F5",
+  "theme_color": "#114232",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/assets/share-a-smile-emblem.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
