@@ -1553,7 +1553,7 @@
           </div>
 
           <div style="margin-top: 18px;">
-            <button type="submit" id="reg-submit-btn" class="btn btn-forest" style="width: 100%;">Submit Registration &amp; Generate Digital Pass</button>
+            <button type="submit" id="reg-submit-btn" class="btn btn-forest" style="width: 100%;">Submit Registration for Chairperson Approval</button>
           </div>
         </form>
       </div>
@@ -1592,7 +1592,7 @@
           </div>
           <div class="step-item">
             <span class="step-num">3</span>
-            <div>Tap <strong>Send Receipt to Chairperson WhatsApp (0769529801)</strong> on your confirmation card so the Executive Portal syncs your pass across devices.</div>
+            <div>Your registration request is sent directly to the Chairperson’s website portal. You do not need to send a receipt through WhatsApp. Keep your M-Pesa confirmation message in case the Treasurer or Chairperson needs to verify the payment.</div>
           </div>
         </div>
       </div>
@@ -1975,6 +1975,7 @@
               </form>
             </div>
 
+            <div id="chair-pending-summary" style="background:var(--cream);border:1px solid var(--gold-border);border-radius:12px;padding:12px;margin-bottom:12px;"><strong>Website Registration Requests</strong><div id="chair-pending-count" style="font-size:.8rem;color:var(--muted);">Pending requests will appear here.</div><button type="button" onclick="loadSupabaseRegistrations()" class="btn btn-outline-forest" style="margin-top:8px;padding:7px 12px;font-size:.78rem;">Refresh Requests</button></div>
             <div class="portal-table-wrap">
               <table class="portal-table">
                 <thead>
@@ -2730,25 +2731,9 @@ function doPost(e) {
         }
         const refNote = mpesaRef ? ` • Ref: ${mpesaRef}` : '';
 
-        const savedMember = upsertMemberRecord({
-          preferredId: nextId,
-          name,
-          phone,
-          regNo: regno,
-          role: 'Registered Member',
-          cohort: `${year} • ${faculty} • KSH 100 via Treasurer Lewis Ogachi${refNote}`
-        });
-
-        pushRegistrationAlert(savedMember, 'Website Registration Form');
-        sendAjaxEmailNotification(savedMember, mpesaRef);
-        pushMemberToCloudEndpoint(savedMember);
-
         form.reset();
         refreshRegistryCounters();
-        showVerificationModal(
-          [savedMember],
-          `Your registration has been received and saved online. Welcome ${savedMember.name}! Assigned ID ${savedMember.id}. Membership verification and payment confirmation are subject to approval by The Chairperson. Tap below to send your receipt to Chairperson WhatsApp (0769529801) or print your pass.`
-        );
+        showToast('Your registration request '+nextId+' has been sent to the Chairperson Portal for payment verification and approval. No WhatsApp receipt is required.');
       } catch (error) {
         console.error('Supabase registration error:', error);
         showToast(`Registration was not saved: ${error.message || 'Please try again.'}`);
@@ -3019,6 +3004,7 @@ function doPost(e) {
     let executiveAccessToken = null;
     let supabaseRegistrationRows = [];
     let executivePresenceTimer = null;
+    let chairRegistrationRefreshTimer = null;
     async function refreshExecutivePresence() {
       if(!executiveAccessToken)return;
       const cutoff=new Date(Date.now()-120000).toISOString();
@@ -3136,6 +3122,13 @@ function doPost(e) {
       const rows = await res.json().catch(()=>[]);
       if (!res.ok) throw new Error(rows.message || rows.details || rows.hint || 'Could not load registrations. Check the members SELECT policy.');
       supabaseRegistrationRows = Array.isArray(rows) ? rows : []; renderPortalMembersTable();
+      const pendingCount=supabaseRegistrationRows.filter(m=>String(m.payment_status||'').toLowerCase()==='pending').length;
+      const countNode=document.getElementById('chair-pending-count');
+      if(countNode)countNode.textContent=pendingCount+' registration request(s) awaiting review.';
+    }
+    function startChairRegistrationPolling(){
+      if(chairRegistrationRefreshTimer)clearInterval(chairRegistrationRefreshTimer);
+      if(activeExecutiveSession?.isChairperson)chairRegistrationRefreshTimer=setInterval(()=>{if(activeExecutiveSession?.isChairperson&&executiveAccessToken)loadSupabaseRegistrations().catch(()=>{});},30000);
     }
     async function chairpersonApproveRegistration(registrationNo) {
       if (!activeExecutiveSession?.isChairperson || !executiveAccessToken) {
@@ -3202,7 +3195,7 @@ function doPost(e) {
         renderOfficeResources();
         await refreshExecutivePassportStatus();
         applyRoleBasedPortalVisibility();switchPortalTab(executivePassportUploaded ? 'register' : 'resources');document.getElementById('cloud-url-input').value=localStorage.getItem(KEYS.CLOUD_URL)||'';renderAlertsFeed();
-        if(executiveAccessToken){await loadSupabaseRegistrations();}else renderPortalMembersTable();
+        if(executiveAccessToken){await loadSupabaseRegistrations();startChairRegistrationPolling();}else renderPortalMembersTable();
         syncFromCloudEndpoint(false);showToast(`Welcome, ${activeExecutiveSession.position} ${activeExecutiveSession.name}.`);
       } catch(error) {
         if(authToken)await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${authToken}`}}).catch(()=>{});
@@ -3211,7 +3204,7 @@ function doPost(e) {
     });
 
     async function logoutExecutivePortal() {
-      const token=executiveAccessToken;await stopExecutivePresence(token);executiveAccessToken=null;executivePassportUploaded=false;supabaseRegistrationRows=[];activeExecutiveSession=null;
+      const token=executiveAccessToken;if(chairRegistrationRefreshTimer){clearInterval(chairRegistrationRefreshTimer);chairRegistrationRefreshTimer=null;}await stopExecutivePresence(token);executiveAccessToken=null;executivePassportUploaded=false;supabaseRegistrationRows=[];activeExecutiveSession=null;
       if(token)await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${token}`}}).catch(()=>{});
       document.getElementById('executive-portal-modal').classList.remove('executive-fullscreen');
       document.getElementById('portal-dashboard-screen').classList.add('hidden');document.getElementById('portal-login-screen').classList.remove('hidden');document.getElementById('portal-login-form').reset();
