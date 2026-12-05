@@ -116,6 +116,19 @@
         linear-gradient(135deg, #f8eddb 0%, #f2e5df 48%, #e5eee7 100%);
     }
 
+    /* Soft floral wallpaper across the page: cheerful flowers, kept subtle behind content. */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.34;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='190' viewBox='0 0 190 190'%3E%3Cg fill='none' stroke='%23d97706' stroke-width='2'%3E%3Cpath d='M45 28 C31 13 15 28 30 43 C15 58 31 73 45 58 C59 73 75 58 60 43 C75 28 59 13 45 28Z' fill='%23f7d9a8' fill-opacity='.48'/%3E%3Ccircle cx='45' cy='43' r='6' fill='%23d97706'/%3E%3Cpath d='M145 112 C132 97 116 112 130 127 C116 142 132 157 145 142 C159 157 175 142 160 127 C175 112 159 97 145 112Z' fill='%23f4cbd0' fill-opacity='.55' stroke='%23be5262'/%3E%3Ccircle cx='145' cy='127' r='6' fill='%23d97706' stroke='none'/%3E%3Cpath d='M93 170 q-10 -14 -22 -4 q12 10 22 4 q10 -14 22 -4 q-12 10 -22 4Z' fill='%2395b99b' fill-opacity='.6' stroke='%23114232'/%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 190px 190px;
+    }
+
     /* Decorative festive border accents on the main page canvas. */
     body {
       border-top: 8px solid transparent;
