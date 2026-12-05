@@ -2972,6 +2972,41 @@ function doPost(e) {
 
     let executiveAccessToken = null;
     let supabaseRegistrationRows = [];
+    let executivePresenceTimer = null;
+    async function refreshExecutivePresence() {
+      if(!executiveAccessToken)return;
+      const cutoff=new Date(Date.now()-120000).toISOString();
+      try{
+        const response=await fetch(`${SUPABASE_URL}/rest/v1/executive_presence?select=user_id,office,last_seen&last_seen=gte.${encodeURIComponent(cutoff)}`,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`}});
+        const rows=await response.json().catch(()=>[]);
+        if(!response.ok)throw new Error(rows.message||'Presence count unavailable');
+        const active=Array.isArray(rows)?rows:[];
+        const countNode=document.getElementById('executive-online-count');
+        const officesNode=document.getElementById('executive-online-offices');
+        if(countNode)countNode.textContent=String(new Set(active.map(x=>x.user_id)).size);
+        if(officesNode)officesNode.textContent=active.length?Array.from(new Set(active.map(x=>x.office))).join(' • '):'No other executive office activity detected yet.';
+      }catch(error){const n=document.getElementById('executive-online-offices');if(n)n.textContent='Live office count is temporarily unavailable.';}
+    }
+    async function sendExecutivePresence() {
+      if(!executiveAccessToken||!activeExecutiveSession?.authUserId)return;
+      try{
+        const response=await fetch(`${SUPABASE_URL}/rest/v1/executive_presence`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`,Prefer:'resolution=merge-duplicates'},body:JSON.stringify({user_id:activeExecutiveSession.authUserId,office:activeExecutiveSession.position,last_seen:new Date().toISOString()})});
+        if(!response.ok)throw new Error('Presence update failed');
+      }catch(error){}
+      await refreshExecutivePresence();
+    }
+    function startExecutivePresence(authUserId) {
+      if(executivePresenceTimer)clearInterval(executivePresenceTimer);
+      if(activeExecutiveSession)activeExecutiveSession.authUserId=authUserId;
+      sendExecutivePresence();
+      executivePresenceTimer=setInterval(sendExecutivePresence,60000);
+    }
+    async function stopExecutivePresence(token) {
+      if(executivePresenceTimer)clearInterval(executivePresenceTimer);
+      executivePresenceTimer=null;
+      const userId=activeExecutiveSession?.authUserId;
+      if(token&&userId)await fetch(`${SUPABASE_URL}/rest/v1/executive_presence?user_id=eq.${encodeURIComponent(userId)}`,{method:'DELETE',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${token}`}}).catch(()=>{});
+    }
 
     // Chairperson uses Supabase email/password; other offices use a Chairperson-issued PIN.
     function updateExecutiveLoginFields() {
@@ -3051,7 +3086,7 @@ function doPost(e) {
 
     async function loadSupabaseRegistrations() {
       if (!executiveAccessToken) return;
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/members?select=registration_no,full_name,student_id,email,phone,mpesa_code,payment_status,created_at,chair_approved&order=created_at.desc`, {headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`}});
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/members?select=registration_no,full_name,student_id,email,phone,mpesa_code,payment_status,created_at,chair_approved,treasurer_approved&order=created_at.desc`, {headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`}});
       const rows = await res.json().catch(()=>[]);
       if (!res.ok) throw new Error(rows.message || rows.details || rows.hint || 'Could not load registrations. Check the members SELECT policy.');
       supabaseRegistrationRows = Array.isArray(rows) ? rows : []; renderPortalMembersTable();
@@ -3112,6 +3147,7 @@ function doPost(e) {
         const profiles=await pr.json().catch(()=>[]);
         if(!pr.ok||!profiles.some(p=>p.office===officer.position&&p.active===true))throw new Error('Your account is signed in, but it is not yet linked to an active profile for the selected office. Contact the Chairperson to complete the executive account link.');
         executiveAccessToken=authToken;activeExecutiveSession=officer;
+        startExecutivePresence(auth.user.id);
         document.getElementById('portal-auth-password').value='';
         if(document.getElementById('portal-office-pin'))document.getElementById('portal-office-pin').value='';
         document.getElementById('active-officer-banner').textContent=`${activeExecutiveSession.position} • ${activeExecutiveSession.name} — authenticated office session`;
@@ -3129,7 +3165,7 @@ function doPost(e) {
     });
 
     async function logoutExecutivePortal() {
-      const token=executiveAccessToken;executiveAccessToken=null;executivePassportUploaded=false;supabaseRegistrationRows=[];activeExecutiveSession=null;
+      const token=executiveAccessToken;await stopExecutivePresence(token);executiveAccessToken=null;executivePassportUploaded=false;supabaseRegistrationRows=[];activeExecutiveSession=null;
       if(token)await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${token}`}}).catch(()=>{});
       document.getElementById('executive-portal-modal').classList.remove('executive-fullscreen');
       document.getElementById('portal-dashboard-screen').classList.add('hidden');document.getElementById('portal-login-screen').classList.remove('hidden');document.getElementById('portal-login-form').reset();
@@ -3171,7 +3207,16 @@ function doPost(e) {
           </div>
           <p style="font-size:.76rem;line-height:1.5;margin:10px 0 0;color:#f8ead0;">Members may pay in instalments. Please retain payment confirmation and coordinate payment arrangements with the Treasurer.</p>
         </section>`;
-      container.innerHTML=retreatNotice + offices.map(off=>{
+      const presenceCard = `
+        <section id="executive-presence-card" style="background:#fff;border:1.5px solid var(--forest-border);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow-sm);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div><div style="font-size:.72rem;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;">Executive office activity</div><div style="font-size:.9rem;font-weight:700;color:var(--forest);">Executives currently signed in</div></div>
+            <div id="executive-online-count" style="font-size:2rem;font-weight:900;color:var(--forest);font-variant-numeric:tabular-nums;">—</div>
+          </div>
+          <p id="executive-online-offices" style="font-size:.78rem;color:var(--muted);margin-top:6px;">Checking active executive offices…</p>
+          <p style="font-size:.68rem;color:var(--muted);margin-top:5px;">Updates automatically. An executive is counted as active while their portal checks in within the last 2 minutes.</p>
+        </section>`;
+      container.innerHTML=retreatNotice + presenceCard + offices.map(off=>{
         const items=String(off.resourceReq||'No resources specified').split(/,|&/).map(x=>x.trim()).filter(Boolean);
         const duties=guides[off.position]||['Perform duties assigned under the Club constitution and approved executive resolutions'];
         return `<section style="background:var(--white);border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin-bottom:14px;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px;"><strong style="color:var(--forest);">${escapeHtml(off.position)} — Office Workspace</strong><span class="badge badge-forest">${escapeHtml(off.name)}</span></div><h5 style="font-size:.86rem;color:var(--forest);margin:8px 0;">Key responsibilities</h5><ul style="padding-left:20px;display:grid;gap:6px;font-size:.83rem;">${duties.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul><h5 style="font-size:.86rem;color:var(--forest);margin:14px 0 7px;">Office records and resources</h5><ul style="padding-left:20px;display:grid;gap:6px;font-size:.83rem;">${items.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></section>`;
@@ -3540,16 +3585,22 @@ function doPost(e) {
     function renderPortalMembersTable() {
       const tbody=document.getElementById('portal-members-tbody');if(!tbody)return;
       const q=(document.getElementById('portal-member-search')?.value||'').trim().toLowerCase();
-      if(activeExecutiveSession?.isChairperson&&executiveAccessToken){
-        const rows=supabaseRegistrationRows.filter(m=>!q||[m.registration_no,m.full_name,m.student_id,m.email,m.phone,m.mpesa_code,m.payment_status].some(v=>String(v||'').toLowerCase().includes(q)));
-        tbody.innerHTML=rows.map(m=>{
-          const status=String(m.payment_status||'pending').toLowerCase();
-          const decision=status==='approved'?'<span class="badge badge-forest">Approved</span>':status==='rejected'?'<span class="badge badge-gold">Rejected</span>':`<button type="button" onclick="chairpersonApproveRegistration('${escapeHtml(m.registration_no)}')" class="btn btn-forest" style="padding:7px 10px;font-size:.76rem;">Approve</button>`;
-          return `<tr><td style="font-family:monospace;font-weight:800;color:var(--forest);">${escapeHtml(m.registration_no||'')}</td><td style="font-weight:700;">${escapeHtml(m.full_name||'')}<br><small>${escapeHtml(m.email||'')}</small></td><td>${escapeHtml(m.phone||'')}</td><td>${escapeHtml(m.student_id||'—')}</td><td>${decision}</td><td><span class="badge badge-gold">${escapeHtml(status)}</span><br><small>M-Pesa: ${escapeHtml(m.mpesa_code||'—')}</small></td></tr>`;
-        }).join('')||'<tr><td colspan="6">No registration submissions found yet.</td></tr>';return;
-      }
-      const members=getMembers().filter(m=>!q||[m.id,m.name,m.phone,m.regNo,m.role].some(v=>String(v||'').toLowerCase().includes(q)));
-      tbody.innerHTML=members.map(m=>`<tr><td style="font-family:monospace;font-weight:800;color:var(--forest);">${escapeHtml(m.id)}</td><td style="font-weight:700;">${escapeHtml(m.name)}</td><td style="font-family:monospace;">${escapeHtml(m.phone)}</td><td>${escapeHtml(m.regNo||'—')}</td><td><span class="badge ${m.role==='Registered Member'?'badge-forest':'badge-gold'}">${escapeHtml(m.role)}</span></td><td><div style="display:flex;gap:6px;"><button type="button" onclick="selectVerifiedById('${escapeHtml(m.id)}')" class="chip-btn">Pass</button><button type="button" onclick="copyMemberSyncLinkById('${escapeHtml(m.id)}')" class="chip-btn">Link</button></div></td></tr>`).join('');
+      const isChair=Boolean(activeExecutiveSession?.isChairperson);
+      const uniqueRows=new Map();
+      supabaseRegistrationRows.forEach(m=>{
+        const key=String(m.registration_no||'').trim().toUpperCase()||String(m.email||'').trim().toLowerCase()||[m.full_name,m.student_id].join('|').toLowerCase();
+        if(key&&!uniqueRows.has(key))uniqueRows.set(key,m);
+      });
+      const rows=Array.from(uniqueRows.values()).filter(m=>{
+        const paid=String(m.payment_status||'').toLowerCase()==='approved'&&m.chair_approved===true&&m.treasurer_approved===true;
+        if(!isChair&&!paid)return false;
+        return !q||[m.registration_no,m.full_name,m.student_id,m.email,m.phone,m.mpesa_code,m.payment_status].some(v=>String(v||'').toLowerCase().includes(q));
+      });
+      tbody.innerHTML=rows.map(m=>{
+        const status=String(m.payment_status||'pending').toLowerCase();
+        const decision=status==='approved'?'<span class="badge badge-forest">Paid & approved</span>':status==='rejected'?'<span class="badge badge-gold">Rejected</span>':`<button type="button" onclick="chairpersonApproveRegistration('${escapeHtml(m.registration_no)}')" class="btn btn-forest" style="padding:7px 10px;font-size:.76rem;">Approve</button>`;
+        return `<tr><td style="font-family:monospace;font-weight:800;color:var(--forest);">${escapeHtml(m.registration_no||'')}</td><td style="font-weight:700;">${escapeHtml(m.full_name||'')}<br><small>${escapeHtml(m.email||'')}</small></td><td>${escapeHtml(m.phone||'')}</td><td>${escapeHtml(m.student_id||'—')}</td><td>${decision}</td><td><span class="badge badge-gold">${escapeHtml(status)}</span><br><small>M-Pesa: ${escapeHtml(m.mpesa_code||'—')}</small></td></tr>`;
+      }).join('')||'<tr><td colspan="6">No paid member registrations found.</td></tr>';
     }
 
     function togglePortalAddMemberForm(forceState) {
