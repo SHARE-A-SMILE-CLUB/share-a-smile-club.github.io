@@ -3028,6 +3028,19 @@ function doPost(e) {
       }
     }
 
+    // Reliable Executive Portal trigger: handle desktop, mobile and footer buttons
+    // before inline handlers, so every entry point opens the same portal.
+    window.openExecutivePortalModal = openExecutivePortalModal;
+    document.addEventListener('click', function (event) {
+      const trigger = event.target && event.target.closest
+        ? event.target.closest('button[onclick*="openExecutivePortalModal"]')
+        : null;
+      if (!trigger) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      openExecutivePortalModal();
+    }, true);
+
     function applyRoleBasedPortalVisibility() {
       const isChair = Boolean(activeExecutiveSession && activeExecutiveSession.isChairperson);
       const brandTabBtn = document.getElementById('chairperson-branding-tab-btn');
