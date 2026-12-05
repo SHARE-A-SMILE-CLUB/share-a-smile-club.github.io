@@ -1062,6 +1062,28 @@
     }
 
     /* Executive Portal Tabs & Cards */
+    .leadership-nav-menu { position:relative; }
+    .leadership-nav-menu > summary, .mobile-leadership-menu > summary { cursor:pointer; list-style:none; }
+    .leadership-nav-menu > summary::-webkit-details-marker,
+    .mobile-leadership-menu > summary::-webkit-details-marker { display:none; }
+    .leadership-nav-dropdown {
+      position:absolute; top:calc(100% + 12px); left:0; z-index:120;
+      width:290px; max-height:70vh; overflow:auto; padding:10px;
+      background:#fff; border:1px solid var(--border); border-radius:14px;
+      box-shadow:var(--shadow-md); display:grid; gap:2px;
+    }
+    .leadership-nav-dropdown > span, .mobile-leadership-list > span {
+      padding:8px 10px; color:var(--gold); font-size:.72rem; font-weight:900;
+      text-transform:uppercase; letter-spacing:.06em;
+    }
+    .leadership-nav-dropdown a {
+      padding:8px 10px; border-radius:8px; color:var(--forest);
+      font-size:.78rem; font-weight:700; text-decoration:none;
+    }
+    .leadership-nav-dropdown a:hover { background:var(--forest-soft); }
+    .mobile-leadership-menu { width:100%; }
+    .mobile-leadership-list { padding:6px 12px 10px; background:#fff; border-radius:10px; }
+    .mobile-leadership-list p { margin:0; padding:6px 0; color:var(--forest); font-size:.8rem; border-bottom:1px solid var(--border); }
     .portal-tabs {
       display: flex;
       flex-wrap: wrap;
@@ -1371,7 +1393,26 @@
         <a href="#values">Our Values</a>
         <a href="#register">Register (KSH 100)</a>
         <a href="#verify">Verify Membership</a>
-        <a href="#leadership">Club Leadership</a>
+        <details class="leadership-nav-menu">
+          <summary>Club Leadership</summary>
+          <div class="leadership-nav-dropdown">
+            <span>2026/2027 Executive Team</span>
+            <a href="#values">Chairperson — Rooney David Ogongo</a>
+            <a href="#values">Vice Chairperson — Ivy Bundi</a>
+            <a href="#values">Secretary General — Immanuel Mesocho</a>
+            <a href="#values">Assistant Secretary — Sylvia Osore</a>
+            <a href="#values">Treasurer — Lewis Ogachi</a>
+            <a href="#values">Organising Secretary — Ebenezer Kiprutoh</a>
+            <a href="#values">Publicity Officer — Caleb Mbata Orobo</a>
+            <a href="#values">Projects Coordinator — Damaris Molyne Akinyi</a>
+            <a href="#values">Welfare Coordinator — Faith Kwamboka Matongo</a>
+            <a href="#values">Partnership Coordinator — Rose Khaemba</a>
+            <a href="#values">Ordinary Members Representative — Maria Juma</a>
+            <a href="#values">Director of Community Outreach — Joycaren Njogu</a>
+            <a href="#values">Donations Coordinator — Joshua Mark</a>
+            <a href="#values">Advisor — Okello Zablon</a>
+          </div>
+        </details>
       </nav>
 
       <div class="nav-actions">
@@ -1395,7 +1436,26 @@
         <a href="#values" class="mob-link">Our Five Core Values</a>
         <a href="#register" class="mob-link">Member Registration (KSH 100)</a>
         <a href="#verify" class="mob-link">Private Membership Verification</a>
-        <a href="#leadership" class="mob-link">2026/2027 Club Leadership</a>
+        <details class="mobile-leadership-menu">
+          <summary class="mob-link">2026/2027 Club Leadership</summary>
+          <div class="mobile-leadership-list">
+            <span>Executive Team</span>
+            <p>Chairperson — Rooney David Ogongo</p>
+            <p>Vice Chairperson — Ivy Bundi</p>
+            <p>Secretary General — Immanuel Mesocho</p>
+            <p>Assistant Secretary — Sylvia Osore</p>
+            <p>Treasurer — Lewis Ogachi</p>
+            <p>Organising Secretary — Ebenezer Kiprutoh</p>
+            <p>Publicity Officer — Caleb Mbata Orobo</p>
+            <p>Projects Coordinator — Damaris Molyne Akinyi</p>
+            <p>Welfare Coordinator — Faith Kwamboka Matongo</p>
+            <p>Partnership Coordinator — Rose Khaemba</p>
+            <p>Ordinary Members Representative — Maria Juma</p>
+            <p>Director of Community Outreach — Joycaren Njogu</p>
+            <p>Donations Coordinator — Joshua Mark</p>
+            <p>Advisor — Okello Zablon</p>
+          </div>
+        </details>
       </div>
       <div class="mobile-drawer-actions">
         <a href="#verify" onclick="closeMobileDrawer();" class="btn btn-outline-forest">Verify Status</a>
@@ -1700,22 +1760,7 @@
     </div>
   </section>
 
-  <!-- =========================================================================
-       OFFICIAL 2026/2027 CLUB LEADERSHIP SECTION
-       ========================================================================= -->
-  <section id="leadership" class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="badge badge-gold">2026/2027 Academic Year Governance</span>
-        <h2 class="section-title">Club Patron &amp; Chairperson</h2>
-        <p class="section-sub">
-          Club leadership and oversight at Laikipia University.
-        </p>
-      </div>
-
-      <div id="leadership-cards-grid" class="leaders-grid"></div>
-    </div>
-  </section>
+  <!-- Executive names are kept in the navigation menu, not displayed as a public page section. -->
 
 
 
