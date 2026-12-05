@@ -3296,7 +3296,7 @@ function doPost(e) {
               <div style="padding:12px;border-radius:10px;background:#f0f3f8;"><small>Current balance</small><div id="finance-net-balance" style="font-size:1.1rem;font-weight:900;">KSh 0.00</div></div>
             </div>
             <section style="border:1.5px solid var(--gold-border);border-radius:12px;padding:13px;margin:0 0 16px;background:#fffdf8;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><div><h4 style="color:var(--forest);font-weight:900;">Membership Payment Receipts</h4><p id="membership-receipt-count" style="font-size:.78rem;color:var(--muted);">Loading issued receipts…</p></div><button type="button" class="btn btn-outline-forest" style="padding:8px 11px;font-size:.78rem;" onclick="downloadFinanceReport('receipts')">Download Receipt Register (CSV)</button></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><div><h4 style="color:var(--forest);font-weight:900;">Membership Payment Receipts</h4><p id="membership-receipt-count" style="font-size:.78rem;color:var(--muted);">Loading issued receipts…</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" id="generate-membership-receipts-btn" class="btn btn-forest" style="padding:8px 11px;font-size:.78rem;" onclick="generateMembershipReceipts()">Generate Receipts</button><button type="button" class="btn btn-outline-forest" style="padding:8px 11px;font-size:.78rem;" onclick="downloadFinanceReport('receipts')">Download Receipt Register (CSV)</button></div></div>
               <div style="overflow-x:auto;margin-top:10px;"><table class="portal-table" style="min-width:700px;width:100%;"><thead><tr><th>Receipt No.</th><th>Member</th><th>Registration</th><th>M-Pesa Code</th><th>Amount</th><th>Action</th></tr></thead><tbody id="membership-receipt-rows"><tr><td colspan="6">Loading receipts…</td></tr></tbody></table></div>
               <p style="font-size:.72rem;color:var(--muted);margin-top:8px;">Receipts are generated only after both Chairperson and Treasurer approval. Duplicate member records are consolidated to one receipt per member.</p>
             </section>
@@ -3554,6 +3554,27 @@ function doPost(e) {
       if(op==='/'&&b===0){document.getElementById('finance-calc-result').textContent='Cannot divide by zero.';return;}
       const value=op==='+'?a+b:op==='-'?a-b:op==='*'?a*b:a/b;
       document.getElementById('finance-calc-result').textContent='Result: '+financeMoney(value);
+    }
+    async function generateMembershipReceipts(){
+      const button=document.getElementById('generate-membership-receipts-btn');
+      const status=document.getElementById('membership-receipt-count');
+      if(!executiveAccessToken){showToast('Please sign in again.');return;}
+      if(!activeExecutiveSession||!['Treasurer','Chairperson'].includes(activeExecutiveSession.position)){showToast('Only the Treasurer or Chairperson can generate receipts.');return;}
+      if(button){button.disabled=true;button.textContent='Generating…';}
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/generate_missing_membership_receipts',{
+          method:'POST',
+          headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,'Content-Type':'application/json'},
+          body:'{}'
+        });
+        const data=await response.json().catch(()=>null);
+        if(!response.ok)throw new Error(data?.message||data?.details||'Receipt generation failed (HTTP '+response.status+').');
+        await loadTreasuryFinance();
+        const count=Number(data||0);
+        if(status)status.textContent=count+' new receipt(s) generated. '+membershipReceiptRows.length+' total receipt(s) on file.';
+        showToast(count?count+' new membership receipt(s) generated.':'No missing receipts. All eligible members already have receipts.');
+      }catch(error){if(status)status.textContent='Could not generate receipts: '+error.message;showToast('Receipt generation failed.');}
+      finally{if(button){button.disabled=false;button.textContent='Generate Receipts';}}
     }
     function printMembershipReceipt(id){
       const r=membershipReceiptRows.find(x=>x.id===id);if(!r){showToast('Receipt not found. Refresh the finance records.');return;}
