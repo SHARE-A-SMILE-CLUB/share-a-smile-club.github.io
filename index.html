@@ -3227,6 +3227,10 @@ function doPost(e) {
           const ar=await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({email,password})});
           auth=await ar.json().catch(()=>({}));
           if(!ar.ok||!auth.access_token||!auth.user?.id)throw new Error(auth.msg||auth.message||'Chairperson sign-in failed. Check the email and password.');
+        }else if(officer.position==='Advisor'){
+          const ar=await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({email:'okellozablon23@gmail.com',password:pin})});
+          auth=await ar.json().catch(()=>({}));
+          if(!ar.ok||!auth.access_token||!auth.user?.id)throw new Error(auth.msg||auth.message||'Advisor PIN verification failed. Ask the Chairperson to issue or reset your PIN.');
         }else{
           const pr=await fetch(SUPABASE_URL+'/functions/v1/login-office-pin',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({office:officer.position,pin})});
           const pinResult=await pr.json().catch(()=>({}));
