@@ -1014,50 +1014,51 @@
       }
     }
 
-    /* Share A Smile mission palette: calm evergreen, welcoming ivory and compassionate coral */
+    /* One consistent club palette: forest green, warm gold, cream and white */
     #executive-portal-modal {
-      --forest: #174B43;
-      --forest-dark: #103A34;
-      --forest-soft: #E7F1EC;
-      --forest-border: #C6DCD2;
-      --gold: #D97868;
-      --gold-bright: #F2B6A8;
-      --gold-border: #F0C9BF;
-      --cream: #FFF7F1;
+      --forest: #114232;
+      --forest-dark: #0B2D22;
+      --forest-soft: rgba(17, 66, 50, 0.08);
+      --forest-border: rgba(17, 66, 50, 0.22);
+      --gold: #D97706;
+      --gold-bright: #F59E0B;
+      --gold-soft: rgba(217, 119, 6, 0.11);
+      --gold-border: rgba(217, 119, 6, 0.34);
+      --cream: #FAF8F5;
       --white: #FFFFFF;
-      --border: #E8DCD5;
-      --muted: #68766F;
-      --shadow-sm: 0 3px 12px rgba(23,75,67,.08);
-      --shadow-md: 0 8px 24px rgba(23,75,67,.13);
+      --border: #E4DDD0;
+      --muted: #4B5E56;
+      --shadow-sm: 0 4px 14px rgba(17,66,50,.06);
+      --shadow-md: 0 12px 28px rgba(17,66,50,.10);
     }
     #executive-portal-modal .modal-header {
-      background: linear-gradient(115deg,#123F38 0%,#1B6254 68%,#267563 100%);
-      border-bottom: 3px solid #D97868;
+      background: linear-gradient(115deg,var(--forest-dark) 0%,var(--forest) 100%);
+      border-bottom: 3px solid var(--gold);
     }
     #executive-portal-modal .modal-body {
-      background-color: #FFF9F5;
-      background-image: radial-gradient(circle at 12% 8%,rgba(217,120,104,.08),transparent 28%),radial-gradient(circle at 88% 92%,rgba(38,117,99,.08),transparent 30%);
+      background-color: var(--cream);
+      background-image: radial-gradient(circle at 12% 8%,rgba(217,119,6,.055),transparent 28%),radial-gradient(circle at 88% 92%,rgba(17,66,50,.045),transparent 30%);
     }
     #executive-portal-modal .portal-tab-btn.active,
     #executive-portal-modal .btn-forest {
-      background: #174B43;
-      border-color: #174B43;
+      background: var(--forest);
+      border-color: var(--forest);
     }
     #executive-portal-modal .btn-gold,
     #executive-portal-modal .badge-gold {
-      background-color: #D97868;
-      border-color: #D97868;
+      background-color: var(--gold);
+      border-color: var(--gold);
     }
     #executive-portal-modal .portal-tab-btn:not(.active):hover {
-      background: #FCEAE5;
-      border-color: #E8B5A9;
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
     }
     #executive-portal-modal .portal-table thead {
-      background: #E7F1EC;
-      color: #174B43;
+      background: var(--forest-soft);
+      color: var(--forest);
     }
     #executive-portal-modal .alert-card.unread {
-      border-left-color: #D97868;
+      border-left-color: var(--gold);
     }
 
     /* Executive Portal Tabs & Cards */
@@ -3381,10 +3382,10 @@ function doPost(e) {
           <p style="font-size:.76rem;line-height:1.5;margin:10px 0 0;color:#f8ead0;">Members may pay in instalments. Please retain payment confirmation and coordinate payment arrangements with the Treasurer.</p>
         </section>`;
       const calendarCard = `
-        <section id="executive-activity-calendar" style="background:#fff;border:2px solid #D97868;border-radius:16px;padding:17px;margin-bottom:16px;box-shadow:0 8px 22px rgba(23,75,67,.10);scroll-margin-top:18px;">
+        <section id="executive-activity-calendar" style="background:#fff;border:2px solid #D97706;border-radius:16px;padding:17px;margin-bottom:16px;box-shadow:0 8px 22px rgba(23,75,67,.10);scroll-margin-top:18px;">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
             <span aria-hidden="true" style="font-size:1.35rem;">📅</span>
-            <span style="font-size:.72rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#D97868;">Pinned • Executive noticeboard</span>
+            <span style="font-size:.72rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#D97706;">Pinned • Executive noticeboard</span>
           </div>
           <h3 style="font-size:1.2rem;font-weight:900;color:#174B43;margin:0 0 5px;">Calendar of Club Activities</h3>
           <p style="font-size:.8rem;color:#68766F;margin:0 0 12px;">Upcoming meetings, deadlines, retreats and community activities. All executive offices can view this calendar.</p>
