@@ -3253,6 +3253,31 @@ function doPost(e) {
           </div>
           <p style="font-size:.76rem;line-height:1.5;margin:10px 0 0;color:#f8ead0;">Members may pay in instalments. Please retain payment confirmation and coordinate payment arrangements with the Treasurer.</p>
         </section>`;
+      const calendarCard = `
+        <section id="executive-activity-calendar" style="background:#fff;border:2px solid #D97868;border-radius:16px;padding:17px;margin-bottom:16px;box-shadow:0 8px 22px rgba(23,75,67,.10);scroll-margin-top:18px;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+            <span aria-hidden="true" style="font-size:1.35rem;">📅</span>
+            <span style="font-size:.72rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#D97868;">Pinned • Executive noticeboard</span>
+          </div>
+          <h3 style="font-size:1.2rem;font-weight:900;color:#174B43;margin:0 0 5px;">Calendar of Club Activities</h3>
+          <p style="font-size:.8rem;color:#68766F;margin:0 0 12px;">Upcoming meetings, deadlines, retreats and community activities. All executive offices can view this calendar.</p>
+          <div id="executive-calendar-status" role="status" style="font-size:.8rem;color:#68766F;margin-bottom:10px;">Loading club activities…</div>
+          <div id="executive-calendar-events" style="display:grid;gap:9px;"></div>
+          ${activeExecutiveSession.isChairperson ? `
+          <div style="border-top:1px solid #E8DCD5;margin-top:14px;padding-top:13px;">
+            <h4 style="font-size:.92rem;font-weight:900;color:#174B43;margin:0 0 9px;">Manage calendar activities</h4>
+            <form id="executive-calendar-form" onsubmit="saveExecutiveCalendarActivity(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;">
+              <input type="hidden" id="calendar-edit-id">
+              <div><label class="field-label" for="calendar-title">Activity title</label><input class="field-input" id="calendar-title" maxlength="120" required placeholder="e.g. Community outreach"></div>
+              <div><label class="field-label" for="calendar-category">Category</label><select class="field-select" id="calendar-category"><option>Club Activity</option><option>Meeting</option><option>Deadline</option><option>Community Outreach</option><option>Executive Retreat</option><option>Fundraising</option></select></div>
+              <div><label class="field-label" for="calendar-start">Date and start time</label><input class="field-input" type="datetime-local" id="calendar-start" required></div>
+              <div><label class="field-label" for="calendar-end">End date and time (optional)</label><input class="field-input" type="datetime-local" id="calendar-end"></div>
+              <div><label class="field-label" for="calendar-location">Venue / location</label><input class="field-input" id="calendar-location" maxlength="160" placeholder="Venue or online"></div>
+              <div style="grid-column:1/-1;"><label class="field-label" for="calendar-description">Details / instructions</label><textarea class="field-input" id="calendar-description" rows="2" maxlength="1200" placeholder="Add useful information for executive members"></textarea></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1;"><button class="btn btn-forest" type="submit" id="calendar-save-btn">＋ Add activity</button><button class="btn btn-outline-forest" type="button" onclick="resetExecutiveCalendarForm()">Clear form</button></div>
+            </form>
+          </div>` : ''}
+        </section>`;
       const presenceCard = `
         <section id="executive-presence-card" style="background:#fff;border:1.5px solid var(--forest-border);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow-sm);">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
@@ -3262,7 +3287,7 @@ function doPost(e) {
           <p id="executive-online-offices" style="font-size:.78rem;color:var(--muted);margin-top:6px;">Checking active executive offices…</p>
           <p style="font-size:.68rem;color:var(--muted);margin-top:5px;">Updates automatically. An executive is counted as active while their portal checks in within the last 2 minutes.</p>
         </section>`;
-      container.innerHTML=retreatNotice + presenceCard + offices.map(off=>{
+      container.innerHTML=calendarCard + retreatNotice + presenceCard + offices.map(off=>{
         const items=String(off.resourceReq||'No resources specified').split(/,|&/).map(x=>x.trim()).filter(Boolean);
         const duties=guides[off.position]||['Perform duties assigned under the Club constitution and approved executive resolutions'];
         return `<section style="background:var(--white);border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin-bottom:14px;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px;"><strong style="color:var(--forest);">${escapeHtml(off.position)} — Office Workspace</strong><span class="badge badge-forest">${escapeHtml(off.name)}</span></div><h5 style="font-size:.86rem;color:var(--forest);margin:8px 0;">Key responsibilities</h5><ul style="padding-left:20px;display:grid;gap:6px;font-size:.83rem;">${duties.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul><h5 style="font-size:.86rem;color:var(--forest);margin:14px 0 7px;">Office records and resources</h5><ul style="padding-left:20px;display:grid;gap:6px;font-size:.83rem;">${items.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></section>`;
@@ -3330,7 +3355,89 @@ function doPost(e) {
           </section>`);
         loadTreasuryFinance();
       }
+      loadExecutiveCalendar();
       injectPassportUploadPanel();refreshExecutivePassportStatus();
+    }
+
+    let executiveCalendarRows = [];
+    async function executiveCalendarApi(method='GET',body=null,query='') {
+      if(!executiveAccessToken)throw new Error('Please sign in again to access the activity calendar.');
+      const response=await fetch(SUPABASE_URL+'/rest/v1/executive_calendar_activities'+query,{
+        method,headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,'Content-Type':'application/json',Prefer:method==='POST'?'return=representation':'return=representation'},
+        ...(body?{body:JSON.stringify(body)}:{})
+      });
+      const data=await response.json().catch(()=>[]);
+      if(!response.ok)throw new Error(data.message||data.details||data.hint||'Calendar request failed (HTTP '+response.status+').');
+      return data;
+    }
+    function calendarDateLabel(value) {
+      if(!value)return '';
+      const date=new Date(value);
+      if(Number.isNaN(date.getTime()))return '';
+      return new Intl.DateTimeFormat('en-KE',{dateStyle:'full',timeStyle:'short',timeZone:'Africa/Nairobi'}).format(date)+' EAT';
+    }
+    function renderExecutiveCalendar() {
+      const node=document.getElementById('executive-calendar-events');if(!node)return;
+      const now=Date.now();
+      const sorted=[...executiveCalendarRows].sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at));
+      node.innerHTML=sorted.length?sorted.map(item=>{
+        const past=new Date(item.starts_at).getTime()<now;
+        const category=escapeHtml(item.category||'Club Activity');
+        return `<article style="border:1px solid #E8DCD5;border-left:5px solid ${past?'#A8B3AD':'#D97868'};border-radius:12px;padding:12px;background:${past?'#F7F8F6':'#FFF9F5'};">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap;">
+            <div style="min-width:0;flex:1;"><span style="font-size:.67rem;font-weight:900;color:#D97868;text-transform:uppercase;letter-spacing:.06em;">${category}${past?' • Past':''}</span><h4 style="font-size:.94rem;font-weight:900;color:#174B43;margin:3px 0 5px;">${escapeHtml(item.title)}</h4><div style="font-size:.78rem;font-weight:800;color:#174B43;">${calendarDateLabel(item.starts_at)}${item.ends_at?' – '+calendarDateLabel(item.ends_at):''}</div>${item.location?'<div style="font-size:.76rem;color:#68766F;margin-top:4px;">📍 '+escapeHtml(item.location)+'</div>':''}${item.description?'<p style="font-size:.78rem;line-height:1.5;color:#46564E;margin:6px 0 0;white-space:pre-wrap;">'+escapeHtml(item.description)+'</p>':''}</div>
+            ${activeExecutiveSession?.isChairperson?'<div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-outline-forest" style="padding:6px 9px;font-size:.72rem;" onclick="beginEditExecutiveCalendarActivity(\''+item.id+'\')">Edit</button><button type="button" class="btn btn-outline-gold" style="padding:6px 9px;font-size:.72rem;" onclick="deleteExecutiveCalendarActivity(\''+item.id+'\')">Delete</button></div>':''}
+          </div>
+        </article>`;
+      }).join(''):'<p style="font-size:.82rem;color:#68766F;">No activities have been added yet.</p>';
+    }
+    async function loadExecutiveCalendar() {
+      const status=document.getElementById('executive-calendar-status');if(!status)return;
+      try {
+        const rows=await executiveCalendarApi('GET',null,'?select=id,title,description,category,location,starts_at,ends_at&order=starts_at.asc');
+        executiveCalendarRows=Array.isArray(rows)?rows:[];
+        renderExecutiveCalendar();status.textContent='Calendar updated. All executive offices can view these activities.';
+      } catch(error) {status.textContent='Could not load activities: '+error.message;}
+    }
+    function resetExecutiveCalendarForm() {
+      const form=document.getElementById('executive-calendar-form');if(form)form.reset();
+      const id=document.getElementById('calendar-edit-id');if(id)id.value='';
+      const button=document.getElementById('calendar-save-btn');if(button)button.textContent='＋ Add activity';
+    }
+    function beginEditExecutiveCalendarActivity(id) {
+      const item=executiveCalendarRows.find(x=>x.id===id);if(!item)return;
+      const localValue=value=>{if(!value)return '';const d=new Date(value);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);};
+      document.getElementById('calendar-edit-id').value=item.id;
+      document.getElementById('calendar-title').value=item.title||'';
+      document.getElementById('calendar-category').value=item.category||'Club Activity';
+      document.getElementById('calendar-start').value=localValue(item.starts_at);
+      document.getElementById('calendar-end').value=localValue(item.ends_at);
+      document.getElementById('calendar-location').value=item.location||'';
+      document.getElementById('calendar-description').value=item.description||'';
+      document.getElementById('calendar-save-btn').textContent='Save changes';
+      document.getElementById('executive-calendar-form').scrollIntoView({behavior:'smooth',block:'center'});
+    }
+    async function saveExecutiveCalendarActivity(event) {
+      event.preventDefault();
+      if(!activeExecutiveSession?.isChairperson)return;
+      const status=document.getElementById('executive-calendar-status');const button=document.getElementById('calendar-save-btn');
+      const editId=document.getElementById('calendar-edit-id').value;
+      const start=document.getElementById('calendar-start').value;const end=document.getElementById('calendar-end').value;
+      if(end&&new Date(end)<new Date(start)){status.textContent='End date and time must be after the start.';return;}
+      const payload={title:document.getElementById('calendar-title').value.trim(),category:document.getElementById('calendar-category').value,location:document.getElementById('calendar-location').value.trim(),description:document.getElementById('calendar-description').value.trim(),starts_at:new Date(start).toISOString(),ends_at:end?new Date(end).toISOString():null};
+      if(!editId)payload.created_by=activeExecutiveSession.authUserId;
+      button.disabled=true;status.textContent=editId?'Saving calendar changes…':'Adding activity…';
+      try {
+        await executiveCalendarApi(editId?'PATCH':'POST',payload,editId?'?id=eq.'+encodeURIComponent(editId):'');
+        resetExecutiveCalendarForm();await loadExecutiveCalendar();status.textContent='Calendar activity saved successfully.';
+      } catch(error) {status.textContent='Could not save activity: '+error.message;}
+      finally {button.disabled=false;}
+    }
+    async function deleteExecutiveCalendarActivity(id) {
+      if(!activeExecutiveSession?.isChairperson||!confirm('Delete this calendar activity?'))return;
+      const status=document.getElementById('executive-calendar-status');status.textContent='Deleting activity…';
+      try {await executiveCalendarApi('DELETE',null,'?id=eq.'+encodeURIComponent(id));await loadExecutiveCalendar();status.textContent='Activity deleted.';}
+      catch(error){status.textContent='Could not delete activity: '+error.message;}
     }
 
     let executivePassportUploaded = false;
