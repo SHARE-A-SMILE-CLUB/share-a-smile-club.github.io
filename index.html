@@ -3295,6 +3295,11 @@ function doPost(e) {
               <div style="padding:12px;border-radius:10px;background:#fff1ee;"><small>Total expenditure</small><div id="finance-total-expense" style="font-size:1.1rem;font-weight:900;">KSh 0.00</div></div>
               <div style="padding:12px;border-radius:10px;background:#f0f3f8;"><small>Current balance</small><div id="finance-net-balance" style="font-size:1.1rem;font-weight:900;">KSh 0.00</div></div>
             </div>
+            <section style="border:1.5px solid var(--gold-border);border-radius:12px;padding:13px;margin:0 0 16px;background:#fffdf8;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><div><h4 style="color:var(--forest);font-weight:900;">Membership Payment Receipts</h4><p id="membership-receipt-count" style="font-size:.78rem;color:var(--muted);">Loading issued receipts…</p></div><button type="button" class="btn btn-outline-forest" style="padding:8px 11px;font-size:.78rem;" onclick="downloadFinanceReport('receipts')">Download Receipt Register (CSV)</button></div>
+              <div style="overflow-x:auto;margin-top:10px;"><table class="portal-table" style="min-width:700px;width:100%;"><thead><tr><th>Receipt No.</th><th>Member</th><th>Registration</th><th>M-Pesa Code</th><th>Amount</th><th>Action</th></tr></thead><tbody id="membership-receipt-rows"><tr><td colspan="6">Loading receipts…</td></tr></tbody></table></div>
+              <p style="font-size:.72rem;color:var(--muted);margin-top:8px;">Receipts are generated only after both Chairperson and Treasurer approval. Duplicate member records are consolidated to one receipt per member.</p>
+            </section>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">
               <div style="border:1px solid var(--gold-border);border-radius:12px;padding:13px;">
                 <h4 style="color:var(--forest);font-weight:800;margin-bottom:9px;">Virtual Cashbook / Ledger</h4>
@@ -3487,6 +3492,7 @@ function doPost(e) {
 
     let financeLedgerRows = [];
     let financeBudgetRows = [];
+    let membershipReceiptRows = [];
     function financeMoney(value) { return 'KSh ' + Number(value || 0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2}); }
     async function financeApi(table,method='GET',body=null,query='') {
       if(!executiveAccessToken) throw new Error('Please sign in again to access finance records.');
@@ -3504,9 +3510,10 @@ function doPost(e) {
       try {
         const [ledger,budgets]=await Promise.all([
           financeApi('finance_ledger_entries','GET',null,'?select=*&order=transaction_date.desc,created_at.desc'),
-          financeApi('finance_budgets','GET',null,'?select=*&order=period_start.desc,created_at.desc')
+          financeApi('finance_budgets','GET',null,'?select=*&order=period_start.desc,created_at.desc'),
+          financeApi('membership_payment_receipts','GET',null,'?select=*&order=issued_at.desc,receipt_number.asc')
         ]);
-        financeLedgerRows=Array.isArray(ledger)?ledger:[];financeBudgetRows=Array.isArray(budgets)?budgets:[];
+        financeLedgerRows=Array.isArray(ledger)?ledger:[];financeBudgetRows=Array.isArray(budgets)?budgets:[];membershipReceiptRows=Array.isArray(arguments[2])?arguments[2]:[];
         renderTreasuryFinance();status.textContent='Finance records loaded securely.';
       } catch(error) { status.textContent='Could not load finance records: '+error.message; }
     }
@@ -3517,6 +3524,9 @@ function doPost(e) {
       if(!el('finance-total-income'))return;
       el('finance-total-income').textContent=financeMoney(income);el('finance-total-expense').textContent=financeMoney(expense);el('finance-net-balance').textContent=financeMoney(income-expense);
       el('finance-ledger-rows').innerHTML=financeLedgerRows.length?financeLedgerRows.map(row=>'<tr style="border-top:1px solid #e7e7e7;"><td>'+escapeHtml(row.transaction_date)+'</td><td>'+escapeHtml(row.entry_type)+'</td><td>'+escapeHtml(row.category)+'</td><td>'+escapeHtml(row.description)+(row.reference?'<br><small>'+escapeHtml(row.reference)+'</small>':'')+'</td><td style="text-align:right;font-weight:800;">'+Number(row.amount).toLocaleString('en-KE',{minimumFractionDigits:2})+'</td><td><button type="button" onclick="deleteFinanceLedgerEntry(\''+row.id+'\')" style="color:#a22;">Delete</button></td></tr>').join(''):'<tr><td colspan="6" style="padding:12px;">No transactions recorded yet.</td></tr>';
+      const receiptNode=el('membership-receipt-rows');
+      if(receiptNode)receiptNode.innerHTML=membershipReceiptRows.length?membershipReceiptRows.map(r=>'<tr style="border-top:1px solid #e7e7e7;"><td>'+escapeHtml(r.receipt_number)+'</td><td>'+escapeHtml(r.full_name)+'</td><td>'+escapeHtml(r.registration_no)+'</td><td>'+escapeHtml(r.mpesa_code)+'</td><td>'+financeMoney(r.amount)+'</td><td><button type="button" class="btn btn-outline-forest" style="padding:6px 9px;font-size:.75rem;" onclick="printMembershipReceipt(\''+r.id+'\')">Print</button></td></tr>').join(''):'<tr><td colspan="6" style="padding:12px;">No issued membership receipts found.</td></tr>';
+      const receiptCount=el('membership-receipt-count');if(receiptCount)receiptCount.textContent=membershipReceiptRows.length+' approved member receipt(s) on file.';
       el('finance-budget-list').innerHTML=financeBudgetRows.length?financeBudgetRows.map(b=>{
         const actual=financeLedgerRows.filter(t=>t.entry_type==='expense'&&t.category.toLowerCase()===b.category.toLowerCase()&&t.transaction_date>=b.period_start&&t.transaction_date<=b.period_end).reduce((a,t)=>a+Number(t.amount),0);
         const remaining=Number(b.planned_amount)-actual;
@@ -3545,10 +3555,17 @@ function doPost(e) {
       const value=op==='+'?a+b:op==='-'?a-b:op==='*'?a*b:a/b;
       document.getElementById('finance-calc-result').textContent='Result: '+financeMoney(value);
     }
+    function printMembershipReceipt(id){
+      const r=membershipReceiptRows.find(x=>x.id===id);if(!r){showToast('Receipt not found. Refresh the finance records.');return;}
+      const win=window.open('','_blank','width=760,height=650');if(!win){showToast('Allow pop-ups to print this receipt.');return;}
+      const esc=v=>escapeHtml(v??'');
+      win.document.write('<!doctype html><html><head><title>'+esc(r.receipt_number)+'</title><style>body{font-family:Arial,sans-serif;padding:32px;color:#173c30}.receipt{max-width:650px;margin:auto;border:2px solid #174b43;padding:28px;border-radius:12px}.top{text-align:center;border-bottom:2px solid #d97706;padding-bottom:16px}.top h1{margin:0;font-size:22px}.muted{color:#59665f}.row{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #ddd;padding:10px 0}.amount{font-size:24px;font-weight:bold;color:#174b43}.foot{text-align:center;margin-top:24px;font-size:12px;color:#59665f}@media print{button{display:none}}</style></head><body><div class="receipt"><div class="top"><h1>SHARE A SMILE CHARITY CLUB</h1><div class="muted">Laikipia University • Official Membership Payment Receipt</div></div><h2>PAYMENT RECEIPT</h2><div class="row"><b>Receipt No.</b><span>'+esc(r.receipt_number)+'</span></div><div class="row"><b>Receipt Date</b><span>'+esc(new Date(r.issued_at).toLocaleDateString('en-KE',{timeZone:'Africa/Nairobi'}))+'</span></div><div class="row"><b>Member</b><span>'+esc(r.full_name)+'</span></div><div class="row"><b>Registration No.</b><span>'+esc(r.registration_no)+'</span></div><div class="row"><b>Student ID</b><span>'+esc(r.student_id)+'</span></div><div class="row"><b>M-Pesa Transaction Code</b><span>'+esc(r.mpesa_code)+'</span></div><div class="row"><b>Amount Received</b><span class="amount">'+esc(r.currency)+' '+Number(r.amount).toLocaleString('en-KE',{minimumFractionDigits:2})+'</span></div><div class="row"><b>Payment For</b><span>2026 Membership Registration</span></div><div class="foot">System-issued after Chairperson and Treasurer approval. Keep this receipt for your records.<br>Thank you for supporting compassion, service and community.</div><p style="text-align:center"><button onclick="window.print()">Print receipt</button></p></div></body></html>');win.document.close();win.focus();
+    }
     function financeCsvCell(value) { return '"'+String(value??'').replace(/"/g,'""')+'"'; }
     function downloadFinanceReport(kind) {
       let rows=[],filename='share-a-smile-finance-'+kind+'.csv';
-      if(kind==='ledger')rows=[['Date','Type','Category','Description','Reference','Amount KSh'],...financeLedgerRows.map(x=>[x.transaction_date,x.entry_type,x.category,x.description,x.reference,x.amount])];
+      if(kind==='receipts'){rows=[['Receipt number','Member','Registration number','Student ID','Email','Phone','M-Pesa code','Amount KSh','Issued at'],...membershipReceiptRows.map(x=>[x.receipt_number,x.full_name,x.registration_no,x.student_id,x.email,x.phone,x.mpesa_code,x.amount,x.issued_at])];filename='share-a-smile-membership-receipts.csv';}
+      else if(kind==='ledger')rows=[['Date','Type','Category','Description','Reference','Amount KSh'],...financeLedgerRows.map(x=>[x.transaction_date,x.entry_type,x.category,x.description,x.reference,x.amount])];
       else if(kind==='budgets')rows=[['Budget','Category','Start date','End date','Planned amount KSh','Notes'],...financeBudgetRows.map(x=>[x.budget_name,x.category,x.period_start,x.period_end,x.planned_amount,x.notes])];
       else {
         const income=financeLedgerRows.filter(x=>x.entry_type==='income').reduce((a,x)=>a+Number(x.amount),0),expense=financeLedgerRows.filter(x=>x.entry_type==='expense').reduce((a,x)=>a+Number(x.amount),0);
