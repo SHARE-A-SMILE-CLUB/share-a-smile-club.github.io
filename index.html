@@ -1896,7 +1896,7 @@
 
           <div id="chair-office-credentials" class="hidden" style="background:var(--cream);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;">
             <h3 style="font-size:1rem;color:var(--forest);margin:0 0 6px;">Executive Office PIN Management</h3>
-            <p style="font-size:.8rem;color:var(--muted);margin:0 0 12px;">Select any of the 11 non-Chairperson executive offices, generate or reset its private 12-digit PIN, then share it privately through WhatsApp. A reset immediately replaces the previous PIN.</p>
+            <p style="font-size:.8rem;color:var(--muted);margin:0 0 12px;">Select any of the 13 non-Chairperson executive and advisory offices, generate or reset its private 12-digit PIN, then share it privately through WhatsApp. A reset immediately replaces the previous PIN.</p>
             <form id="issue-office-password-form" style="display:grid;grid-template-columns:1fr;gap:10px;">
               <div><label class="field-label" for="credential-office-select">Executive office</label><select id="credential-office-select" class="field-select" required></select></div>
               <div><button id="issue-office-password-btn" type="submit" class="btn btn-forest" style="width:100%;">Generate / Reset Office PIN</button><button id="share-office-pin-whatsapp" type="button" class="btn btn-outline-forest hidden" style="width:100%;margin-top:8px;" onclick="shareLatestOfficePinOnWhatsApp()">Share PIN through WhatsApp</button><div id="office-credential-message" role="status" aria-live="polite" style="font-size:.82rem;margin-top:8px;white-space:pre-wrap;"></div></div>
@@ -2207,7 +2207,8 @@ function doPost(e) {
       { officeId:'OFF-10', position:'Partnership Coordinator', name:'Rose Khaemba', regNo:'ED/ART/0931/24', phone:'0798872049', memberId:'SAS/2026/043', resourceReq:'Partnership Register, Contacts & Executive Device' },
       { officeId:'OFF-11', position:'Ordinary Members Representative', name:'Maria Juma', regNo:'', phone:'0797072362', memberId:'SAS/2026/033', resourceReq:'Ordinary Members Representation & Feedback Register' },
       { officeId:'OFF-12', position:'Director of Community Outreach', name:'Joycaren Njogu', regNo:'', phone:'0115066240', memberId:'SAS/2026/004', resourceReq:'Community Outreach Plans & Engagement Records' },
-      { officeId:'OFF-13', position:'Donations Coordinator', name:'Joshua Mark', regNo:'', phone:'0759689909', memberId:'Pending ID', resourceReq:'Donation Records, Donor Register & Fundraising Reports' }
+      { officeId:'OFF-13', position:'Donations Coordinator', name:'Joshua Mark', regNo:'', phone:'0759689909', memberId:'Pending ID', resourceReq:'Donation Records, Donor Register & Fundraising Reports' },
+      { officeId:'OFF-14', position:'Advisor', name:'Okello Zablon', regNo:'', phone:'—', memberId:'', resourceReq:'Club Constitution, Advisory Briefs & Executive Device' }
     ];
 
     // 2. CLUB PATRON (SAS/2026/000) + ALL 60 FOUNDING MEMBERS (SAS/2026/001 - SAS/2026/060)
@@ -3142,6 +3143,7 @@ function doPost(e) {
       const record=EXECUTIVE_OFFICERS.find(o=>o.position===latestIssuedOfficePin.office);
       const phone=String(record?.phone||'').replace(/\\D/g,'');
       const internationalPhone=phone?(phone.startsWith('0')?'254'+phone.slice(1):phone):'';
+      if(!internationalPhone){const message=document.getElementById('office-credential-message');if(message)message.textContent='No phone number is on file for this officer. Copy the PIN and share it privately.';return;}
       const message='SHARE A SMILE CHARITY CLUB — EXECUTIVE OFFICE ACCESS\\n\\nDear '+latestIssuedOfficePin.name+',\\nYour office PIN has been created by the Chairperson.\\nOffice: '+latestIssuedOfficePin.office+'\\nYour 12-digit PIN: '+latestIssuedOfficePin.pin+'\\n\\nVisit https://share-a-smile-club.github.io/ and select your office under Executive Portal. Keep this PIN private and do not forward it. If you receive a replacement PIN, the previous one will stop working.';
       const url='https://wa.me/'+internationalPhone+'?text='+encodeURIComponent(message);
       window.open(url,'_blank','noopener');
@@ -3279,7 +3281,8 @@ function doPost(e) {
         'Partnership Coordinator':['Identify and maintain partner relationships','Keep partner contacts, meeting notes and commitments','Coordinate proposals, agreements and follow-ups'],
         'Ordinary Members Representative':['Collect members’ views and suggestions','Represent ordinary members in executive discussions','Maintain feedback records and communicate decisions'],
         'Director of Community Outreach':['Identify community needs and outreach opportunities','Coordinate beneficiaries, volunteers and visits','Maintain outreach and impact reports'],
-        'Donations Coordinator':['Coordinate donation drives and donor engagement','Maintain donor register and donation acknowledgements','Track pledges, receipts and fundraising reports']
+        'Donations Coordinator':['Coordinate donation drives and donor engagement','Maintain donor register and donation acknowledgements','Track pledges, receipts and fundraising reports'],
+        'Advisor':['Provide independent guidance on club governance, strategy and long-term priorities','Review major proposals and executive decisions when requested','Offer recommendations that support the club mission, transparency and accountability']
       };
       const offices=activeExecutiveSession.isChairperson?EXECUTIVE_OFFICERS:EXECUTIVE_OFFICERS.filter(o=>o.officeId===activeExecutiveSession.officeId);
       const retreatNotice = `
