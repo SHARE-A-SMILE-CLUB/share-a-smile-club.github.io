@@ -1965,6 +1965,7 @@
               <div style="display: flex; flex-wrap: wrap; gap: 8px;">
                 <button type="button" onclick="togglePortalAddMemberForm()" class="btn btn-gold" style="padding: 9px 14px; font-size: 0.8rem;">+ Add / Confirm Member</button>
                 <button type="button" onclick="exportMembersCsv()" class="btn btn-outline-forest" style="padding: 9px 14px; font-size: 0.8rem;">Download CSV</button>
+                <button type="button" onclick="downloadApprovedPaidMembersPdf()" class="btn btn-forest" style="padding: 9px 14px; font-size: 0.8rem;">Generate Approved &amp; Paid PDF</button>
               </div>
             </div>
 
@@ -3850,6 +3851,75 @@ function doPost(e) {
       togglePortalAddMemberForm(false);
       showToast(`Saved & verified ${record.name} (${record.id}).`);
     });
+
+    function downloadApprovedPaidMembersPdf() {
+      if (!activeExecutiveSession || !executiveAccessToken) {
+        showToast('Sign in to the Executive Portal to generate this register.');
+        return;
+      }
+      const unique = new Map();
+      (Array.isArray(supabaseRegistrationRows) ? supabaseRegistrationRows : []).forEach(m => {
+        const key = String(m.registration_no || '').trim().toUpperCase() ||
+          String(m.email || '').trim().toLowerCase() ||
+          [m.full_name, m.student_id].join('|').toLowerCase();
+        if (key && !unique.has(key)) unique.set(key, m);
+      });
+      const paidMembers = Array.from(unique.values())
+        .filter(m => String(m.payment_status || '').toLowerCase() === 'approved' &&
+          m.chair_approved === true && m.treasurer_approved === true)
+        .sort((a, b) => String(a.registration_no || '').localeCompare(String(b.registration_no || '')));
+
+      if (!paidMembers.length) {
+        showToast('No approved and fully paid members are currently loaded. Refresh the register and try again.');
+        return;
+      }
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) {
+        showToast('Allow pop-ups for this website, then try generating the PDF again.');
+        return;
+      }
+      const esc = value => escapeHtml(value == null ? '' : String(value));
+      const rows = paidMembers.map((m, index) => `<tr>
+        <td>${index + 1}</td>
+        <td><strong>${esc(m.full_name)}</strong></td>
+        <td>${esc(m.registration_no)}</td>
+        <td>${esc(m.student_id || '—')}</td>
+        <td>${esc(m.phone || '—')}</td>
+        <td>${m.created_at ? esc(new Date(m.created_at).toLocaleDateString('en-KE', { timeZone: 'Africa/Nairobi' })) : '—'}</td>
+        <td><span class="paid">PAID &amp; APPROVED</span></td>
+      </tr>`).join('');
+      const generated = new Date().toLocaleString('en-KE', { timeZone: 'Africa/Nairobi' });
+      printWindow.document.open();
+      printWindow.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Share A Smile — Approved Paid Members Register</title>
+      <style>
+        @page{size:A4 landscape;margin:14mm}
+        *{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#18352b;margin:0}
+        header{text-align:center;border-bottom:3px solid #d97706;padding:0 0 14px;margin-bottom:18px}
+        h1{font-size:21px;margin:0 0 5px;color:#114232;letter-spacing:.3px}
+        h2{font-size:14px;margin:0 0 8px;color:#80500b;font-weight:700}
+        .meta{font-size:10px;color:#52635b}
+        .summary{display:flex;justify-content:space-between;gap:12px;margin:14px 0;padding:10px 12px;background:#f5f2eb;border:1px solid #dfd5c4;border-radius:6px;font-size:11px}
+        table{width:100%;border-collapse:collapse;font-size:10px}
+        th{background:#114232;color:white;text-align:left;padding:9px 7px}
+        td{padding:8px 7px;border-bottom:1px solid #ddd8ce;vertical-align:top}
+        tbody tr:nth-child(even){background:#faf8f5}
+        .paid{font-size:8px;font-weight:bold;color:#155b3d}
+        footer{margin-top:20px;padding-top:9px;border-top:1px solid #ddd8ce;font-size:9px;color:#64736b;display:flex;justify-content:space-between}
+        .sign{margin-top:30px;display:flex;justify-content:space-between;font-size:10px}
+        .sign span{display:block;border-top:1px solid #7b877f;width:220px;padding-top:6px}
+        @media print{button{display:none}}
+      </style></head><body>
+      <header><h1>SHARE A SMILE CHARITY CLUB</h1><h2>OFFICIAL APPROVED &amp; PAID MEMBERS REGISTER</h2><div class="meta">Laikipia University • Membership Register</div></header>
+      <div class="summary"><strong>Total approved and paid members: ${paidMembers.length}</strong><span>Generated: ${esc(generated)} EAT</span><span>Membership fee: KSh 100</span></div>
+      <table><thead><tr><th>No.</th><th>Full Name</th><th>Registration No.</th><th>Student ID</th><th>Phone</th><th>Registration Date</th><th>Payment Status</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="sign"><span>Chairperson's Signature</span><span>Treasurer's Signature</span></div>
+      <footer><span>Confidential club administration record • For authorised use</span><span>Share A Smile Charity Club</span></footer>
+      <script>window.addEventListener('load',function(){setTimeout(function(){window.focus();window.print();},300);});</script>
+      </body></html>`);
+      printWindow.document.close();
+      showToast(`Prepared the approved and paid register for PDF printing (${paidMembers.length} members).`);
+    }
+    window.downloadApprovedPaidMembersPdf = downloadApprovedPaidMembersPdf;
 
     function exportMembersCsv() {
       const members = getMembers();
