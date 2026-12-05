@@ -1,4 +1,4 @@
-const CACHE_NAME = 'share-a-smile-app-v1';
+const CACHE_NAME = 'share-a-smile-app-v2';
 const APP_SHELL = ['/', '/manifest.webmanifest', '/assets/share-a-smile-emblem.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
