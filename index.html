@@ -3560,20 +3560,7 @@ function doPost(e) {
         'Advisor':['Provide independent guidance on club governance, strategy and long-term priorities','Review major proposals and executive decisions when requested','Offer recommendations that support the club mission, transparency and accountability']
       };
       const offices=activeExecutiveSession.isChairperson?EXECUTIVE_OFFICERS:EXECUTIVE_OFFICERS.filter(o=>o.officeId===activeExecutiveSession.officeId);
-      const retreatNotice = `
-        <section id="executive-retreat-notice" role="status" aria-label="Upcoming executive retreat announcement" style="background:linear-gradient(135deg,#114232,#1c6047);color:#fff;border:2px solid #d97706;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 8px 22px rgba(17,66,50,.16);">
-          <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px;">
-            <span style="font-size:1.35rem;" aria-hidden="true">🔔</span>
-            <span style="font-size:.72rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#f9d58a;">Executive Notice • Upcoming Retreat</span>
-          </div>
-          <h3 style="font-size:1.18rem;font-weight:900;margin:0 0 8px;color:#fff;">Share A Smile Executive Retreat</h3>
-          <p style="font-size:.9rem;line-height:1.6;margin:0 0 10px;color:#fff;">All executive members are notified of the upcoming retreat at <strong>Menengai Crater</strong> on <strong>23 January 2027</strong>.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-            <span style="background:#fff;color:#114232;border-radius:999px;padding:7px 12px;font-size:.84rem;font-weight:900;">Contribution: KSh 1,000</span>
-            <span style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 12px;font-size:.82rem;font-weight:800;color:#fff;">Lipa mdogomdogo accepted</span>
-          </div>
-          <p style="font-size:.76rem;line-height:1.5;margin:10px 0 0;color:#f8ead0;">Members may pay in instalments. Please retain payment confirmation and coordinate payment arrangements with the Treasurer.</p>
-        </section>`;
+      const retreatNotice = '';
       const calendarCard = `
         <section id="executive-activity-calendar" style="background:#fff;border:2px solid #D97706;border-radius:16px;padding:17px;margin-bottom:16px;box-shadow:0 8px 22px rgba(23,75,67,.10);scroll-margin-top:18px;">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
@@ -3590,7 +3577,7 @@ function doPost(e) {
             <form id="executive-calendar-form" onsubmit="saveExecutiveCalendarActivity(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;">
               <input type="hidden" id="calendar-edit-id">
               <div><label class="field-label" for="calendar-title">Activity title</label><input class="field-input" id="calendar-title" maxlength="120" required placeholder="e.g. Community outreach"></div>
-              <div><label class="field-label" for="calendar-category">Category</label><select class="field-select" id="calendar-category"><option>Club Activity</option><option>Meeting</option><option>Deadline</option><option>Community Outreach</option><option>Executive Retreat</option><option>Fundraising</option></select></div>
+              <div><label class="field-label" for="calendar-category">Category</label><select class="field-select" id="calendar-category"><option>Club Activity</option><option>Meeting</option><option>Deadline</option><option>Community Outreach</option><option>Fundraising</option></select></div>
               <div><label class="field-label" for="calendar-start">Date and start time</label><input class="field-input" type="datetime-local" id="calendar-start" required></div>
               <div><label class="field-label" for="calendar-end">End date and time (optional)</label><input class="field-input" type="datetime-local" id="calendar-end"></div>
               <div><label class="field-label" for="calendar-location">Venue / location</label><input class="field-input" id="calendar-location" maxlength="160" placeholder="Venue or online"></div>
