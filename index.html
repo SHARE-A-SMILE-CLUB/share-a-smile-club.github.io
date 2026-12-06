@@ -3552,6 +3552,46 @@ function doPost(e) {
       else if(/advisor|advisory|recommendation|policy review/.test(t))spec={kind:'ADVISORY REVIEW & RECOMMENDATION',purpose:'Provide evidence-based advice to support a sound executive decision.',sections:[['Question referred','State the decision / policy question, requesting officer and required decision date.'],['Evidence and considerations','Summarise documents reviewed, relevant principles, stakeholder effects and constraints.'],['Options and risk analysis','Set out realistic options, benefits, drawbacks, risks and mitigations.'],['Recommendation and review','Preferred option, reasons, conditions, implementation owner and review point.']]};
       else if(/handover/.test(t))spec={kind:'OFFICE HANDOVER RECORD',purpose:'Ensure continuity, transfer of records and clear outstanding responsibilities.',sections:[['Outgoing and incoming officers','Names, office, handover date and period covered.'],['Records and assets transferred','List files, registers, keys, equipment, accounts / access transfer through secure process.'],['Outstanding matters','Open tasks, deadlines, commitments, risks and contacts requiring follow-up.'],['Acknowledgement','Outgoing officer, incoming officer, witness / Chairperson and date.']]};
       else if(/performance review/.test(t))spec={kind:'EXECUTIVE PERFORMANCE REVIEW',purpose:'Review office delivery against assigned responsibilities and agreed objectives.',sections:[['Review period and objectives','Office, officer, review dates and agreed performance expectations.'],['Delivery and evidence','Duties completed, timeliness, quality, records maintained and supporting evidence.'],['Gaps and support required','Outstanding work, causes, training / resources needed and agreed improvements.'],['Performance actions','Targets, responsible persons, review date and Chairperson comments.']]};
+      // Give each document a distinct page structure and working fields, not only different headings.
+      const layoutRules=[
+        [/minutes|agenda|meeting notice/i,'meeting'],[/cashbook|reconciliation|budget|payment voucher|receipt/i,'finance'],
+        [/attendance|register|tracker|calendar|index/i,'register'],[/proposal|concept note|work plan|timeline/i,'project'],
+        [/welfare|case intake|case closure|support assessment/i,'confidential'],[/publicity|content approval|media|publication|consent/i,'communications'],
+        [/outreach|community needs|visit plan|visit report|impact/i,'outreach'],[/donor|pledge|fundraising|donation/i,'donor'],
+        [/partner|mou|engagement/i,'partnership'],[/feedback|concerns|representation|consultation/i,'membervoice'],
+        [/governance|compliance|advisory|recommendation|decision|resolution|performance|handover/i,'governance']
+      ];
+      const layout=(layoutRules.find(([re])=>re.test(title))||[])[1]||'officeform';
+      const layoutTables={
+        meeting:['Agenda item','Presenter','Discussion / resolution','Action owner'],
+        finance:['Date / reference','Description','Income (KES)','Expenditure (KES)','Balance (KES)'],
+        register:['Ref. / date','Item / activity','Responsible person','Due date','Status / evidence'],
+        project:['Objective / activity','Indicator / deliverable','Target','Actual','Variance / action'],
+        confidential:['Restricted case ID','Support need','Consent / action agreed','Follow-up date','Secure status'],
+        communications:['Content / campaign','Audience / channel','Approval status','Publish date','Performance'],
+        outreach:['Community / activity','People reached','Service / output','Evidence','Follow-up required'],
+        donor:['Donor / reference','Pledge / gift','Received date','Receipt reference','Acknowledged'],
+        partnership:['Partner / contact','Shared objective','Commitment','Owner','Next engagement'],
+        membervoice:['Issue / suggestion','Members affected','Priority','Executive response','Feedback date'],
+        governance:['Requirement / decision','Evidence reviewed','Finding / risk','Action owner','Review date']
+      };
+      if(!spec.table)spec.table=layoutTables[layout];
+      const layoutPrompts={
+        meeting:['MEETING DETAILS','AGENDA & DISCUSSION RECORD','RESOLUTIONS AND ACTIONS','MINUTES CONFIRMATION'],
+        finance:['ACCOUNT / PERIOD DETAILS','TRANSACTION OR BUDGET ENTRIES','SUPPORTING DOCUMENT CHECK','PREPARER AND INDEPENDENT REVIEW'],
+        register:['REGISTER CONTROL DETAILS','ITEM-BY-ITEM RECORD','STATUS AND EVIDENCE CHECK','REGISTER REVIEW / SIGN-OFF'],
+        project:['PROJECT IDENTIFICATION','RESULTS FRAMEWORK / DELIVERY PLAN','IMPLEMENTATION RISKS','PROJECT LEAD REVIEW'],
+        confidential:['RESTRICTED CASE IDENTIFICATION','CONSENT AND SUPPORT ASSESSMENT','AUTHORISED INTERVENTION','CONFIDENTIAL FOLLOW-UP / CLOSURE'],
+        communications:['CAMPAIGN / CONTENT BRIEF','EDITORIAL AND PERMISSION CHECK','APPROVAL BEFORE PUBLICATION','POST-PUBLICATION PERFORMANCE'],
+        outreach:['VISIT / COMMUNITY DETAILS','ACTIVITY AND PARTICIPATION','OUTCOMES AND COMMUNITY FEEDBACK','FOLLOW-UP AND SAFEGUARDING'],
+        donor:['FUNDRAISING DRIVE DETAILS','DONOR AND CONTRIBUTION RECORD','RECEIPT / CUSTODY VERIFICATION','ACKNOWLEDGEMENT AND RECONCILIATION'],
+        partnership:['PARTNER PROFILE','ENGAGEMENT AND SHARED OBJECTIVES','COMMITMENTS AND DELIVERABLES','RELATIONSHIP FOLLOW-UP'],
+        membervoice:['CONSULTATION DETAILS','MEMBER ISSUES AND SUGGESTIONS','REPRESENTATION TO EXECUTIVE','RESPONSE BACK TO MEMBERS'],
+        governance:['AUTHORITY / POLICY REFERENCE','COMPLIANCE OR DECISION REVIEW','RISK AND CORRECTIVE ACTION','CHAIRPERSON / ADVISOR REVIEW'],
+        officeform:['OFFICE DOCUMENT DETAILS','WORK RECORD','ACTIONS AND FOLLOW-UP','AUTHORISATION']
+      };
+      const prompts=layoutPrompts[layout];
+      spec.sections.forEach((section,index)=>{section[0]=prompts[index]||section[0];});
       const ascii=value=>String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/•/g,'-').replace(/[^\x20-\x7E]/g,'?');
       const esc=value=>ascii(value).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
       const pages=[[]];let page=pages[0],y=790;
@@ -3578,8 +3618,11 @@ function doPost(e) {
       spec.sections.forEach((section,index)=>{ensure(85);add((index+1)+'. '+section[0],10,true);wrap(section[1]);field('Details / evidence / action');field('Responsible person / target date');});
       if(spec.table){
         ensure(150);rule();add('REGISTER / TRACKING TABLE',10,true);
+        const widths=spec.table.length>4?['01','02','03','04','05']:['01','02','03','04'];
         add(spec.table.join('  |  '),7,true);rule();
-        for(let n=1;n<=8;n++){ensure(40);add(String(n).padStart(2,'0')+'  '+spec.table.map(()=> '____________').join('  '),7);page.push({rule:true,y});y-=13;}
+        for(let n=1;n<=10;n++){ensure(40);add(String(n).padStart(2,'0')+'  '+spec.table.map((_,ix)=>'____________').join('  '),7);page.push({rule:true,y});y-=13;}
+        add('STATUS KEY:  NOT STARTED [ ]   IN PROGRESS [ ]   COMPLETED [ ]   REFERRED [ ]',7,true);
+        add('Attach evidence / continuation sheets and quote the reference number on each page.',7);
       }
       ensure(115);rule();add('OFFICE HOLDER CERTIFICATION',10,true);
       field('Name and signature');field('Date submitted');
