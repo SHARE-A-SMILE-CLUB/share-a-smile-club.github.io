@@ -3501,13 +3501,13 @@ function doPost(e) {
     };
     function downloadOfficeDocument(office,title) {
       const officer=EXECUTIVE_OFFICERS.find(x=>x.position===office);
-      const ascii=value=>String(value||'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/•/g,'-').replace(/[^\\x20-\\x7E]/g,'?');
-      const pdfEscape=value=>ascii(value).replace(/\\\\/g,'\\\\\\\\').replace(/\\(/g,'\\\\(').replace(/\\)/g,'\\\\)');
+      const ascii=value=>String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/•/g,'-').replace(/[^\x20-\x7E]/g,'?');
+      const pdfEscape=value=>ascii(value).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
       const pages=[[]];let page=pages[0],y=790;
       const add=(text,size=10,bold=false)=>{page.push({text:ascii(text),size,bold,y});y-=size+7;};
       const rule=()=>{page.push({rule:true,y});y-=13;};
       const line=(label)=>{add(label+'  ______________________________________________________________',9);};
-      const paragraph=(text)=>{const words=ascii(text).split(/\\s+/);let row='';for(const word of words){if((row+' '+word).trim().length>88){add(row,9);row=word;}else row=(row+' '+word).trim();}if(row)add(row,9);};
+      const paragraph=(text)=>{const words=ascii(text).split(/\s+/);let row='';for(const word of words){if((row+' '+word).trim().length>88){add(row,9);row=word;}else row=(row+' '+word).trim();}if(row)add(row,9);};
       const ensure=(space=35)=>{if(y<space){pages.push([]);page=pages[pages.length-1];y=790;add('SHARE A SMILE CHARITY CLUB - '+title,11,true);rule();}};
       add('SHARE A SMILE CHARITY CLUB',17,true);
       add('LAIKIPIA UNIVERSITY  |  OFFICIAL EXECUTIVE OFFICE DOCUMENT',9,true);
@@ -3552,20 +3552,20 @@ function doPost(e) {
       pages.forEach(items=>{
         let stream='';
         items.forEach(item=>{
-          if(item.rule){stream+='0.72 w 48 '+item.y+' m 547 '+item.y+' l S\\n';return;}
-          stream+='BT /'+(item.bold?'F2':'F1')+' '+item.size+' Tf 48 '+item.y+' Td ('+pdfEscape(item.text)+') Tj ET\\n';
+          if(item.rule){stream+='0.72 w 48 '+item.y+' m 547 '+item.y+' l S\n';return;}
+          stream+='BT /'+(item.bold?'F2':'F1')+' '+item.size+' Tf 48 '+item.y+' Td ('+pdfEscape(item.text)+') Tj ET\n';
         });
-        const streamId=addObject('<< /Length '+stream.length+' >>\\nstream\\n'+stream+'endstream');
+        const streamId=addObject('<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');
         const pageId=addObject('<< /Type /Page /Parent '+pagesId+' 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 '+regularFontId+' 0 R /F2 '+boldFontId+' 0 R >> >> /Contents '+streamId+' 0 R >>');
         pageIds.push(pageId);
       });
       objects[catalogId-1]='<< /Type /Catalog /Pages '+pagesId+' 0 R >>';
       objects[pagesId-1]='<< /Type /Pages /Kids ['+pageIds.map(id=>id+' 0 R').join(' ')+'] /Count '+pageIds.length+' >>';
-      let pdf='%PDF-1.4\\n%ClubPDF\\n';const offsets=[0];
-      objects.forEach((body,index)=>{offsets.push(pdf.length);pdf+=(index+1)+' 0 obj\\n'+body+'\\nendobj\\n';});
-      const xref=pdf.length;pdf+='xref\\n0 '+(objects.length+1)+'\\n0000000000 65535 f \\n';
-      for(let i=1;i<offsets.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \\n';
-      pdf+='trailer\\n<< /Size '+(objects.length+1)+' /Root '+catalogId+' 0 R >>\\nstartxref\\n'+xref+'\\n%%EOF';
+      let pdf='%PDF-1.4\n%ClubPDF\n';const offsets=[0];
+      objects.forEach((body,index)=>{offsets.push(pdf.length);pdf+=(index+1)+' 0 obj\n'+body+'\nendobj\n';});
+      const xref=pdf.length;pdf+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
+      for(let i=1;i<offsets.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+      pdf+='trailer\n<< /Size '+(objects.length+1)+' /Root '+catalogId+' 0 R >>\nstartxref\n'+xref+'\n%%EOF';
       const blob=new Blob([new TextEncoder().encode(pdf)],{type:'application/pdf'});
       const url=URL.createObjectURL(blob);const link=document.createElement('a');
       link.href=url;link.download=ascii(title).replace(/[^a-z0-9]+/gi,'_').replace(/^_|_$/g,'')+'.pdf';
