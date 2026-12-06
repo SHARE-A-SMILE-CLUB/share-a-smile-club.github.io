@@ -2021,6 +2021,7 @@
               <span>New Registration Alerts</span>
               <span id="tab-alert-badge" class="alert-pill">0</span>
             </button>
+            <button type="button" class="portal-tab-btn" data-tab="reminders" onclick="switchPortalTab('reminders')"><span>Executive Reminders</span><span id="executive-reminder-badge" class="alert-pill hidden">0</span></button>
             <button type="button" class="portal-tab-btn" data-tab="register" onclick="switchPortalTab('register')">
               <span>Private Register Lookup &amp; Management</span>
             </button>
@@ -2034,6 +2035,28 @@
             <button type="button" id="chairperson-branding-tab-btn" class="portal-tab-btn hidden" data-tab="branding" onclick="switchPortalTab('branding')">
               <span>Club Branding &amp; Logo</span>
             </button>
+          </div>
+
+          <!-- SHARED EXECUTIVE REMINDERS -->
+          <div id="portal-pane-reminders" class="hidden">
+            <div style="background:var(--cream);border:1px solid var(--gold-border);border-radius:14px;padding:16px;margin-bottom:16px;">
+              <h4 style="font-size:1rem;font-weight:800;color:var(--forest);margin:0 0 6px;">Executive Duty Reminders</h4>
+              <p style="font-size:.84rem;color:var(--muted);margin:0;">Important reminders from the Chairperson are shared with all executive officers here. Please check this space whenever you log in, attend to your office responsibilities, and keep your assigned duties up to date.</p>
+            </div>
+            <section id="chair-reminder-composer" class="hidden" style="background:#fff;border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin-bottom:16px;">
+              <h4 style="font-size:1rem;font-weight:800;color:var(--forest);margin:0 0 10px;">Send a Reminder to All Executives</h4>
+              <form id="chair-reminder-form" style="display:grid;gap:10px;">
+                <div><label class="field-label" for="executive-reminder-title">Reminder subject</label><input id="executive-reminder-title" class="field-input" maxlength="120" required placeholder="e.g. Weekly office check-in and pending duties"></div>
+                <div><label class="field-label" for="executive-reminder-body">Message</label><textarea id="executive-reminder-body" class="field-input" rows="4" maxlength="2000" required placeholder="Remind officers to log in, review their office workspace, update records and complete assigned responsibilities."></textarea></div>
+                <button id="chair-reminder-send" type="submit" class="btn btn-forest">Send Reminder to Executive Team</button>
+                <div id="chair-reminder-status" role="status" aria-live="polite" style="font-size:.82rem;"></div>
+              </form>
+            </section>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+              <h4 style="font-size:.95rem;font-weight:800;color:var(--forest);margin:0;">Recent Team Reminders</h4>
+              <button type="button" class="btn btn-outline-forest" style="padding:7px 11px;font-size:.76rem;" onclick="loadExecutiveReminders()">Refresh</button>
+            </div>
+            <div id="executive-reminders-list"><p style="color:var(--muted);font-size:.84rem;">Sign in to view executive reminders.</p></div>
           </div>
 
           <!-- OFFICE-SPECIFIC RESOURCES -->
@@ -3441,7 +3464,7 @@ function doPost(e) {
         renderOfficeResources();
         if(activeExecutiveSession.isChairperson)await loadChairExecutiveAudit();
         await refreshExecutivePassportStatus();
-        applyRoleBasedPortalVisibility();switchPortalTab(executivePassportUploaded ? 'register' : 'resources');document.getElementById('cloud-url-input').value=localStorage.getItem(KEYS.CLOUD_URL)||'';renderAlertsFeed();
+        applyRoleBasedPortalVisibility();switchPortalTab(executivePassportUploaded ? 'register' : 'resources');loadExecutiveReminders().catch(error=>console.warn('Reminder feed unavailable:',error));document.getElementById('cloud-url-input').value=localStorage.getItem(KEYS.CLOUD_URL)||'';renderAlertsFeed();
         if(executiveAccessToken){await loadSupabaseRegistrations();startChairRegistrationPolling();}else renderPortalMembersTable();
         syncFromCloudEndpoint(false);showToast(`Welcome, ${activeExecutiveSession.position} ${activeExecutiveSession.name}.`);
       } catch(error) {
@@ -3856,12 +3879,13 @@ function doPost(e) {
     }
     function switchPortalTab(tabKey) {
       if (tabKey === 'resources') renderOfficeResources();
+      if (tabKey === 'reminders') loadExecutiveReminders().catch(error => showToast(error.message));
       if (!executivePassportUploaded && tabKey !== 'resources') { showToast('Upload your compulsory passport photo before opening other office sections.'); tabKey = 'resources'; }
       if (tabKey === 'branding' && (!activeExecutiveSession || !activeExecutiveSession.isChairperson)) {
         showToast('Restricted to The Chair only.');
         return;
       }
-      const panes = ['alerts', 'register', 'resources', 'pin', 'cloud', 'branding'];
+      const panes = ['alerts', 'register', 'resources', 'pin', 'cloud', 'branding', 'reminders'];
       panes.forEach(key => {
         const paneEl = document.getElementById(`portal-pane-${key}`);
         if (paneEl) paneEl.classList.toggle('hidden', key !== tabKey);
@@ -3871,6 +3895,41 @@ function doPost(e) {
       });
       if (tabKey === 'register' && activeExecutiveSession?.isChairperson && executiveAccessToken) loadSupabaseRegistrations().catch(error => showToast(error.message));
     }
+
+    async function loadExecutiveReminders() {
+      const list=document.getElementById('executive-reminders-list');
+      const composer=document.getElementById('chair-reminder-composer');
+      if(!executiveAccessToken||!activeExecutiveSession){if(list)list.innerHTML='<p style="color:var(--muted);font-size:.84rem;">Please sign in to your executive portal to view reminders.</p>';return;}
+      if(composer)composer.classList.toggle('hidden',!activeExecutiveSession.isChairperson);
+      if(list)list.innerHTML='<p style="color:var(--muted);font-size:.84rem;">Loading reminders…</p>';
+      const response=await fetch(`${SUPABASE_URL}/rest/v1/executive_announcements?select=id,title,body,created_at&order=created_at.desc&limit=30`,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`}});
+      const rows=await response.json().catch(()=>[]);
+      if(!response.ok)throw new Error(rows.message||rows.details||'Could not load executive reminders.');
+      const badge=document.getElementById('executive-reminder-badge');
+      if(badge){badge.textContent=String(rows.length);badge.classList.toggle('hidden',!rows.length);}
+      if(!list)return;
+      if(!rows.length){list.innerHTML='<p style="color:var(--muted);font-size:.84rem;">There are no reminders yet. The Chairperson can post one above.</p>';return;}
+      list.innerHTML=rows.map(item=>`<article style="background:#fff;border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:12px;padding:14px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;"><strong style="color:var(--forest);">${escapeHtml(item.title)}</strong><span style="font-size:.74rem;color:var(--muted);">${escapeHtml(new Date(item.created_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'}))}</span></div><p style="white-space:pre-wrap;margin:9px 0 0;color:var(--ink);font-size:.86rem;">${escapeHtml(item.body)}</p><div style="font-size:.7rem;color:var(--muted);margin-top:8px;font-weight:700;">SHARE A SMILE CHARITY CLUB • EXECUTIVE OFFICE</div></article>`).join('');
+    }
+    document.getElementById('chair-reminder-form')?.addEventListener('submit',async function(event){
+      event.preventDefault();
+      const status=document.getElementById('chair-reminder-status'),button=document.getElementById('chair-reminder-send');
+      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken){status.textContent='Only the authenticated Chairperson can send team reminders.';return;}
+      const title=document.getElementById('executive-reminder-title').value.trim();
+      const body=document.getElementById('executive-reminder-body').value.trim();
+      if(title.length<3||!body){status.textContent='Enter a subject and message before sending.';return;}
+      button.disabled=true;button.textContent='Sending reminder…';status.textContent='';
+      try{
+        const response=await fetch(`${SUPABASE_URL}/rest/v1/executive_announcements`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`,Prefer:'return=minimal'},body:JSON.stringify({title,body,created_by:activeExecutiveSession.authUserId})});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.message||result.details||result.hint||'Reminder could not be sent.');
+        this.reset();status.textContent='Reminder sent to the executive team. It will appear in every officer’s Executive Reminders tab.';status.style.color='var(--forest)';
+        await recordExecutiveActivity('Sent executive team reminder',title);
+        await loadExecutiveReminders();showToast('Executive reminder sent successfully.');
+      }catch(error){status.textContent=error.message||'Could not send reminder.';status.style.color='#b42318';}
+      finally{button.disabled=false;button.textContent='Send Reminder to Executive Team';}
+    });
+    window.loadExecutiveReminders=loadExecutiveReminders;
 
     document.getElementById('change-office-pin-form')?.addEventListener('submit',async function(event){
       event.preventDefault();
