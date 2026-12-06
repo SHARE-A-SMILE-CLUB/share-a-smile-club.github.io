@@ -4,6 +4,6 @@
 <rect width="512" height="512" rx="76" fill="#faf8f5"/>
 <circle cx="256" cy="226" r="174" fill="#fff" stroke="#d97706" stroke-width="15"/>
 <path d="M256 164c-42-61-132-35-132 36 0 57 77 105 132 147 55-42 132-90 132-147 0-71-90-97-132-36z" fill="#e63946"/>
-<path d="M256 347c-55-55-139-39-153 15 45 20 104 10 153-15zM256 347c55-55 139-39 153 15-45 20-104 10-153-15z" fill="#114232"/>
-<text x="256" y="455" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="27" font-weight="700" fill="#114232">SHARE A SMILE</text>
+<path d="M256 347c-55-55-139-39-153 15 45 20 104 10 153-15zM256 347c55-55 139-39 153 15-45 20-104 10-153-15z" fill="#123B72"/>
+<text x="256" y="455" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="27" font-weight="700" fill="#123B72">SHARE A SMILE</text>
 </svg>
