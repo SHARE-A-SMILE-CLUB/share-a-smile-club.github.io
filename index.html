@@ -2035,6 +2035,9 @@
             <button type="button" id="chairperson-branding-tab-btn" class="portal-tab-btn hidden" data-tab="branding" onclick="switchPortalTab('branding')">
               <span>Club Branding &amp; Logo</span>
             </button>
+            <button type="button" id="chairperson-passports-tab-btn" class="portal-tab-btn hidden" data-tab="passports" onclick="switchPortalTab('passports')">
+              <span>Executive Passport Uploads</span>
+            </button>
           </div>
 
           <!-- SHARED EXECUTIVE REMINDERS -->
@@ -2066,6 +2069,21 @@
               <p style="font-size:.8rem;color:var(--muted);">The resources listed here are assigned to the authenticated office. Use this checklist to confirm the records, registers and equipment available for your duties.</p>
             </div>
             <div id="office-resources-content"></div>
+          </div>
+
+          <div id="portal-pane-passports" class="hidden">
+            <section style="background:var(--gold-soft);border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin-bottom:14px;">
+              <h4 style="font-size:1rem;color:var(--forest);margin-bottom:5px;">Executive Passport Photograph Register</h4>
+              <p style="font-size:.82rem;color:var(--muted);">Private Chairperson access. View the passport photographs submitted by executive office holders. Images are loaded through short-lived secure links and are not publicly accessible.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center;">
+                <button type="button" class="btn btn-forest" onclick="loadChairExecutivePassports()">Refresh Passport Register</button>
+                <span id="chair-passport-count" style="font-size:.8rem;font-weight:800;color:var(--forest);"></span>
+              </div>
+            </section>
+            <div id="chair-passport-register" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;">
+              <p style="color:var(--muted);font-size:.84rem;">Select this tab to load executive passport uploads.</p>
+            </div>
+            <p id="chair-passport-status" role="status" aria-live="polite" style="font-size:.8rem;margin-top:12px;color:var(--muted);"></p>
           </div>
 
           <div id="portal-pane-pin" class="hidden"><section style="max-width:620px;background:var(--white);border:1.5px solid var(--gold-border);border-radius:16px;padding:18px;"><h4 style="font-size:1rem;font-weight:800;color:var(--forest);margin-bottom:6px;">Change Your Office PIN</h4><p style="font-size:.83rem;color:var(--muted);margin-bottom:14px;">Choose a private PIN of 4–32 characters. Letters and numbers are recommended. Your new PIN replaces the old one immediately.</p><form id="change-office-pin-form"><label class="field-label" for="current-office-pin">Current PIN</label><input class="field-input" id="current-office-pin" type="password" autocomplete="current-password" required style="margin-bottom:10px;"><label class="field-label" for="new-office-pin">New PIN (minimum 4 characters)</label><input class="field-input" id="new-office-pin" type="password" minlength="4" maxlength="32" autocomplete="new-password" required style="margin-bottom:10px;"><label class="field-label" for="confirm-office-pin">Confirm new PIN</label><input class="field-input" id="confirm-office-pin" type="password" minlength="4" maxlength="32" autocomplete="new-password" required style="margin-bottom:12px;"><div id="change-office-pin-message" role="status" style="font-size:.82rem;margin-bottom:10px;"></div><button class="btn btn-forest" id="change-office-pin-submit" type="submit">Save New PIN</button></form></section></div>
@@ -3183,6 +3201,8 @@ function doPost(e) {
       const isChair = Boolean(activeExecutiveSession && activeExecutiveSession.isChairperson);
       const brandTabBtn = document.getElementById('chairperson-branding-tab-btn');
       if (brandTabBtn) brandTabBtn.classList.toggle('hidden', !isChair);
+      const passportTabBtn = document.getElementById('chairperson-passports-tab-btn');
+      if (passportTabBtn) passportTabBtn.classList.toggle('hidden', !isChair);
       const credentialPanel=document.getElementById('chair-office-credentials');
       if(credentialPanel) credentialPanel.classList.toggle('hidden',!isChair);
       const pinTab=document.getElementById('change-office-pin-tab');
@@ -3912,6 +3932,60 @@ function doPost(e) {
       catch(error){status.textContent='Could not delete activity: '+error.message;}
     }
 
+    async function loadChairExecutivePassports() {
+      const grid=document.getElementById('chair-passport-register');
+      const status=document.getElementById('chair-passport-status');
+      const count=document.getElementById('chair-passport-count');
+      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken){
+        if(status)status.textContent='Only the authenticated Chairperson can view these records.';
+        return;
+      }
+      if(!grid)return;
+      grid.innerHTML='<p style="color:var(--muted);font-size:.84rem;">Loading secure passport uploads…</p>';
+      if(status)status.textContent='Checking all executive offices…';
+      if(count)count.textContent='';
+      try{
+        const officers=Array.isArray(EXECUTIVE_OFFICERS)?EXECUTIVE_OFFICERS:[];
+        const results=await Promise.all(officers.map(async officer=>{
+          const prefix=String(officer.position||'').replace(/\/$/,'');
+          const listResponse=await fetch(SUPABASE_URL+'/storage/v1/object/list/executive-passport-photos',{
+            method:'POST',
+            headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken},
+            body:JSON.stringify({prefix,limit:30,offset:0,sortBy:{column:'name',order:'asc'}})
+          });
+          const files=await listResponse.json().catch(()=>[]);
+          if(!listResponse.ok)throw new Error(files.message||files.error||('Could not list uploads for '+prefix));
+          const photo=Array.isArray(files)?files.find(file=>file.name==='passport'):null;
+          if(!photo)return {officer,uploaded:false};
+          const objectPath=prefix+'/passport';
+          const signedResponse=await fetch(SUPABASE_URL+'/storage/v1/object/sign/executive-passport-photos/'+passportStoragePath(objectPath),{
+            method:'POST',
+            headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken},
+            body:JSON.stringify({expiresIn:900})
+          });
+          const signed=await signedResponse.json().catch(()=>({}));
+          if(!signedResponse.ok)throw new Error(signed.message||signed.error||('Could not open '+prefix+' passport'));
+          const signedPath=signed.signedURL||signed.signedUrl;
+          if(!signedPath)return {officer,uploaded:true,error:'Secure preview link unavailable'};
+          const imageUrl=signedPath.startsWith('http')?signedPath:SUPABASE_URL+(signedPath.startsWith('/storage/v1')?signedPath:'/storage/v1'+signedPath);
+          return {officer,uploaded:true,imageUrl,updatedAt:photo.updated_at||photo.created_at||null};
+        }));
+        const uploaded=results.filter(item=>item.uploaded);
+        grid.innerHTML=results.map(item=>{
+          const name=escapeHtml(item.officer.name||item.officer.position);
+          const office=escapeHtml(item.officer.position||'Executive Office');
+          const image=item.imageUrl?'<img src="'+escapeHtml(item.imageUrl)+'" alt="Passport photograph for '+name+'" loading="lazy" style="width:100%;height:210px;object-fit:contain;background:#f7f5f0;border-radius:10px;border:1px solid var(--border);">':'<div style="height:210px;display:grid;place-items:center;background:#f7f5f0;border:1px dashed var(--border);border-radius:10px;color:var(--muted);font-size:.8rem;text-align:center;padding:10px;">'+(item.uploaded?'Preview link unavailable':'No passport uploaded')+'</div>';
+          const date=item.updatedAt?new Date(item.updatedAt).toLocaleDateString('en-KE',{dateStyle:'medium',timeZone:'Africa/Nairobi'}):'';
+          return '<article style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px;box-shadow:var(--shadow-sm);">'+image+'<div style="font-size:.7rem;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.04em;margin-top:10px;">'+office+'</div><strong style="display:block;color:var(--forest);font-size:.88rem;margin-top:3px;">'+name+'</strong><div style="font-size:.74rem;color:var(--muted);margin-top:4px;">'+(item.uploaded?'Uploaded'+(date?' • '+date:''):'Awaiting upload')+'</div></article>';
+        }).join('');
+        if(count)count.textContent=uploaded.length+' of '+results.length+' offices uploaded';
+        if(status)status.textContent='Passport register refreshed. Secure preview links expire after 15 minutes.';
+      }catch(error){
+        grid.innerHTML='<p style="color:#b42318;font-size:.84rem;">Unable to load passport uploads: '+escapeHtml(error.message)+'</p>';
+        if(status)status.textContent='Check that the Chairperson account is active and has passport-view permission.';
+      }
+    }
+
     let executivePassportUploaded = false;
     function passportStoragePath(path) { return String(path).split('/').map(part => encodeURIComponent(part)).join('/'); }
     function injectPassportUploadPanel() {
@@ -4075,11 +4149,11 @@ function doPost(e) {
       if (tabKey === 'resources') renderOfficeResources();
       if (tabKey === 'reminders') loadExecutiveReminders().catch(error => showToast(error.message));
       if (!executivePassportUploaded && tabKey !== 'resources') { showToast('Upload your compulsory passport photo before opening other office sections.'); tabKey = 'resources'; }
-      if (tabKey === 'branding' && (!activeExecutiveSession || !activeExecutiveSession.isChairperson)) {
-        showToast('Restricted to The Chair only.');
+      if (['branding','passports'].includes(tabKey) && (!activeExecutiveSession || !activeExecutiveSession.isChairperson)) {
+        showToast('Restricted to The Chairperson only.');
         return;
       }
-      const panes = ['alerts', 'register', 'resources', 'pin', 'cloud', 'branding', 'reminders'];
+      const panes = ['alerts', 'register', 'resources', 'pin', 'cloud', 'branding', 'reminders', 'passports'];
       panes.forEach(key => {
         const paneEl = document.getElementById(`portal-pane-${key}`);
         if (paneEl) paneEl.classList.toggle('hidden', key !== tabKey);
@@ -4088,6 +4162,7 @@ function doPost(e) {
         btn.classList.toggle('active', btn.getAttribute('data-tab') === tabKey);
       });
       if (tabKey === 'register' && activeExecutiveSession?.isChairperson && executiveAccessToken) loadSupabaseRegistrations().catch(error => showToast(error.message));
+      if (tabKey === 'passports') loadChairExecutivePassports();
     }
 
     async function loadExecutiveReminders() {
