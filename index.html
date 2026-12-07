@@ -1490,6 +1490,7 @@
             <a href="#values">Donations Coordinator — Joshua Mark</a>
             <a href="#values">Advisor — Okello Zablon</a>
             <a href="#values">Education and Mentorship Officer — Yvone Ndanu</a>
+            <a href="#values">Director of Programmes — Brian James</a>
           </div>
         </details>
       </nav>
@@ -1534,6 +1535,7 @@
             <p>Donations Coordinator — Joshua Mark</p>
             <p>Advisor — Okello Zablon</p>
             <p>Education and Mentorship Officer — Yvone Ndanu</p>
+            <p>Director of Programmes — Brian James</p>
           </div>
         </details>
       </div>
@@ -2384,7 +2386,8 @@ function doPost(e) {
       { officeId:'OFF-12', position:'Director of Community Outreach', name:'Joycaren Njogu', regNo:'', phone:'0115066240', memberId:'SAS/2026/004', resourceReq:'Community Outreach Plans & Engagement Records' },
       { officeId:'OFF-13', position:'Donations Coordinator', name:'Joshua Mark', regNo:'', phone:'0759689909', memberId:'Pending ID', resourceReq:'Donation Records, Donor Register & Fundraising Reports' },
       { officeId:'OFF-14', position:'Advisor', name:'Okello Zablon', regNo:'', phone:'—', memberId:'', resourceReq:'Club Constitution, Advisory Briefs & Executive Device' },
-      { officeId:'OFF-15', position:'Education and Mentorship Officer', name:'Yvone Ndanu', regNo:'', phone:'+254 111 656853', memberId:'', resourceReq:'Education & Mentorship Workplan, Learning Resources Register, Mentor-Mentee Records & Executive Device' }
+      { officeId:'OFF-15', position:'Education and Mentorship Officer', name:'Yvone Ndanu', regNo:'', phone:'+254 111 656853', memberId:'', resourceReq:'Education & Mentorship Workplan, Learning Resources Register, Mentor-Mentee Records & Executive Device' },
+      { officeId:'OFF-16', position:'Director of Programmes', name:'Brian James', regNo:'', phone:'0741447412', memberId:'SAS/2026/002', resourceReq:'Programme Strategy, Annual Programme Workplan, Project Portfolio & Executive Device' }
     ];
 
     // 2. CLUB PATRON (SAS/2026/000) + ALL 60 FOUNDING MEMBERS (SAS/2026/001 - SAS/2026/060)
@@ -3645,7 +3648,8 @@ function doPost(e) {
       'Director of Community Outreach':['Community Needs Assessment','Outreach Visit Plan','Beneficiary & Volunteer Attendance Sheet','Community Visit Report','Outreach Impact Tracker'],
       'Donations Coordinator':['Donor & Pledge Register','Donation Receipt Acknowledgement','Fundraising Drive Plan','Donation Reconciliation Sheet','Donor Appreciation Record'],
       'Advisor':['Governance Review Checklist','Executive Advisory Brief','Policy / Proposal Review Form','Recommendations & Follow-up Register'],
-      'Education and Mentorship Officer':['Annual Education & Mentorship Plan','Mentor-Mentee Matching Register','Learning Support / Tutoring Session Record','Student Skills & Career Workshop Plan','Mentorship Progress and Impact Report','Safeguarding, Consent & Referral Checklist']
+      'Education and Mentorship Officer':['Annual Education & Mentorship Plan','Mentor-Mentee Matching Register','Learning Support / Tutoring Session Record','Student Skills & Career Workshop Plan','Mentorship Progress and Impact Report','Safeguarding, Consent & Referral Checklist'],
+      'Director of Programmes':['Annual Programmes Strategy & Workplan','Programme Concept Note & Approval Form','Programme Implementation Tracker','Programme Budget & Resource Plan','Beneficiary and Stakeholder Engagement Register','Programme Monitoring, Evaluation & Impact Report','Programme Risk and Safeguarding Checklist']
     };
     function downloadOfficeDocument(office,title) {
       const officer=EXECUTIVE_OFFICERS.find(x=>x.position===office);
@@ -3664,7 +3668,8 @@ function doPost(e) {
         'Director of Community Outreach':{mandate:'Assess community needs and coordinate outreach visits, beneficiaries, volunteers and impact records.',checks:'Confirm community consent, visit plan, safeguarding, attendance and follow-up needs.',outputs:'Needs assessments, outreach activity records and evidenced community outcomes.'},
         'Donations Coordinator':{mandate:'Coordinate fundraising and donor engagement, pledges, acknowledgements and donation tracking.',checks:'Record donor permission, amount / item, date, receipt reference, purpose and handover.',outputs:'Accurate donor records, acknowledged gifts and reconciled donation drives.'},
         'Advisor':{mandate:'Provide independent governance, policy, strategic and risk advice to the executive.',checks:'State the issue, evidence considered, options, risks and practical recommendation.',outputs:'Reasoned advisory notes, recommendations and review points.'},
-        'Education and Mentorship Officer':{mandate:'Coordinate educational support, peer learning, mentorship, academic and career guidance, and skills-development opportunities for club members and beneficiaries.',checks:'Agree learning goals, obtain participant consent, match mentors appropriately, keep attendance and progress records, and refer safeguarding or specialist concerns through approved channels.',outputs:'Mentorship plans, learning sessions, workshop records, mentor-mentee progress reviews and documented education outcomes.'}
+        'Education and Mentorship Officer':{mandate:'Coordinate educational support, peer learning, mentorship, academic and career guidance, and skills-development opportunities for club members and beneficiaries.',checks:'Agree learning goals, obtain participant consent, match mentors appropriately, keep attendance and progress records, and refer safeguarding or specialist concerns through approved channels.',outputs:'Mentorship plans, learning sessions, workshop records, mentor-mentee progress reviews and documented education outcomes.'},
+        'Director of Programmes':{mandate:'Provide strategic leadership and coordination for the Club’s programmes, ensuring that approved initiatives are planned, resourced, implemented, monitored and evaluated in line with the Club constitution and priorities.',checks:'Confirm programme approval, needs assessment, objectives, beneficiaries, workplan, budget, safeguarding measures, responsible officers, delivery milestones and evidence of outcomes.',outputs:'Annual programme strategy, approved programme portfolio, implementation updates, consolidated programme reports, risk registers and evidence-based impact reviews.'}
       };
       const p=profiles[office]||{mandate:'Discharge the responsibilities of the office and maintain accurate club records.',checks:'Record dates, responsible persons, approvals and evidence.',outputs:'Completed office deliverables and timely reporting.'};
       const t=String(title).toLowerCase();
@@ -3874,7 +3879,8 @@ function doPost(e) {
         'Ordinary Members Representative':['Collect members’ views and suggestions','Represent ordinary members in executive discussions','Maintain feedback records and communicate decisions'],
         'Director of Community Outreach':['Identify community needs and outreach opportunities','Coordinate beneficiaries, volunteers and visits','Maintain outreach and impact reports'],
         'Donations Coordinator':['Coordinate donation drives and donor engagement','Maintain donor register and donation acknowledgements','Track pledges, receipts and fundraising reports'],
-        'Advisor':['Provide independent guidance on club governance, strategy and long-term priorities','Review major proposals and executive decisions when requested','Offer recommendations that support the club mission, transparency and accountability']
+        'Advisor':['Provide independent guidance on club governance, strategy and long-term priorities','Review major proposals and executive decisions when requested','Offer recommendations that support the club mission, transparency and accountability'],
+        'Director of Programmes':['Lead the Club’s annual programme strategy and delivery calendar','Coordinate programme design, approvals, budgets and implementation across relevant offices','Monitor programme risks, milestones, outputs and community impact; report progress to the executive']
       };
       const offices=activeExecutiveSession.isChairperson?EXECUTIVE_OFFICERS:EXECUTIVE_OFFICERS.filter(o=>o.officeId===activeExecutiveSession.officeId);
       const retreatNotice = '';
