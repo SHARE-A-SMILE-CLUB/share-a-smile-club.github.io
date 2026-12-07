@@ -3849,6 +3849,7 @@ function doPost(e) {
     function renderOfficeResources() {
       const container=document.getElementById('office-resources-content');
       if(!container||!activeExecutiveSession)return;
+      container.dataset.accordionReady = '';
       const guides={
         'Chairperson':['Lead and represent the Club','Approve membership and oversee executive performance','Safeguard constitutional records, strategy and official decisions'],
         'Vice Chairperson':['Support the Chairperson and act when delegated','Coordinate follow-up across executive offices','Track implementation of executive resolutions'],
