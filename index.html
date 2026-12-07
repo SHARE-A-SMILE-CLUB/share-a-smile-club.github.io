@@ -3380,7 +3380,7 @@ function doPost(e) {
       const internationalPhone=phone?(phone.startsWith('0')?'254'+phone.slice(1):phone):'';
       if(!internationalPhone){const message=document.getElementById('office-credential-message');if(message)message.textContent='No phone number is on file for this officer. Copy the PIN and share it privately.';return;}
       const message='SHARE A SMILE CHARITY CLUB — EXECUTIVE OFFICE ACCESS\\n\\nDear '+latestIssuedOfficePin.name+',\\nYour office PIN has been created by the Chairperson.\\nOffice: '+latestIssuedOfficePin.office+'\\nYour 12-digit PIN: '+latestIssuedOfficePin.pin+'\\n\\nVisit https://share-a-smile-club.github.io/ and select your office under Executive Portal. Keep this PIN private and do not forward it. If you receive a replacement PIN, the previous one will stop working.';
-      const url='https://wa.me/'+internationalPhone+'?text='+encodeURIComponent(message);
+      const url='https://web.whatsapp.com/send?phone='+internationalPhone+'&text='+encodeURIComponent(message);
       window.open(url,'_blank','noopener');
     }
     document.getElementById('issue-office-password-form').addEventListener('submit',async function(e){
