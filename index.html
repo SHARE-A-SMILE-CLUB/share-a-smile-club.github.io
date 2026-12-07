@@ -2033,6 +2033,9 @@
             <button type="button" id="chairperson-passports-tab-btn" class="portal-tab-btn hidden" data-tab="passports" onclick="switchPortalTab('passports')">
               <span>Executive Passport Uploads</span>
             </button>
+            <button type="button" id="chairperson-biometrics-tab-btn" class="portal-tab-btn hidden" data-tab="biometrics" onclick="switchPortalTab('biometrics')">
+              <span>Biometric Enrolment</span>
+            </button>
           </div>
 
           <!-- SHARED EXECUTIVE REMINDERS -->
@@ -2064,6 +2067,18 @@
               <p style="font-size:.8rem;color:var(--muted);">The resources listed here are assigned to the authenticated office. Use this checklist to confirm the records, registers and equipment available for your duties.</p>
             </div>
             <div id="office-resources-content"></div>
+          </div>
+
+          <div id="portal-pane-biometrics" class="hidden">
+            <section style="background:var(--cream);border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div><h4 style="font-size:1rem;color:var(--forest);margin:0 0 5px;">Executive Biometric Enrolment</h4>
+                <p style="font-size:.82rem;color:var(--muted);margin:0;">View how many executive members have registered a device passkey for fingerprint, Face ID or device verification.</p></div>
+                <button type="button" class="btn btn-outline-forest" style="padding:8px 12px;font-size:.78rem;" onclick="loadChairBiometricSummary()">Refresh Counts</button>
+              </div>
+            </section>
+            <div id="chair-biometric-summary" aria-live="polite"><p style="font-size:.84rem;color:var(--muted);">Select this tab to load enrolment counts.</p></div>
+            <p style="font-size:.74rem;color:var(--muted);margin-top:10px;">Privacy: this register shows office-level totals only. It does not reveal biometric data or private passkey credentials.</p>
           </div>
 
           <div id="portal-pane-passports" class="hidden">
@@ -3199,6 +3214,8 @@ function doPost(e) {
       if (brandTabBtn) brandTabBtn.classList.toggle('hidden', !isChair);
       const passportTabBtn = document.getElementById('chairperson-passports-tab-btn');
       if (passportTabBtn) passportTabBtn.classList.toggle('hidden', !isChair);
+      const biometricTabBtn = document.getElementById('chairperson-biometrics-tab-btn');
+      if (biometricTabBtn) biometricTabBtn.classList.toggle('hidden', !isChair);
       const credentialPanel=document.getElementById('chair-office-credentials');
       if(credentialPanel) credentialPanel.classList.toggle('hidden',!isChair);
       const pinTab=document.getElementById('change-office-pin-tab');
@@ -3479,6 +3496,30 @@ function doPost(e) {
       });
       const result=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(result.error||'Passkey request failed.');
+      return result;
+    }
+    async function loadChairBiometricSummary() {
+      const node=document.getElementById('chair-biometric-summary');
+      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)throw new Error('Chairperson access is required.');
+      if(node)node.innerHTML='<p style="font-size:.84rem;color:var(--muted);">Loading biometric enrolment…</p>';
+      const result=await executivePasskeyRequest('chairperson-enrollment-summary','Chairperson',{},executiveAccessToken);
+      const offices=result.offices||[];
+      const cards=[
+        ['Executives enrolled',result.totalExecutives||0],
+        ['Registered passkeys',result.totalPasskeys||0],
+        ['Offices with enrolment',result.officesWithEnrollment||0]
+      ];
+      if(node)node.innerHTML=`
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px;">
+          ${cards.map(([label,value])=>`<article style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;"><div style="font-size:1.55rem;font-weight:800;color:var(--forest);">${Number(value)}</div><div style="font-size:.72rem;font-weight:800;color:var(--muted);text-transform:uppercase;">${label}</div></article>`).join('')}
+        </div>
+        <div style="overflow-x:auto;background:#fff;border:1px solid var(--border);border-radius:12px;">
+          <table style="width:100%;border-collapse:collapse;font-size:.83rem;">
+            <thead><tr style="background:var(--cream);text-align:left;"><th style="padding:11px;">Executive Office</th><th style="padding:11px;">Enrolled Executives</th><th style="padding:11px;">Passkeys</th></tr></thead>
+            <tbody>${offices.length?offices.map(item=>`<tr style="border-top:1px solid var(--border);"><td style="padding:10px 11px;font-weight:700;">${escapeHtml(item.office)}</td><td style="padding:10px 11px;">${Number(item.enrolledExecutives)||0}</td><td style="padding:10px 11px;">${Number(item.passkeys)||0}</td></tr>`).join(''):'<tr><td colspan="3" style="padding:14px;color:var(--muted);">No executives have registered a passkey yet.</td></tr>'}</tbody>
+          </table>
+        </div>
+        <p style="font-size:.73rem;color:var(--muted);margin-top:8px;">Last refreshed: ${new Date().toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})}</p>`;
       return result;
     }
     async function registerExecutivePasskey() {
@@ -4227,11 +4268,11 @@ function doPost(e) {
       if (tabKey === 'resources') renderOfficeResources();
       if (tabKey === 'reminders') loadExecutiveReminders().catch(error => showToast(error.message));
       if (!executivePassportUploaded && tabKey !== 'resources') { showToast('Upload your compulsory passport photo before opening other office sections.'); tabKey = 'resources'; }
-      if (['branding','passports'].includes(tabKey) && (!activeExecutiveSession || !activeExecutiveSession.isChairperson)) {
+      if (['branding','passports','biometrics'].includes(tabKey) && (!activeExecutiveSession || !activeExecutiveSession.isChairperson)) {
         showToast('Restricted to The Chairperson only.');
         return;
       }
-      const panes = ['alerts', 'register', 'resources', 'pin', 'cloud', 'branding', 'reminders', 'passports'];
+      const panes = ['alerts', 'register', 'resources', 'pin', 'cloud', 'branding', 'reminders', 'passports', 'biometrics'];
       panes.forEach(key => {
         const paneEl = document.getElementById(`portal-pane-${key}`);
         if (paneEl) paneEl.classList.toggle('hidden', key !== tabKey);
@@ -4241,6 +4282,10 @@ function doPost(e) {
       });
       if (tabKey === 'register' && activeExecutiveSession?.isChairperson && executiveAccessToken) loadSupabaseRegistrations().catch(error => showToast(error.message));
       if (tabKey === 'passports') loadChairExecutivePassports();
+      if (tabKey === 'biometrics') loadChairBiometricSummary().catch(error => {
+        const node=document.getElementById('chair-biometric-summary');
+        if(node)node.innerHTML='<p style="color:#b42318;font-size:.84rem;">'+escapeHtml(error.message||'Could not load biometric enrolment.')+'</p>';
+      });
     }
 
     async function loadExecutiveReminders() {
