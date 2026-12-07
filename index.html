@@ -2008,6 +2008,7 @@
             <div style="display: flex; gap: 8px;">
               <button type="button" onclick="syncFromCloudEndpoint(true)" class="btn btn-outline-gold" style="padding: 7px 12px; font-size: 0.76rem;">Sync Cloud Now</button>
               <button type="button" id="register-executive-passkey" class="btn btn-outline-gold" style="padding:7px 12px;font-size:.76rem;">Register This Device's Passkey</button>
+              <button type="button" id="manage-executive-passkeys" class="btn btn-outline-gold" style="padding:7px 12px;font-size:.76rem;">Manage / Remove Passkeys</button>
               <button type="button" onclick="logoutExecutivePortal()" class="btn btn-outline-forest" style="padding: 7px 12px; font-size: 0.76rem;">Lock Office</button>
             </div>
           </div>
@@ -3499,6 +3500,23 @@ function doPost(e) {
       await executivePasskeyRequest('register-verify',activeExecutiveSession.position,{challengeId,response},executiveAccessToken);
       showToast('Passkey registered successfully. You can now sign in with fingerprint or Face ID on this device.');
     }
+    document.getElementById('manage-executive-passkeys')?.addEventListener('click',async function(){
+      if(!activeExecutiveSession||!executiveAccessToken)return;
+      const btn=this;btn.disabled=true;
+      try{
+        const result=await executivePasskeyRequest('list-passkeys',activeExecutiveSession.position,{},executiveAccessToken);
+        if(!result.passkeys?.length){showToast('No passkeys are registered for this office.');return;}
+        const choices=result.passkeys.map(p=>p.index+'. Registered '+new Date(p.created_at).toLocaleDateString()+(p.last_used_at?' • last used '+new Date(p.last_used_at).toLocaleDateString():'')).join('\n');
+        const selection=prompt('Your office passkeys:\n'+choices+'\n\nEnter the number of the passkey to remove, or Cancel to keep them:');
+        if(selection===null)return;
+        const chosen=result.passkeys.find(p=>p.index===Number(selection));
+        if(!chosen){showToast('No matching passkey number was selected.');return;}
+        if(!confirm('Remove this passkey from your executive office account? This device will no longer be able to sign in with it.'))return;
+        await executivePasskeyRequest('delete-passkey',activeExecutiveSession.position,{credentialId:chosen.credential_id},executiveAccessToken);
+        showToast('Passkey removed. You can register a replacement device passkey at any time.');
+      }catch(error){showToast(error.message||'Could not manage passkeys.');}
+      finally{btn.disabled=false;}
+    });
     document.getElementById('register-executive-passkey')?.addEventListener('click',async function(){
       const btn=this;btn.disabled=true;const old=btn.textContent;btn.textContent='Setting up passkey…';
       try{await registerExecutivePasskey();}catch(error){showToast(error.message||'Could not register passkey.');}finally{btn.disabled=false;btn.textContent=old;}
