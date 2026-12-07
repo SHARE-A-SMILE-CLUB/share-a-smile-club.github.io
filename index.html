@@ -3382,7 +3382,9 @@ function doPost(e) {
       if(!recipient){if(status)status.textContent+='\\nNo email address is recorded for this officer.';return;}
       const subject='Your Share A Smile Club Executive Office PIN';
       const body='SHARE A SMILE CHARITY CLUB — EXECUTIVE OFFICE ACCESS\\n\\nDear '+latestIssuedOfficePin.name+',\\n\\nYour office PIN has been created by the Chairperson.\\nOffice: '+latestIssuedOfficePin.office+'\\nYour 12-digit PIN: '+latestIssuedOfficePin.pin+'\\n\\nVisit https://share-a-smile-club.github.io/ and select your office under Executive Portal. Keep this PIN private and do not forward it. If you receive a replacement PIN, the previous one will stop working.';
-      const gmailUrl='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(recipient)+'&su='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);\n      const opened=window.open(gmailUrl,'_blank','noopener,noreferrer');\n      if(!opened&&status)status.textContent='Your browser blocked the Gmail tab. Allow pop-ups for this website, then click Share PIN by Email again.';
+      const gmailUrl='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(recipient)+'&su='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+      const opened=window.open(gmailUrl,'_blank','noopener,noreferrer');
+      if(!opened&&status)status.textContent='Your browser blocked the Gmail tab. Allow pop-ups for this website, then click Open Gmail Draft to Share PIN again.';
     }
     function shareLatestOfficePinOnWhatsApp(){
       if(!latestIssuedOfficePin)return;
