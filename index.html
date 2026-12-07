@@ -1479,6 +1479,7 @@
             <a href="#values">Director of Community Outreach — Joycaren Njogu</a>
             <a href="#values">Donations Coordinator — Joshua Mark</a>
             <a href="#values">Advisor — Okello Zablon</a>
+            <a href="#values">Education and Mentorship Officer — Yvone Ndanu</a>
           </div>
         </details>
       </nav>
@@ -1522,6 +1523,7 @@
             <p>Director of Community Outreach — Joycaren Njogu</p>
             <p>Donations Coordinator — Joshua Mark</p>
             <p>Advisor — Okello Zablon</p>
+            <p>Education and Mentorship Officer — Yvone Ndanu</p>
           </div>
         </details>
       </div>
@@ -2363,7 +2365,8 @@ function doPost(e) {
       { officeId:'OFF-11', position:'Ordinary Members Representative', name:'Maria Juma', regNo:'', phone:'0797072362', memberId:'SAS/2026/033', resourceReq:'Ordinary Members Representation & Feedback Register' },
       { officeId:'OFF-12', position:'Director of Community Outreach', name:'Joycaren Njogu', regNo:'', phone:'0115066240', memberId:'SAS/2026/004', resourceReq:'Community Outreach Plans & Engagement Records' },
       { officeId:'OFF-13', position:'Donations Coordinator', name:'Joshua Mark', regNo:'', phone:'0759689909', memberId:'Pending ID', resourceReq:'Donation Records, Donor Register & Fundraising Reports' },
-      { officeId:'OFF-14', position:'Advisor', name:'Okello Zablon', regNo:'', phone:'—', memberId:'', resourceReq:'Club Constitution, Advisory Briefs & Executive Device' }
+      { officeId:'OFF-14', position:'Advisor', name:'Okello Zablon', regNo:'', phone:'—', memberId:'', resourceReq:'Club Constitution, Advisory Briefs & Executive Device' },
+      { officeId:'OFF-15', position:'Education and Mentorship Officer', name:'Yvone Ndanu', regNo:'', phone:'—', memberId:'', resourceReq:'Education & Mentorship Workplan, Learning Resources Register, Mentor-Mentee Records & Executive Device' }
     ];
 
     // 2. CLUB PATRON (SAS/2026/000) + ALL 60 FOUNDING MEMBERS (SAS/2026/001 - SAS/2026/060)
@@ -3517,7 +3520,8 @@ function doPost(e) {
       'Ordinary Members Representative':['Member Feedback Form','Members’ Concerns Register','Representation Brief','Member Consultation Summary'],
       'Director of Community Outreach':['Community Needs Assessment','Outreach Visit Plan','Beneficiary & Volunteer Attendance Sheet','Community Visit Report','Outreach Impact Tracker'],
       'Donations Coordinator':['Donor & Pledge Register','Donation Receipt Acknowledgement','Fundraising Drive Plan','Donation Reconciliation Sheet','Donor Appreciation Record'],
-      'Advisor':['Governance Review Checklist','Executive Advisory Brief','Policy / Proposal Review Form','Recommendations & Follow-up Register']
+      'Advisor':['Governance Review Checklist','Executive Advisory Brief','Policy / Proposal Review Form','Recommendations & Follow-up Register'],
+      'Education and Mentorship Officer':['Annual Education & Mentorship Plan','Mentor-Mentee Matching Register','Learning Support / Tutoring Session Record','Student Skills & Career Workshop Plan','Mentorship Progress and Impact Report','Safeguarding, Consent & Referral Checklist']
     };
     function downloadOfficeDocument(office,title) {
       const officer=EXECUTIVE_OFFICERS.find(x=>x.position===office);
@@ -3535,7 +3539,8 @@ function doPost(e) {
         'Ordinary Members Representative':{mandate:'Gather and represent members’ views, concerns, suggestions and feedback.',checks:'Record themes fairly, protect identities where appropriate and track responses.',outputs:'Member feedback summaries, issues raised and actions communicated back to members.'},
         'Director of Community Outreach':{mandate:'Assess community needs and coordinate outreach visits, beneficiaries, volunteers and impact records.',checks:'Confirm community consent, visit plan, safeguarding, attendance and follow-up needs.',outputs:'Needs assessments, outreach activity records and evidenced community outcomes.'},
         'Donations Coordinator':{mandate:'Coordinate fundraising and donor engagement, pledges, acknowledgements and donation tracking.',checks:'Record donor permission, amount / item, date, receipt reference, purpose and handover.',outputs:'Accurate donor records, acknowledged gifts and reconciled donation drives.'},
-        'Advisor':{mandate:'Provide independent governance, policy, strategic and risk advice to the executive.',checks:'State the issue, evidence considered, options, risks and practical recommendation.',outputs:'Reasoned advisory notes, recommendations and review points.'}
+        'Advisor':{mandate:'Provide independent governance, policy, strategic and risk advice to the executive.',checks:'State the issue, evidence considered, options, risks and practical recommendation.',outputs:'Reasoned advisory notes, recommendations and review points.'},
+        'Education and Mentorship Officer':{mandate:'Coordinate educational support, peer learning, mentorship, academic and career guidance, and skills-development opportunities for club members and beneficiaries.',checks:'Agree learning goals, obtain participant consent, match mentors appropriately, keep attendance and progress records, and refer safeguarding or specialist concerns through approved channels.',outputs:'Mentorship plans, learning sessions, workshop records, mentor-mentee progress reviews and documented education outcomes.'}
       };
       const p=profiles[office]||{mandate:'Discharge the responsibilities of the office and maintain accurate club records.',checks:'Record dates, responsible persons, approvals and evidence.',outputs:'Completed office deliverables and timely reporting.'};
       const t=String(title).toLowerCase();
