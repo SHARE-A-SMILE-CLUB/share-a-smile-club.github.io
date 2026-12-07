@@ -135,31 +135,22 @@
       border-image: linear-gradient(90deg, #123B72 0 34%, #D97706 34% 67%, #be2637 67% 100%) 1;
     }
 
-    /* Visible Christmas corner decorations */
-    .festive-corner-decor {
-      position: fixed;
-      bottom: 16px;
-      z-index: 8;
-      pointer-events: none;
-      font-size: clamp(48px, 6vw, 82px);
-      line-height: 1;
-      filter: drop-shadow(0 5px 8px rgba(0,0,0,.22));
-      animation: festive-float 3.5s ease-in-out infinite;
+    /* A lively, decorated Christmas tree (no Santa/doll decoration). */
+    .festive-tree-scene {
+      position: fixed; left: 14px; bottom: 12px; z-index: 8;
+      width: clamp(94px, 11vw, 150px); pointer-events: none;
+      filter: drop-shadow(0 5px 9px rgba(0,0,0,.2));
+      transform-origin: 50% 100%; animation: tree-sway 4s ease-in-out infinite;
     }
-    .festive-santa { left: 16px; }
-    .festive-tree { right: 16px; animation-delay: 1.2s; }
-    @keyframes festive-float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-9px); }
-    }
-    @media (max-width: 700px) {
-      .festive-corner-decor { bottom: 10px; font-size: 48px; }
-      .festive-santa { left: 8px; }
-      .festive-tree { right: 8px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .festive-corner-decor { animation: none; }
-    }
+    .festive-tree-scene svg { display:block; width:100%; height:auto; overflow:visible; }
+    .festive-tree-light { animation: tree-twinkle 1.15s ease-in-out infinite alternate; }
+    .festive-tree-light:nth-of-type(2n) { animation-delay:.45s; }
+    .festive-tree-star { transform-box:fill-box; transform-origin:center; animation: star-glow 1.8s ease-in-out infinite; }
+    @keyframes tree-sway { 0%,100% { transform:rotate(-1deg) translateY(0); } 50% { transform:rotate(1deg) translateY(-5px); } }
+    @keyframes tree-twinkle { from { opacity:.45; filter:brightness(.85); } to { opacity:1; filter:brightness(1.5); } }
+    @keyframes star-glow { 0%,100% { transform:scale(1); } 50% { transform:scale(1.14); } }
+    @media (max-width:700px) { .festive-tree-scene { left:7px; bottom:8px; width:82px; } }
+    @media (prefers-reduced-motion:reduce) { .festive-tree-scene,.festive-tree-light,.festive-tree-star { animation:none; } }
 
     /* A calm, uplifting canvas inspired by compassion, growth and togetherness. */
     @media (max-width: 700px) {
@@ -1336,8 +1327,27 @@
 </style>
 </head>
 <body>
-  <div class="festive-corner-decor festive-santa" aria-hidden="true">🎅</div>
-  <div class="festive-corner-decor festive-tree" aria-hidden="true">🎄</div>
+  <div class="festive-tree-scene" aria-hidden="true">
+    <svg viewBox="0 0 140 190" role="presentation">
+      <path d="M70 5 L77 22 L95 22 L81 34 L86 51 L70 41 L54 51 L59 34 L45 22 L63 22 Z" fill="#F5B82E" stroke="#B9780B" stroke-width="2" class="festive-tree-star"/>
+      <path d="M70 35 L34 78 L48 76 L20 112 L43 108 L10 151 L130 151 L97 108 L120 112 L92 76 L106 78 Z" fill="#126B43" stroke="#084D32" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M70 43 L70 146" stroke="#2D8B58" stroke-width="3" opacity=".65"/>
+      <path d="M40 84 Q70 99 100 84 M27 119 Q70 137 113 119" fill="none" stroke="#F4C34E" stroke-width="3" stroke-linecap="round"/>
+      <path d="M64 151 H76 V178 H64 Z" fill="#80502D"/>
+      <g stroke="#F8E6B0" stroke-width="1.5">
+        <circle class="festive-tree-light" cx="53" cy="78" r="4" fill="#F8D34D"/>
+        <circle class="festive-tree-light" cx="84" cy="91" r="4" fill="#F35B52"/>
+        <circle class="festive-tree-light" cx="43" cy="116" r="4" fill="#5CC8F2"/>
+        <circle class="festive-tree-light" cx="94" cy="126" r="4" fill="#F8D34D"/>
+        <circle class="festive-tree-light" cx="70" cy="105" r="4" fill="#F35B52"/>
+        <circle class="festive-tree-light" cx="69" cy="139" r="4" fill="#5CC8F2"/>
+      </g>
+      <g fill="#D92F43" stroke="#FFE7A0" stroke-width="1.5">
+        <circle cx="69" cy="66" r="5"/><circle cx="31" cy="139" r="5"/><circle cx="109" cy="145" r="5"/>
+      </g>
+      <path d="M16 180 Q70 174 124 180" fill="none" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </div>
   <!-- =========================================================================
        SHARED OFFICIAL EMBLEM & FULL LOCKUP SVG DEFINITIONS
        Golden sun halo with 7 rays, smiling coral-red heart, two green leaves,
