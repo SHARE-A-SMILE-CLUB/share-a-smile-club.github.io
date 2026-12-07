@@ -1967,25 +1967,13 @@
             <span class="badge badge-gold">Constitutional Office Verification</span>
             <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--forest); margin-top: 8px; margin-bottom: 6px;">Sign In to Your Executive Office</h3>
             <p style="font-size: 0.84rem; color: var(--muted); margin-bottom: 18px;">
-              The Chairperson signs in with their personal account. Other officers select their office and use the private PIN issued to them by the Chairperson.
+              Select your executive office, then sign in using your office password / PIN or your registered fingerprint / Face ID passkey.
             </p>
 
             <form id="portal-login-form">
               <div style="margin-bottom: 14px;">
-                <label for="portal-office-select" class="field-label">Select Office</label>
+                <label for="portal-office-select" class="field-label">Select Your Office</label>
                 <select id="portal-office-select" class="field-select" required></select>
-              </div>
-
-              <div style="background: var(--cream); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px;">
-                <div style="font-size: 0.78rem; font-weight: 800; color: var(--forest); margin-bottom: 8px;">Office Presence &amp; Required Resources</div>
-                <label style="display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem; margin-bottom: 8px; cursor: pointer;">
-                  <input type="checkbox" id="chk-in-office" required style="margin-top: 3px; accent-color: var(--forest);" />
-                  <span>I confirm I am currently <strong>In Office</strong> discharging official club duties.</span>
-                </label>
-                <label style="display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem; cursor: pointer;">
-                  <input type="checkbox" id="chk-office-resources" required style="margin-top: 3px; accent-color: var(--forest);" />
-                  <span id="office-resource-requirement-text">I have the required office register, official receipt records, and communication device ready.</span>
-                </label>
               </div>
 
               <div id="chair-auth-fields"><div style="margin-bottom:12px;"><label for="portal-auth-email" class="field-label">3. Chairperson email address *</label><input type="email" id="portal-auth-email" class="field-input" autocomplete="username" placeholder="Chairperson registered email" required /></div><div style="margin-bottom:16px;"><label for="portal-auth-password" class="field-label">4. Chairperson password *</label><input type="password" id="portal-auth-password" class="field-input" autocomplete="current-password" placeholder="Chairperson account password" required /><button type="button" id="chair-forgot-password" class="btn btn-outline-forest" style="width:100%;margin-top:8px;">Forgot password? Send reset link</button></div></div><div id="office-pin-login" class="hidden" style="margin-bottom:16px;"><label for="portal-office-pin" class="field-label">3. Your office PIN *</label><input type="password" id="portal-office-pin" class="field-input" minlength="4" maxlength="32" autocomplete="current-password" placeholder="Enter your office PIN (4–32 characters)" /></div>
@@ -3530,7 +3518,6 @@ function doPost(e) {
       const btn=this,err=document.getElementById('portal-login-error');
       const officer=EXECUTIVE_OFFICERS.find(o=>o.officeId===document.getElementById('portal-office-select').value);
       if(!officer){err.textContent='Select your executive office first.';err.classList.remove('hidden');return;}
-      if(!document.getElementById('chk-in-office').checked||!document.getElementById('chk-office-resources').checked){err.textContent='Please confirm In Office presence and required office resources.';err.classList.remove('hidden');return;}
       if(!window.PublicKeyCredential||!navigator.credentials){err.textContent='This browser does not support passkeys. Use a modern browser or your existing PIN login.';err.classList.remove('hidden');return;}
       btn.disabled=true;btn.textContent='Waiting for fingerprint / Face ID…';err.classList.add('hidden');let token=null;
       try{
@@ -3550,7 +3537,7 @@ function doPost(e) {
       e.preventDefault();
       const officeId=document.getElementById('portal-office-select').value, officer=EXECUTIVE_OFFICERS.find(o=>o.officeId===officeId);
       const err=document.getElementById('portal-login-error'), btn=this.querySelector('button[type="submit"]');
-      if(!officer || !document.getElementById('chk-in-office').checked || !document.getElementById('chk-office-resources').checked) {err.textContent='Please confirm In Office presence and required office resources.';err.classList.remove('hidden');return;}
+      if(!officer) {err.textContent='Select your executive office first.';err.classList.remove('hidden');return;}
       const isChair=Boolean(officer.isChairperson);
       const email=document.getElementById('portal-auth-email').value.trim();
       const password=document.getElementById('portal-auth-password').value;
