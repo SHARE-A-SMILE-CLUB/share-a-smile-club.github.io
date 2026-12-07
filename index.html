@@ -3987,6 +3987,37 @@ function doPost(e) {
         loadTreasuryFinance();
       }
       loadExecutiveCalendar();
+
+      // Present the office workspace as a compact one-at-a-time accordion.
+      // Each existing section remains intact; only its presentation is collapsed.
+      if (!container.dataset.accordionReady) {
+        const panels = Array.from(container.children).filter(node => node.tagName === 'SECTION');
+        panels.forEach((panel, index) => {
+          const heading = panel.querySelector('h3,h4,h5,strong');
+          const label = (heading?.textContent || panel.querySelector('.badge')?.textContent || 'Office section').trim().replace(/\\s+/g,' ');
+          const details = document.createElement('details');
+          details.className = 'office-menu-accordion';
+          details.style.cssText = 'background:#fff;border:1.5px solid var(--gold-border);border-radius:13px;margin:0 0 10px;overflow:hidden;box-shadow:var(--shadow-sm);';
+          const summary = document.createElement('summary');
+          summary.textContent = label;
+          summary.style.cssText = 'cursor:pointer;list-style:none;padding:14px 16px;font-size:.9rem;font-weight:800;color:var(--forest);display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(90deg,#fff 0%,#fbf7ee 100%);';
+          summary.insertAdjacentHTML('beforeend','<span aria-hidden="true" style="color:var(--gold);font-size:1.1rem;">＋</span>');
+          details.appendChild(summary);
+          panel.style.margin = '0';
+          panel.style.borderRadius = '0';
+          panel.style.boxShadow = 'none';
+          details.appendChild(panel);
+          container.insertBefore(details, container.children[index]);
+        });
+        container.dataset.accordionReady = 'true';
+        container.addEventListener('toggle', event => {
+          if (event.target.matches('details.office-menu-accordion') && event.target.open) {
+            container.querySelectorAll('details.office-menu-accordion[open]').forEach(other => {
+              if (other !== event.target) other.open = false;
+            });
+          }
+        }, true);
+      }
       injectPassportUploadPanel();refreshExecutivePassportStatus();
     }
 
