@@ -2015,7 +2015,7 @@
             <p style="font-size:.8rem;color:var(--muted);margin:0 0 12px;">Select any of the 13 non-Chairperson executive and advisory offices, generate or reset its private 12-digit PIN, then share it privately through WhatsApp. A reset immediately replaces the previous PIN.</p>
             <form id="issue-office-password-form" style="display:grid;grid-template-columns:1fr;gap:10px;">
               <div><label class="field-label" for="credential-office-select">Executive office</label><select id="credential-office-select" class="field-select" required></select></div>
-              <div><button id="issue-office-password-btn" type="submit" class="btn btn-forest" style="width:100%;">Generate / Reset Office PIN</button><button id="share-office-pin-whatsapp" type="button" class="btn btn-outline-forest hidden" style="width:100%;margin-top:8px;" onclick="shareLatestOfficePinOnWhatsApp()">Share PIN through WhatsApp</button><button id="share-office-pin-email" type="button" class="btn btn-outline-forest hidden" style="width:100%;margin-top:8px;" onclick="shareLatestOfficePinByEmail()">Share PIN by Email</button><div id="office-credential-message" role="status" aria-live="polite" style="font-size:.82rem;margin-top:8px;white-space:pre-wrap;"></div></div>
+              <div><button id="issue-office-password-btn" type="submit" class="btn btn-forest" style="width:100%;">Generate / Reset Office PIN</button><button id="share-office-pin-whatsapp" type="button" class="btn btn-outline-forest hidden" style="width:100%;margin-top:8px;" onclick="shareLatestOfficePinOnWhatsApp()">Share PIN through WhatsApp</button><button id="share-office-pin-email" type="button" class="btn btn-outline-forest hidden" style="width:100%;margin-top:8px;" onclick="shareLatestOfficePinByEmail()">Open Gmail Draft to Share PIN</button><div id="office-credential-message" role="status" aria-live="polite" style="font-size:.82rem;margin-top:8px;white-space:pre-wrap;"></div></div>
             </form>
           </div>
           <div class="portal-tabs">
@@ -3382,7 +3382,7 @@ function doPost(e) {
       if(!recipient){if(status)status.textContent+='\\nNo email address is recorded for this officer.';return;}
       const subject='Your Share A Smile Club Executive Office PIN';
       const body='SHARE A SMILE CHARITY CLUB — EXECUTIVE OFFICE ACCESS\\n\\nDear '+latestIssuedOfficePin.name+',\\n\\nYour office PIN has been created by the Chairperson.\\nOffice: '+latestIssuedOfficePin.office+'\\nYour 12-digit PIN: '+latestIssuedOfficePin.pin+'\\n\\nVisit https://share-a-smile-club.github.io/ and select your office under Executive Portal. Keep this PIN private and do not forward it. If you receive a replacement PIN, the previous one will stop working.';
-      window.location.href='mailto:'+encodeURIComponent(recipient)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+      const gmailUrl='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(recipient)+'&su='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);\n      const opened=window.open(gmailUrl,'_blank','noopener,noreferrer');\n      if(!opened&&status)status.textContent='Your browser blocked the Gmail tab. Allow pop-ups for this website, then click Share PIN by Email again.';
     }
     function shareLatestOfficePinOnWhatsApp(){
       if(!latestIssuedOfficePin)return;
