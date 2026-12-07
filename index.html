@@ -1992,7 +1992,8 @@
 
               <div id="portal-login-error" class="hidden" style="background: var(--gold-soft); border: 1px solid var(--gold); color: var(--ink); font-size: 0.82rem; font-weight: 700; padding: 10px 12px; border-radius: 10px; margin-bottom: 14px;"></div>
 
-              <button type="submit" class="btn btn-forest" style="width: 100%;">Unlock Executive Portal</button>
+              <button type="submit" class="btn btn-forest" style="width: 100%;">Continue with Office PIN / Password</button>
+              <button type="button" id="executive-passkey-login" class="btn btn-outline-forest" style="width:100%;margin-top:9px;">Sign in with Fingerprint / Face ID</button>
             </form>
           </div>
         </div>
@@ -2006,6 +2007,7 @@
             </div>
             <div style="display: flex; gap: 8px;">
               <button type="button" onclick="syncFromCloudEndpoint(true)" class="btn btn-outline-gold" style="padding: 7px 12px; font-size: 0.76rem;">Sync Cloud Now</button>
+              <button type="button" id="register-executive-passkey" class="btn btn-outline-gold" style="padding:7px 12px;font-size:.76rem;">Register This Device's Passkey</button>
               <button type="button" onclick="logoutExecutivePortal()" class="btn btn-outline-forest" style="padding: 7px 12px; font-size: 0.76rem;">Lock Office</button>
             </div>
           </div>
@@ -3459,6 +3461,68 @@ function doPost(e) {
       }
     }
     window.chairpersonApproveRegistration = chairpersonApproveRegistration;
+    async function completeExecutivePortalLogin(auth, officer) {
+      const authToken=auth.access_token;
+      const pr=await fetch(`${SUPABASE_URL}/rest/v1/executive_profiles?select=office,active&user_id=eq.${encodeURIComponent(auth.user.id)}&limit=1`,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${authToken}`}});
+      const profiles=await pr.json().catch(()=>[]);
+      if(!pr.ok||!profiles.some(p=>p.office===officer.position&&p.active===true))throw new Error('Your account is not active for the selected office. Contact the Chairperson.');
+      executiveAccessToken=authToken;activeExecutiveSession=officer;
+      await startExecutivePresence(auth.user.id);
+      document.getElementById('portal-auth-password').value='';
+      if(document.getElementById('portal-office-pin'))document.getElementById('portal-office-pin').value='';
+      document.getElementById('active-officer-banner').textContent=`${officer.position} • ${officer.name} — authenticated office session`;
+      document.getElementById('executive-portal-modal').classList.add('executive-fullscreen');
+      document.getElementById('portal-login-screen').classList.add('hidden');document.getElementById('portal-dashboard-screen').classList.remove('hidden');
+      renderOfficeResources();
+      if(officer.isChairperson)await loadChairExecutiveAudit();
+      await refreshExecutivePassportStatus();
+      applyRoleBasedPortalVisibility();switchPortalTab(executivePassportUploaded ? 'register' : 'resources');loadExecutiveReminders().catch(error=>console.warn('Reminder feed unavailable:',error));document.getElementById('cloud-url-input').value=localStorage.getItem(KEYS.CLOUD_URL)||'';renderAlertsFeed();
+      if(executiveAccessToken){await loadSupabaseRegistrations();startChairRegistrationPolling();}else renderPortalMembersTable();
+      syncFromCloudEndpoint(false);showToast(`Welcome, ${officer.position} ${officer.name}.`);
+    }
+
+    async function executivePasskeyRequest(action, office, payload={}, token=null) {
+      const response=await fetch(`${SUPABASE_URL}/functions/v1/executive-passkeys`,{
+        method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,...(token?{Authorization:`Bearer ${token}`}:{})},
+        body:JSON.stringify({action,office,...payload})
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error||'Passkey request failed.');
+      return result;
+    }
+    async function registerExecutivePasskey() {
+      if(!activeExecutiveSession||!executiveAccessToken)throw new Error('Sign in with your current office PIN/password before registering a passkey.');
+      if(!window.PublicKeyCredential||!navigator.credentials)throw new Error('This browser does not support passkeys. Update your browser or use a supported device.');
+      const {options,challengeId}=await executivePasskeyRequest('register-options',activeExecutiveSession.position,{},executiveAccessToken);
+      const {startRegistration}=await import('https://esm.sh/@simplewebauthn/browser@13.3.0');
+      const response=await startRegistration({optionsJSON:options});
+      await executivePasskeyRequest('register-verify',activeExecutiveSession.position,{challengeId,response},executiveAccessToken);
+      showToast('Passkey registered successfully. You can now sign in with fingerprint or Face ID on this device.');
+    }
+    document.getElementById('register-executive-passkey')?.addEventListener('click',async function(){
+      const btn=this;btn.disabled=true;const old=btn.textContent;btn.textContent='Setting up passkey…';
+      try{await registerExecutivePasskey();}catch(error){showToast(error.message||'Could not register passkey.');}finally{btn.disabled=false;btn.textContent=old;}
+    });
+    document.getElementById('executive-passkey-login')?.addEventListener('click',async function(){
+      const btn=this,err=document.getElementById('portal-login-error');
+      const officer=EXECUTIVE_OFFICERS.find(o=>o.officeId===document.getElementById('portal-office-select').value);
+      if(!officer){err.textContent='Select your executive office first.';err.classList.remove('hidden');return;}
+      if(!document.getElementById('chk-in-office').checked||!document.getElementById('chk-office-resources').checked){err.textContent='Please confirm In Office presence and required office resources.';err.classList.remove('hidden');return;}
+      if(!window.PublicKeyCredential||!navigator.credentials){err.textContent='This browser does not support passkeys. Use a modern browser or your existing PIN login.';err.classList.remove('hidden');return;}
+      btn.disabled=true;btn.textContent='Waiting for fingerprint / Face ID…';err.classList.add('hidden');let token=null;
+      try{
+        const {options,challengeId}=await executivePasskeyRequest('authentication-options',officer.position);
+        const {startAuthentication}=await import('https://esm.sh/@simplewebauthn/browser@13.3.0');
+        const assertion=await startAuthentication({optionsJSON:options});
+        const verified=await executivePasskeyRequest('authentication-verify',officer.position,{challengeId,response:assertion});
+        const session=await fetch(`${SUPABASE_URL}/auth/v1/verify`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({type:'magiclink',token_hash:verified.token_hash})});
+        const auth=await session.json().catch(()=>({}));
+        if(!session.ok||!auth.access_token||!auth.user?.id)throw new Error(auth.msg||auth.message||'Passkey verified but session creation failed. Use your office PIN and contact the Chairperson.');
+        token=auth.access_token;await completeExecutivePortalLogin(auth,officer);
+      }catch(error){if(token)await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${token}`}}).catch(()=>{});err.textContent=error.message||'Passkey sign-in failed.';err.classList.remove('hidden');}
+      finally{btn.disabled=false;btn.textContent='Sign in with Fingerprint / Face ID';}
+    });
+
     document.getElementById('portal-login-form').addEventListener('submit', async function(e) {
       e.preventDefault();
       const officeId=document.getElementById('portal-office-select').value, officer=EXECUTIVE_OFFICERS.find(o=>o.officeId===officeId);
@@ -3488,22 +3552,7 @@ function doPost(e) {
           auth={access_token:pinResult.access_token,user:pinResult.user};
         }
         authToken=auth.access_token;
-        const pr=await fetch(`${SUPABASE_URL}/rest/v1/executive_profiles?select=office,active&user_id=eq.${encodeURIComponent(auth.user.id)}&limit=1`,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${authToken}`}});
-        const profiles=await pr.json().catch(()=>[]);
-        if(!pr.ok||!profiles.some(p=>p.office===officer.position&&p.active===true))throw new Error('Your account is signed in, but it is not yet linked to an active profile for the selected office. Contact the Chairperson to complete the executive account link.');
-        executiveAccessToken=authToken;activeExecutiveSession=officer;
-        await startExecutivePresence(auth.user.id);
-        document.getElementById('portal-auth-password').value='';
-        if(document.getElementById('portal-office-pin'))document.getElementById('portal-office-pin').value='';
-        document.getElementById('active-officer-banner').textContent=`${activeExecutiveSession.position} • ${activeExecutiveSession.name} — authenticated office session`;
-        document.getElementById('executive-portal-modal').classList.add('executive-fullscreen');
-        document.getElementById('portal-login-screen').classList.add('hidden');document.getElementById('portal-dashboard-screen').classList.remove('hidden');
-        renderOfficeResources();
-        if(activeExecutiveSession.isChairperson)await loadChairExecutiveAudit();
-        await refreshExecutivePassportStatus();
-        applyRoleBasedPortalVisibility();switchPortalTab(executivePassportUploaded ? 'register' : 'resources');loadExecutiveReminders().catch(error=>console.warn('Reminder feed unavailable:',error));document.getElementById('cloud-url-input').value=localStorage.getItem(KEYS.CLOUD_URL)||'';renderAlertsFeed();
-        if(executiveAccessToken){await loadSupabaseRegistrations();startChairRegistrationPolling();}else renderPortalMembersTable();
-        syncFromCloudEndpoint(false);showToast(`Welcome, ${activeExecutiveSession.position} ${activeExecutiveSession.name}.`);
+        await completeExecutivePortalLogin(auth,officer);
       } catch(error) {
         if(authToken)await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${authToken}`}}).catch(()=>{});
         executiveAccessToken=null;activeExecutiveSession=null;err.textContent=error.message||'Executive sign-in failed.';err.classList.remove('hidden');
