@@ -3731,66 +3731,86 @@ function doPost(e) {
       };
       const prompts=layoutPrompts[layout];
       spec.sections.forEach((section,index)=>{section[0]=prompts[index]||section[0];});
-      const ascii=value=>String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/•/g,'-').replace(/[^\x20-\x7E]/g,'?');
-      const esc=value=>ascii(value).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
-      const pages=[[]];let page=pages[0],y=790;
-      const add=(text,size=9,bold=false)=>{page.push({text:ascii(text),size,bold,y});y-=size+6;};
-      const rule=()=>{page.push({rule:true,y});y-=12;};
-      const ensure=(space=48)=>{if(y<space){pages.push([]);page=pages[pages.length-1];y=790;add('SHARE A SMILE CHARITY CLUB | '+title,10,true);rule();}};
-      const wrap=(value,width=94)=>{const words=ascii(value).split(/\s+/);let row='';for(const word of words){if((row+' '+word).trim().length>width){ensure();add(row,8);row=word;}else row=(row+' '+word).trim();}if(row){ensure();add(row,8);}};
-      const field=(label)=>{ensure(35);add(label+':',8,true);add('________________________________________________________________________________',8);};
-      add('SHARE A SMILE CHARITY CLUB',16,true);
-      add('LAIKIPIA UNIVERSITY  |  OFFICIAL EXECUTIVE OFFICE DOCUMENT',8,true);
-      add('OFFICE: '+office.toUpperCase(),9,true);
-      rule();
-      add(title,14,true);
-      add(spec.kind+'  |  CONTROLLED OFFICE TEMPLATE',8,true);
-      wrap(spec.purpose,100);
-      rule();
-      add('OFFICE MANDATE & QUALITY CHECK',10,true);
-      wrap(p.mandate);
-      wrap('Quality check: '+p.checks);
-      wrap('Expected office outputs: '+p.outputs);
-      field('Reporting period / reference number');
-      field('Prepared by / responsible officer');
-      rule();
-      spec.sections.forEach((section,index)=>{ensure(85);add((index+1)+'. '+section[0],10,true);wrap(section[1]);field('Details / evidence / action');field('Responsible person / target date');});
-      if(spec.table){
-        ensure(150);rule();add('REGISTER / TRACKING TABLE',10,true);
-        const widths=spec.table.length>4?['01','02','03','04','05']:['01','02','03','04'];
-        add(spec.table.join('  |  '),7,true);rule();
-        for(let n=1;n<=10;n++){ensure(40);add(String(n).padStart(2,'0')+'  '+spec.table.map((_,ix)=>'____________').join('  '),7);page.push({rule:true,y});y-=13;}
-        add('STATUS KEY:  NOT STARTED [ ]   IN PROGRESS [ ]   COMPLETED [ ]   REFERRED [ ]',7,true);
-        add('Attach evidence / continuation sheets and quote the reference number on each page.',7);
-      }
-      ensure(115);rule();add('OFFICE HOLDER CERTIFICATION',10,true);
-      field('Name and signature');field('Date submitted');
-      add('CHAIRPERSON / AUTHORISED REVIEW',10,true);
-      field('Review comments / decision');
-      field('Reviewer name, signature and date');
-      rule();wrap('Official club record. Attach relevant evidence, retain a copy in the office file and submit through the approved club reporting process.',88);
-      const objects=[];const obj=body=>{objects.push(body);return objects.length;};
-      const catalog=obj(''),kids=obj(''),font=obj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'),bold=obj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');const pageIds=[];
-      pages.forEach(items=>{
-        let stream='';
-        items.forEach(item=>{
-          if(item.rule){stream+='0.78 w 45 '+item.y+' m 550 '+item.y+' l S\n';return;}
-          stream+=(item.bold?'0.07 0.26 0.20 rg\n':'0.12 0.16 0.14 rg\n')+'BT /'+(item.bold?'F2':'F1')+' '+item.size+' Tf 45 '+item.y+' Td ('+esc(item.text)+') Tj ET\n';
-        });
-        const streamId=obj('<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');
-        pageIds.push(obj('<< /Type /Page /Parent '+kids+' 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 '+font+' 0 R /F2 '+bold+' 0 R >> >> /Contents '+streamId+' 0 R >>'));
-      });
-      objects[catalog-1]='<< /Type /Catalog /Pages '+kids+' 0 R >>';
-      objects[kids-1]='<< /Type /Pages /Kids ['+pageIds.map(id=>id+' 0 R').join(' ')+'] /Count '+pageIds.length+' >>';
-      let pdf='%PDF-1.4\n%ClubOfficePDF\n';const offsets=[0];
-      objects.forEach((body,index)=>{offsets.push(pdf.length);pdf+=(index+1)+' 0 obj\n'+body+'\nendobj\n';});
-      const xref=pdf.length;pdf+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
-      for(let i=1;i<offsets.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
-      pdf+='trailer\n<< /Size '+(objects.length+1)+' /Root '+catalog+' 0 R >>\nstartxref\n'+xref+'\n%%EOF';
-      const blob=new Blob([new TextEncoder().encode(pdf)],{type:'application/pdf'});const url=URL.createObjectURL(blob);const link=document.createElement('a');
-      link.href=url;link.download=ascii(office+'_'+title).replace(/[^a-z0-9]+/gi,'_').replace(/^_|_$/g,'')+'.pdf';
-      document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
-      if(typeof showToast==='function')showToast('Specialised '+office+' PDF downloaded.');
+      const htmlEscape=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      const safeTitle=htmlEscape(title),safeOffice=htmlEscape(office),safeName=htmlEscape(officer?.name||'Office Holder');
+      const sectionHtml=spec.sections.map((section,index)=>`
+        <section class="doc-section">
+          <h2>${index+1}. ${htmlEscape(section[0])}</h2>
+          <p class="guidance">${htmlEscape(section[1])}</p>
+          <div class="write-lines"><span>Details / evidence / action:</span><i></i><i></i></div>
+          <div class="write-lines compact"><span>Responsible person:</span><i></i><span>Target date:</span><i></i></div>
+        </section>`).join('');
+      const tableHtml=spec.table?`
+        <section class="doc-section table-section">
+          <h2>REGISTER / TRACKING TABLE</h2>
+          <p class="guidance">Enter one record per row. Attach continuation sheets where necessary and quote the document reference.</p>
+          <table><thead><tr>${spec.table.map(col=>`<th>${htmlEscape(col)}</th>`).join('')}</tr></thead>
+          <tbody>${Array.from({length:10},()=>'<tr>'+spec.table.map(()=>'<td>&nbsp;</td>').join('')+'</tr>').join('')}</tbody></table>
+          <p class="status-key"><b>Status:</b> Not started [ ] &nbsp; In progress [ ] &nbsp; Completed [ ] &nbsp; Referred [ ]</p>
+        </section>`:'';
+      const isRestricted=layout==='confidential';
+      const printWindow=window.open('','_blank');
+      if(!printWindow){showToast('Allow pop-ups for this site to print the office document.');return;}
+      printWindow.document.open();
+      printWindow.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeOffice} - ${safeTitle}</title>
+      <style>
+        @page{size:A4;margin:17mm 15mm 17mm}
+        *{box-sizing:border-box}
+        body{font-family:Arial,Helvetica,sans-serif;color:#17251f;font-size:10pt;line-height:1.45;margin:0;background:#fff}
+        .page{max-width:190mm;margin:0 auto}
+        .masthead{display:flex;align-items:center;gap:15px;border-bottom:3px solid #123B72;padding:0 0 10px;margin-bottom:14px}
+        .logo{width:76px;height:76px;object-fit:contain;flex:0 0 76px}
+        .identity{flex:1;text-align:center}
+        .identity h1{font-size:16pt;line-height:1.15;color:#123B72;margin:0 0 4px;font-weight:800;letter-spacing:.3px}
+        .identity p{margin:2px 0;color:#46554d;font-size:8.5pt;font-weight:600}
+        .gold-rule{height:3px;background:#D97706;margin:0 0 16px}
+        .office-line{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#123B72;font-size:9pt;font-weight:700;text-transform:uppercase;margin-bottom:10px}
+        h2.doc-title{font-size:17pt;color:#08264D;margin:5px 0 4px;line-height:1.2}
+        .doc-kind{font-size:8pt;font-weight:800;letter-spacing:.8px;color:#D97706;text-transform:uppercase;margin:0 0 9px}
+        .purpose{border-left:3px solid #D97706;background:#fbf8f1;padding:9px 11px;margin:10px 0 14px;font-size:9pt}
+        .meta{display:grid;grid-template-columns:1fr 1fr;gap:9px 18px;margin:12px 0 16px}
+        .meta div{border-bottom:1px solid #7b8981;min-height:25px;font-size:8.5pt;padding-bottom:3px}
+        .meta b{color:#123B72}
+        .mandate{border:1px solid #d9e0dc;padding:10px 12px;margin:12px 0 16px;border-radius:3px}
+        .mandate h3{font-size:9pt;color:#123B72;margin:0 0 5px;text-transform:uppercase}
+        .mandate p{margin:4px 0;font-size:8.5pt}
+        .doc-section{margin:15px 0;break-inside:avoid}
+        .doc-section h2{font-size:10pt;color:#123B72;border-bottom:1.5px solid #D97706;padding-bottom:4px;margin:0 0 6px;text-transform:uppercase}
+        .guidance{font-size:8.5pt;color:#4b5e56;margin:0 0 8px}
+        .write-lines{display:grid;gap:5px;margin-top:8px;font-size:8.5pt}
+        .write-lines i{display:block;height:20px;border-bottom:1px solid #aeb8b2}
+        .write-lines.compact{grid-template-columns:auto 1fr auto 1fr;align-items:end;gap:8px;margin-top:10px}
+        .write-lines.compact i{height:17px}
+        table{width:100%;border-collapse:collapse;table-layout:fixed;margin:9px 0 7px;font-size:7.5pt}
+        th{background:#123B72;color:#fff;font-weight:700;text-align:left;padding:7px 5px;border:1px solid #123B72;overflow-wrap:anywhere}
+        td{height:34px;border:1px solid #9aa69f;padding:5px;overflow-wrap:anywhere}
+        tr:nth-child(even) td{background:#faf9f6}
+        .status-key{font-size:8pt;margin-top:8px}
+        .signatures{margin-top:22px;break-inside:avoid}
+        .signatures h3{font-size:10pt;color:#123B72;border-bottom:1.5px solid #D97706;padding-bottom:4px}
+        .signature-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 28px;margin-top:16px}
+        .signature-grid div{border-bottom:1px solid #59665f;min-height:37px;font-size:8pt;padding-top:18px}
+        .signature-grid span{display:block;color:#4b5e56;margin-top:4px}
+        .restricted{border:1.5px solid #9f2d2d;color:#8b2020;background:#fff7f5;padding:7px 9px;font-size:8pt;font-weight:800;margin:10px 0}
+        footer{border-top:1px solid #c9d2cc;margin-top:22px;padding-top:7px;display:flex;justify-content:space-between;gap:10px;font-size:7pt;color:#526158}
+        .footer-note{font-size:7pt;color:#526158;margin-top:5px}
+        @media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}.page{max-width:none}.doc-section{break-inside:avoid}thead{display:table-header-group}tr{break-inside:avoid}}
+      </style></head><body><main class="page">
+        <header class="masthead"><img class="logo" src="https://share-a-smile-club.github.io/assets/share-a-smile-emblem.svg" alt="Share A Smile Charity Club emblem"><div class="identity"><h1>SHARE A SMILE CHARITY CLUB</h1><p>LAIKIPIA UNIVERSITY</p><p>COMPASSION • SERVICE • COMMUNITY</p><p>OFFICIAL EXECUTIVE OFFICE DOCUMENT</p></div></header>
+        <div class="gold-rule"></div>
+        <div class="office-line"><span>Office: ${safeOffice}</span><span>Office Holder: ${safeName}</span></div>
+        <h2 class="doc-title">${safeTitle}</h2><p class="doc-kind">${htmlEscape(spec.kind)} · Controlled Office Template</p>
+        <div class="purpose"><b>Purpose and use:</b> ${htmlEscape(spec.purpose)}</div>
+        ${isRestricted?'<div class="restricted">CONFIDENTIAL — RESTRICTED ACCESS. Store securely. Share only with authorised persons and do not attach to general circulation reports.</div>':''}
+        <div class="meta"><div><b>Document reference:</b> __________________________</div><div><b>Reporting period / date:</b> __________________________</div><div><b>Prepared by:</b> _________________________________</div><div><b>Version / filing reference:</b> _______________________</div></div>
+        <section class="mandate"><h3>Office mandate and quality control</h3><p><b>Mandate:</b> ${htmlEscape(p.mandate)}</p><p><b>Quality check:</b> ${htmlEscape(p.checks)}</p><p><b>Expected outputs:</b> ${htmlEscape(p.outputs)}</p></section>
+        ${sectionHtml}${tableHtml}
+        <section class="signatures"><h3>OFFICE HOLDER CERTIFICATION &amp; AUTHORISATION</h3><p>I certify that the information recorded in this document is accurate to the best of my knowledge and that supporting records are retained where required.</p><div class="signature-grid"><div>Prepared by<span>Name, signature and date</span></div><div>Checked / verified by<span>Name, signature and date</span></div><div>Authorised by (where required)<span>Name, signature and date</span></div><div>Next review / filing date<span>Date and file reference</span></div></div></section>
+        <footer><span>Official club record · ${safeOffice} · ${safeTitle}</span><span>Share A Smile Charity Club | Laikipia University</span></footer>
+        <p class="footer-note">Complete all relevant fields, attach supporting evidence, retain a signed office copy and submit through the approved club reporting process.</p>
+      </main><script>window.addEventListener('load',function(){setTimeout(function(){window.focus();window.print();},450);});<\/script></body></html>`);
+      printWindow.document.close();
+      if(typeof showToast==='function')showToast('Official branded '+office+' document opened for printing or PDF saving.');
     }
     async function loadWeeklyExecutiveReports() {
       const host=document.getElementById('weekly-executive-report-list');if(!host||!executiveAccessToken)return;
@@ -3894,7 +3914,7 @@ function doPost(e) {
         const items=String(off.resourceReq||'No resources specified').split(/,|&/).map(x=>x.trim()).filter(Boolean);
         const duties=guides[off.position]||['Perform duties assigned under the Club constitution and approved executive resolutions'];
         const documents=OFFICE_DOCUMENT_KITS[off.position]||[];
-        return `<section style="background:linear-gradient(180deg,#fff 0%,#fbfaf6 100%);border:1.5px solid var(--gold-border);border-top:5px solid var(--forest);border-radius:14px;padding:17px;margin-bottom:14px;box-shadow:0 5px 18px rgba(18, 59, 114,.06);"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px;"><div><div style="font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;font-weight:900;color:var(--gold);">Share A Smile Charity Club • Official Office</div><strong style="display:block;color:var(--forest);font-size:1.05rem;margin-top:3px;">${escapeHtml(off.position)}</strong></div><span class="badge badge-forest">${escapeHtml(off.name)}</span></div><div style="border-top:1px solid var(--gold-border);padding-top:10px;"><h5 style="font-size:.86rem;color:var(--forest);margin:8px 0;">Mandate &amp; key responsibilities</h5><ul style="padding-left:20px;display:grid;gap:6px;font-size:.83rem;">${duties.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul><h5 style="font-size:.86rem;color:var(--forest);margin:14px 0 7px;">Core office registers &amp; resources</h5><ul style="padding-left:20px;display:grid;gap:6px;font-size:.83rem;">${items.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul><h5 style="font-size:.86rem;color:var(--forest);margin:14px 0 7px;">Official document kit</h5><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:7px;">${documents.map(doc=>`<button type="button" class="btn btn-outline-forest" style="text-align:left;justify-content:flex-start;padding:8px 10px;font-size:.76rem;" onclick='downloadOfficeDocument(${JSON.stringify(off.position)},${JSON.stringify(doc)})'>⇩ ${escapeHtml(doc)}</button>`).join('')}</div><p style="font-size:.7rem;color:var(--muted);margin:9px 0 0;">Download a Word-compatible blank template, complete it and retain the signed copy in your office records.</p></div></section>`;
+        return `<section style="background:linear-gradient(180deg,#fff 0%,#fbfaf6 100%);border:1.5px solid var(--gold-border);border-top:5px solid var(--forest);border-radius:14px;padding:17px;margin-bottom:14px;box-shadow:0 5px 18px rgba(18, 59, 114,.06);"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px;"><div><div style="font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;font-weight:900;color:var(--gold);">Share A Smile Charity Club • Official Office</div><strong style="display:block;color:var(--forest);font-size:1.05rem;margin-top:3px;">${escapeHtml(off.position)}</strong></div><span class="badge badge-forest">${escapeHtml(off.name)}</span></div><div style="border-top:1px solid var(--gold-border);padding-top:10px;"><h5 style="font-size:.86rem;color:var(--forest);margin:8px 0;">Mandate &amp; key responsibilities</h5><ul style="padding-left:20px;display:grid;gap:6px;font-size:.83rem;">${duties.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul><h5 style="font-size:.86rem;color:var(--forest);margin:14px 0 7px;">Core office registers &amp; resources</h5><ul style="padding-left:20px;display:grid;gap:6px;font-size:.83rem;">${items.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul><h5 style="font-size:.86rem;color:var(--forest);margin:14px 0 7px;">Official document kit</h5><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:7px;">${documents.map(doc=>`<button type="button" class="btn btn-outline-forest" style="text-align:left;justify-content:flex-start;padding:8px 10px;font-size:.76rem;" onclick='downloadOfficeDocument(${JSON.stringify(off.position)},${JSON.stringify(doc)})'>⇩ ${escapeHtml(doc)}</button>`).join('')}</div><p style="font-size:.7rem;color:var(--muted);margin:9px 0 0;">Open the official branded A4 template, print it or save as PDF, complete it and retain the signed copy in your office records.</p></div></section>`;
       }).join('')||'<p>No office resources configured.</p>';
       const reportPanel = `<section id="weekly-executive-report-workspace" style="background:#fff;border:2px solid var(--forest);border-radius:16px;padding:17px;margin:16px 0;box-shadow:0 8px 22px rgba(18, 59, 114,.08);"><div style="font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:900;">Official weekly accountability</div><h3 style="color:var(--forest);font-size:1.12rem;margin:5px 0;">Weekly Office Report</h3><p style="font-size:.82rem;color:var(--muted);margin:0 0 12px;">Submit your office report every week. Your report is recorded under your office and made available to the Chairperson for review.</p><form id="weekly-executive-report-form" style="display:grid;gap:10px;"><div><label class="field-label" for="weekly-report-week">Week commencing (Monday)</label><input class="field-input" type="date" id="weekly-report-week" required value="${weeklyReportWeekStart()}"></div><div><label class="field-label" for="weekly-report-completed">1. Duties and activities completed this week *</label><textarea class="field-input" id="weekly-report-completed" rows="3" maxlength="4000" required placeholder="Describe meetings, tasks, activities and responsibilities discharged…"></textarea></div><div><label class="field-label" for="weekly-report-evidence">2. Results, evidence or deliverables</label><textarea class="field-input" id="weekly-report-evidence" rows="2" maxlength="2500" placeholder="Outputs, attendance, documents prepared, links or measurable results…"></textarea></div><div><label class="field-label" for="weekly-report-pending">3. Pending duties and follow-up actions</label><textarea class="field-input" id="weekly-report-pending" rows="2" maxlength="2500" placeholder="What remains outstanding and the expected completion date…"></textarea></div><div><label class="field-label" for="weekly-report-challenges">4. Challenges / support required</label><textarea class="field-input" id="weekly-report-challenges" rows="2" maxlength="2500" placeholder="Explain any obstacle and support needed from the Chairperson or team…"></textarea></div><div><label class="field-label" for="weekly-report-next">5. Priorities for next week</label><textarea class="field-input" id="weekly-report-next" rows="2" maxlength="2500" placeholder="List planned actions and target dates…"></textarea></div><div id="weekly-report-status" role="status" style="font-size:.82rem;"></div><button class="btn btn-forest" type="submit">Submit Weekly Report to Chairperson</button></form><div style="border-top:1px solid var(--border);margin-top:17px;padding-top:13px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h4 style="font-size:.92rem;color:var(--forest);margin:0;">${activeExecutiveSession.isChairperson?'Weekly Reports Submitted by Executives':'My Submitted Reports'}</h4><button type="button" class="btn btn-outline-forest" style="padding:7px 10px;font-size:.75rem;" onclick="loadWeeklyExecutiveReports()">Refresh reports</button></div><div id="weekly-executive-report-list" style="margin-top:9px;">Loading reports…</div></div></section>`;
       container.insertAdjacentHTML('beforeend',reportPanel);loadWeeklyExecutiveReports();
