@@ -2023,6 +2023,17 @@
               <div><button id="issue-office-password-btn" type="submit" class="btn btn-forest" style="width:100%;">Generate / Reset Office PIN</button><button id="share-office-pin-whatsapp" type="button" class="btn btn-outline-forest hidden" style="width:100%;margin-top:8px;" onclick="shareLatestOfficePinOnWhatsApp()">Share PIN through WhatsApp</button><button id="share-office-pin-email" type="button" class="btn btn-outline-forest hidden" style="width:100%;margin-top:8px;" onclick="shareLatestOfficePinByEmail()">Open Gmail Draft to Share PIN</button><div id="office-credential-message" role="status" aria-live="polite" style="font-size:.82rem;margin-top:8px;white-space:pre-wrap;"></div></div>
             </form>
           </div>
+          <section id="chair-dashboard-audit-card" class="hidden" style="background:#fff;border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin:0 0 16px;box-shadow:var(--shadow-sm);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div><div style="font-size:.72rem;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;">Chairperson dashboard • Live oversight</div><h4 style="font-size:1rem;color:var(--forest);margin:4px 0;">Executive Attendance &amp; Inactivity Monitor</h4><p style="font-size:.76rem;color:var(--muted);margin:0;">Track last portal visits, offices needing attention, session duration, reminder acknowledgements and recorded work.</p></div>
+              <button type="button" class="btn btn-outline-forest" style="padding:8px 12px;" onclick="loadChairExecutiveAudit()">↻ Refresh dashboard</button>
+            </div>
+            <h5 style="font-size:.86rem;color:var(--forest);margin:14px 0 8px;">Attendance and inactivity by office</h5>
+            <div id="chair-executive-sessions"><p style="font-size:.8rem;color:var(--muted);">Loading executive attendance…</p></div>
+            <h5 style="font-size:.86rem;color:var(--forest);margin:18px 0 8px;">Activities carried out</h5>
+            <div id="chair-executive-activity"><p style="font-size:.8rem;color:var(--muted);">Loading activity history…</p></div>
+          </section>
+
           <div class="portal-tabs">
             <button type="button" class="portal-tab-btn active" data-tab="alerts" onclick="switchPortalTab('alerts')">
               <span>New Registration Alerts</span>
@@ -3528,6 +3539,8 @@ function doPost(e) {
       document.getElementById('executive-portal-modal').classList.add('executive-fullscreen');
       document.getElementById('portal-login-screen').classList.add('hidden');document.getElementById('portal-dashboard-screen').classList.remove('hidden');
       renderOfficeResources();
+      const chairAuditDashboard=document.getElementById('chair-dashboard-audit-card');
+      if(chairAuditDashboard)chairAuditDashboard.classList.toggle('hidden',!officer.isChairperson);
       if(officer.isChairperson)await loadChairExecutiveAudit();
       await refreshExecutivePassportStatus();
       applyRoleBasedPortalVisibility();switchPortalTab(executivePassportUploaded ? 'register' : 'resources');loadExecutiveReminders().catch(error=>console.warn('Reminder feed unavailable:',error));document.getElementById('cloud-url-input').value=localStorage.getItem(KEYS.CLOUD_URL)||'';renderAlertsFeed();
@@ -3974,7 +3987,7 @@ function doPost(e) {
           <h5 style="font-size:.86rem;color:var(--forest);margin:14px 0 8px;">Time spent in the Executive Portal</h5><div id="chair-executive-sessions"><p style="font-size:.8rem;color:var(--muted);">Loading session records…</p></div>
           <h5 style="font-size:.86rem;color:var(--forest);margin:18px 0 8px;">Activities carried out</h5><div id="chair-executive-activity"><p style="font-size:.8rem;color:var(--muted);">Loading activity history…</p></div>
         </section>` : '';
-      container.innerHTML=calendarCard + retreatNotice + presenceCard + chairAuditCard + offices.map(off=>{
+      container.innerHTML=calendarCard + retreatNotice + presenceCard + offices.map(off=>{
         const items=String(off.resourceReq||'No resources specified').split(/,|&/).map(x=>x.trim()).filter(Boolean);
         const duties=guides[off.position]||['Perform duties assigned under the Club constitution and approved executive resolutions'];
         const documents=OFFICE_DOCUMENT_KITS[off.position]||[];
