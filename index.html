@@ -3486,7 +3486,7 @@ function doPost(e) {
       if(!pr.ok||!profiles.some(p=>p.office===officer.position&&p.active===true))throw new Error('Your account is not active for the selected office. Contact the Chairperson.');
       executiveAccessToken=authToken;activeExecutiveSession=officer;
       await startExecutivePresence(auth.user.id);
-      document.getElementById('portal-auth-password')?.value='';
+      const oldPasswordField=document.getElementById('portal-auth-password');if(oldPasswordField)oldPasswordField.value='';
       if(document.getElementById('portal-office-pin'))document.getElementById('portal-office-pin').value='';
       document.getElementById('active-officer-banner').textContent=`${officer.position} • ${officer.name} — authenticated office session`;
       document.getElementById('executive-portal-modal').classList.add('executive-fullscreen');
@@ -3620,7 +3620,7 @@ function doPost(e) {
           err.style.borderColor='var(--border)';
           err.style.color='var(--forest)';
         } else {
-          if(!/^\\d{6}$/.test(otp))throw new Error('Enter the six-digit OTP sent to your email.');
+          if(!/^\d{6}$/.test(otp))throw new Error('Enter the six-digit OTP sent to your email.');
           btn.textContent='Verifying OTP…';
           const auth=await verifyExecutiveEmailOtp(email,otp);
           await completeExecutivePortalLogin(auth,officer);
