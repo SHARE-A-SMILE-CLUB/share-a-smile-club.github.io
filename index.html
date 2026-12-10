@@ -3284,8 +3284,8 @@ function doPost(e) {
       activityNode.innerHTML='';
       try{
         const [sr,ar]=await Promise.all([
-          fetch(`${SUPABASE_URL}/rest/v1/executive_office_sessions?select=id,user_id,office,started_at,last_seen,ended_at&order=started_at.desc&limit=150`,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`}}),
-          fetch(`${SUPABASE_URL}/rest/v1/executive_activity_log?select=id,user_id,office,activity,details,occurred_at&order=occurred_at.desc&limit=200`,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`}})
+          fetch(`${SUPABASE_URL}/rest/v1/executive_office_sessions?select=id,user_id,office,started_at,last_seen,ended_at&order=started_at.desc&limit=500`,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`}}),
+          fetch(`${SUPABASE_URL}/rest/v1/executive_activity_log?select=id,user_id,office,activity,details,occurred_at&order=occurred_at.desc&limit=500`,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`}})
         ]);
         const sessions=await sr.json().catch(()=>[]),activities=await ar.json().catch(()=>[]);
         if(!sr.ok)throw new Error(sessions.message||'Could not load office sessions');
@@ -3297,16 +3297,48 @@ function doPost(e) {
           const mins=Math.floor(ms/60000),days=Math.floor(mins/1440),hours=Math.floor((mins%1440)/60),m=mins%60;
           return days?days+'d '+hours+'h '+m+'m':hours?hours+'h '+m+'m':m+'m';
         };
-        sessionsNode.innerHTML=sessions.length?'<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.76rem;min-width:650px;"><thead><tr><th style="text-align:left;padding:8px;">Executive / Office</th><th style="text-align:left;padding:8px;">Signed in</th><th style="text-align:left;padding:8px;">Time in portal</th><th style="text-align:left;padding:8px;">Status</th></tr></thead><tbody>'+sessions.map(s=>{
+        const lastByOffice={};
+        sessions.forEach(s=>{const d=s.last_seen||s.started_at;if(d&&(!lastByOffice[s.office]||new Date(d)>new Date(lastByOffice[s.office])))lastByOffice[s.office]=d;});
+        activities.forEach(a=>{const d=a.occurred_at;if(d&&(!lastByOffice[a.office]||new Date(d)>new Date(lastByOffice[a.office])))lastByOffice[a.office]=d;});
+        const cutoff=Date.now()-7*24*60*60*1000;
+        const offices=(EXECUTIVE_OFFICERS||[]).filter(o=>!o.isChairperson);
+        const inactive=offices.filter(o=>!lastByOffice[o.position]||new Date(lastByOffice[o.position]).getTime()<cutoff);
+        const never=offices.filter(o=>!lastByOffice[o.position]).length;
+        const officeRows=offices.map(o=>{
+          const last=lastByOffice[o.position],stale=!last||new Date(last).getTime()<cutoff;
+          const label=!last?'Never logged in':stale?'Inactive — over 7 days':'Recently active';
+          const tone=stale?'#9a3412':'#166534';
+          return '<tr style="border-top:1px solid var(--border);"><td style="padding:8px;"><strong>'+escapeHtml(o.name)+'</strong><br><small>'+escapeHtml(o.position)+'</small></td><td style="padding:8px;white-space:nowrap;">'+fmt(last)+'</td><td style="padding:8px;color:'+tone+';font-weight:800;">'+label+'</td></tr>';
+        }).join('');
+        const acknowledgementMap={};
+        activities.filter(a=>a.activity==='Reminder acknowledged').forEach(a=>{
+          const id=String(a.details||'').replace(/^announcement:/,'');
+          if(id){if(!acknowledgementMap[id])acknowledgementMap[id]=[];acknowledgementMap[id].push({office:a.office,name:names[a.office]||a.office,at:a.occurred_at});}
+        });
+        window.chairReminderAcknowledgements=acknowledgementMap;
+        sessionsNode.innerHTML='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;"><div style="flex:1;min-width:125px;background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:10px;"><div style="font-size:.7rem;color:var(--muted);font-weight:800;">OFFICES NEEDING ATTENTION</div><strong style="font-size:1.35rem;color:#9a3412;">'+inactive.length+'</strong></div><div style="flex:1;min-width:125px;background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:10px;"><div style="font-size:.7rem;color:var(--muted);font-weight:800;">NEVER LOGGED IN</div><strong style="font-size:1.35rem;">'+never+'</strong></div><div style="flex:1;min-width:125px;background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:10px;"><div style="font-size:.7rem;color:var(--muted);font-weight:800;">ACTIVE WITHIN 7 DAYS</div><strong style="font-size:1.35rem;color:#166534;">'+(offices.length-inactive.length)+'</strong></div></div><p style="font-size:.74rem;color:var(--muted);margin:0 0 8px;">Inactivity is based on the latest recorded portal login or activity. Offices with no recorded visit, or no activity for more than 7 days, are flagged.</p><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.76rem;min-width:560px;"><thead><tr><th style="text-align:left;padding:8px;">Executive / Office</th><th style="text-align:left;padding:8px;">Last recorded activity (EAT)</th><th style="text-align:left;padding:8px;">Status</th></tr></thead><tbody>'+officeRows+'</tbody></table></div><h5 style="font-size:.84rem;color:var(--forest);margin:18px 0 8px;">Recent portal sessions</h5>'+(sessions.length?'<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.76rem;min-width:650px;"><thead><tr><th style="text-align:left;padding:8px;">Executive / Office</th><th style="text-align:left;padding:8px;">Signed in</th><th style="text-align:left;padding:8px;">Time in portal</th><th style="text-align:left;padding:8px;">Status</th></tr></thead><tbody>'+sessions.slice(0,150).map(s=>{
           const live=!s.ended_at&&(Date.now()-new Date(s.last_seen).getTime()<120000);
           const end=s.ended_at||(live?new Date().toISOString():s.last_seen);
           return '<tr style="border-top:1px solid var(--border);"><td style="padding:8px;"><strong>'+escapeHtml(names[s.office]||'Executive')+'</strong><br>'+escapeHtml(s.office)+'</td><td style="padding:8px;">'+fmt(s.started_at)+'</td><td style="padding:8px;font-weight:800;">'+duration(s.started_at,end)+'</td><td style="padding:8px;">'+(live?'<span class="badge badge-forest">Active now</span>':s.ended_at?'Signed out':'Connection ended / last seen')+'</td></tr>';
-        }).join('')+'</tbody></table></div>':'<p style="font-size:.8rem;color:var(--muted);">No recorded office sessions yet. New sessions will appear after executives sign in.</p>';
-        activityNode.innerHTML=activities.length?'<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.76rem;min-width:650px;"><thead><tr><th style="text-align:left;padding:8px;">Date &amp; time</th><th style="text-align:left;padding:8px;">Executive</th><th style="text-align:left;padding:8px;">Activity</th><th style="text-align:left;padding:8px;">Details</th></tr></thead><tbody>'+activities.map(a=>'<tr style="border-top:1px solid var(--border);"><td style="padding:8px;white-space:nowrap;">'+fmt(a.occurred_at)+'</td><td style="padding:8px;">'+escapeHtml(names[a.office]||'Executive')+'<br><small>'+escapeHtml(a.office)+'</small></td><td style="padding:8px;font-weight:700;">'+escapeHtml(a.activity)+'</td><td style="padding:8px;">'+escapeHtml(a.details||'—')+'</td></tr>').join('')+'</tbody></table></div>':'<p style="font-size:.8rem;color:var(--muted);">No recorded activities yet. Portal actions will be listed here.</p>';
+        }).join('')+'</tbody></table></div>':'<p style="font-size:.8rem;color:var(--muted);">No recorded office sessions yet.</p>');
+        activityNode.innerHTML=activities.length?'<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.76rem;min-width:650px;"><thead><tr><th style="text-align:left;padding:8px;">Date &amp; time</th><th style="text-align:left;padding:8px;">Executive</th><th style="text-align:left;padding:8px;">Activity</th><th style="text-align:left;padding:8px;">Details</th></tr></thead><tbody>'+activities.map(a=>'<tr style="border-top:1px solid var(--border);"><td style="padding:8px;white-space:nowrap;">'+fmt(a.occurred_at)+'</td><td style="padding:8px;">'+escapeHtml(names[a.office]||'Executive')+'<br><small>'+escapeHtml(a.office)+'</small></td><td style="padding:8px;font-weight:700;">'+escapeHtml(a.activity)+'</td><td style="padding:8px;">'+escapeHtml(a.details||'—')+'</td></tr>').join('')+'</tbody></table></div>':'<p style="font-size:.8rem;color:var(--muted);">No recorded activities yet.</p>';
       }catch(error){
         sessionsNode.innerHTML='<p style="font-size:.8rem;color:#9a3412;">Audit records could not be loaded: '+escapeHtml(error.message||'Please retry.')+'</p>';
       }
     }
+
+    window.acknowledgeExecutiveReminder=async function(announcementId){
+      if(!executiveAccessToken||!activeExecutiveSession||activeExecutiveSession.isChairperson)return;
+      const button=document.querySelector('[data-ack-reminder="'+String(announcementId).replace(/["\\]/g,'')+'"]');
+      if(button){button.disabled=true;button.textContent='Recording…';}
+      try{
+        const response=await fetch(`${SUPABASE_URL}/rest/v1/executive_activity_log`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`,Prefer:'return=minimal'},body:JSON.stringify({session_id:executiveSessionId,user_id:activeExecutiveSession.authUserId,office:activeExecutiveSession.position,activity:'Reminder acknowledged',details:'announcement:'+String(announcementId)})});
+        if(!response.ok){const err=await response.json().catch(()=>({}));throw new Error(err.message||err.details||'Could not record acknowledgement.');}
+        if(button){button.textContent='Reviewed';button.disabled=true;}
+        showToast('Reminder acknowledgement recorded.');
+      }catch(error){if(button){button.disabled=false;button.textContent='Mark as reviewed';}showToast(error.message||'Could not record acknowledgement.');}
+    };
+
     async function refreshExecutivePresence() {
       if(!executiveAccessToken)return;
       const cutoff=new Date(Date.now()-120000).toISOString();
@@ -4384,7 +4416,11 @@ function doPost(e) {
       if(badge){badge.textContent=String(rows.length);badge.classList.toggle('hidden',!rows.length);}
       if(!list)return;
       if(!rows.length){list.innerHTML='<p style="color:var(--muted);font-size:.84rem;">There are no reminders yet. The Chairperson can post one above.</p>';return;}
-      list.innerHTML=rows.map(item=>`<article style="background:#fff;border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:12px;padding:14px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;"><strong style="color:var(--forest);">${escapeHtml(item.title)}</strong><span style="font-size:.74rem;color:var(--muted);">${escapeHtml(new Date(item.created_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'}))}</span></div><p style="white-space:pre-wrap;margin:9px 0 0;color:var(--ink);font-size:.86rem;">${escapeHtml(item.body)}</p><div style="font-size:.7rem;color:var(--muted);margin-top:8px;font-weight:700;">SHARE A SMILE CHARITY CLUB • EXECUTIVE OFFICE</div></article>`).join('');
+      list.innerHTML=rows.map(item=>{
+        const acknowledgements=window.chairReminderAcknowledgements?.[String(item.id)]||[];
+        const ackSummary=activeExecutiveSession.isChairperson?'<div style="font-size:.75rem;color:var(--muted);margin-top:9px;"><strong>Acknowledged by:</strong> '+(acknowledgements.length?acknowledgements.map(a=>escapeHtml(a.name)+' ('+escapeHtml(new Date(a.at).toLocaleDateString('en-KE'))+')').join(', '):'No acknowledgements recorded yet')+'</div>':'<button type="button" class="btn btn-outline-forest" data-ack-reminder="'+escapeHtml(String(item.id))+'" onclick="acknowledgeExecutiveReminder(\''+String(item.id).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')" style="margin-top:10px;padding:7px 11px;font-size:.76rem;">Mark as reviewed</button>';
+        return '<article style="background:#fff;border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:12px;padding:14px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;"><strong style="color:var(--forest);">'+escapeHtml(item.title)+'</strong><span style="font-size:.74rem;color:var(--muted);">'+escapeHtml(new Date(item.created_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'}))+'</span></div><p style="white-space:pre-wrap;margin:9px 0 0;color:var(--ink);font-size:.86rem;">'+escapeHtml(item.body)+'</p>'+ackSummary+'<div style="font-size:.7rem;color:var(--muted);margin-top:8px;font-weight:700;">SHARE A SMILE CHARITY CLUB • EXECUTIVE OFFICE</div></article>';
+      }).join('');
     }
     document.getElementById('chair-reminder-form')?.addEventListener('submit',async function(event){
       event.preventDefault();
