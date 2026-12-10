@@ -3486,7 +3486,7 @@ function doPost(e) {
       if(!pr.ok||!profiles.some(p=>p.office===officer.position&&p.active===true))throw new Error('Your account is not active for the selected office. Contact the Chairperson.');
       executiveAccessToken=authToken;activeExecutiveSession=officer;
       await startExecutivePresence(auth.user.id);
-      document.getElementById('portal-auth-password').value='';
+      document.getElementById('portal-auth-password')?.value='';
       if(document.getElementById('portal-office-pin'))document.getElementById('portal-office-pin').value='';
       document.getElementById('active-officer-banner').textContent=`${officer.position} • ${officer.name} — authenticated office session`;
       document.getElementById('executive-portal-modal').classList.add('executive-fullscreen');
