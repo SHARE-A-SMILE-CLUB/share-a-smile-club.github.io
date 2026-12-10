@@ -1988,12 +1988,12 @@
                 <select id="portal-office-select" class="field-select" required></select>
               </div>
 
-              <div id="chair-auth-fields"><div style="margin-bottom:12px;"><label for="portal-auth-email" class="field-label">Chairperson email *</label><input type="email" id="portal-auth-email" class="field-input" autocomplete="username" placeholder="Chairperson registered email" required /></div><div style="margin-bottom:16px;"><label for="portal-auth-password" class="field-label">Password *</label><input type="password" id="portal-auth-password" class="field-input" autocomplete="current-password" placeholder="Chairperson account password" required /><button type="button" id="chair-forgot-password" class="btn btn-outline-forest" style="width:100%;margin-top:8px;">Forgot password? Send reset link</button></div></div><div id="office-pin-login" class="hidden" style="margin-bottom:16px;"><label for="portal-office-pin" class="field-label">Office PIN *</label><input type="password" id="portal-office-pin" class="field-input" minlength="4" maxlength="32" autocomplete="current-password" placeholder="Enter your office PIN (4–32 characters)" /></div>
+              <div style="margin-bottom:16px;"><label for="portal-auth-email" class="field-label">Registered executive email *</label><input type="email" id="portal-auth-email" class="field-input" autocomplete="email" placeholder="Enter the email registered to your office account" required /><small style="display:block;color:var(--muted);margin-top:5px;">A one-time verification code will be sent to this address.</small></div><div id="executive-otp-entry" class="hidden" style="margin-bottom:16px;"><label for="portal-auth-otp" class="field-label">Six-digit email OTP *</label><input type="text" id="portal-auth-otp" class="field-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter the 6-digit code" /></div>
 
               <div id="portal-login-error" class="hidden" style="background: var(--gold-soft); border: 1px solid var(--gold); color: var(--ink); font-size: 0.82rem; font-weight: 700; padding: 10px 12px; border-radius: 10px; margin-bottom: 14px;"></div>
 
-              <button type="submit" class="btn btn-forest" style="width: 100%;">Sign in with PIN / Password</button>
-              <button type="button" id="executive-passkey-login" class="btn btn-outline-forest" style="width:100%;margin-top:9px;">Use Fingerprint / Face ID</button>
+              <button type="submit" class="btn btn-forest" style="width: 100%;">Send Login OTP</button>
+              <button type="button" id="executive-resend-otp" class="btn btn-outline-forest hidden" style="width:100%;margin-top:9px;">Resend OTP</button>
             </form>
           </div>
         </div>
@@ -3351,24 +3351,20 @@ function doPost(e) {
 
     // Chairperson uses Supabase email/password; other offices use a Chairperson-issued PIN.
     function updateExecutiveLoginFields() {
-      const selected=document.getElementById('portal-office-select')?.value;
-      const officer=EXECUTIVE_OFFICERS.find(o=>o.officeId===selected);
-      const isChair=Boolean(officer?.isChairperson);
-      const chairFields=document.getElementById('chair-auth-fields');
-      const pinFields=document.getElementById('office-pin-login');
-      const emailField=document.getElementById('portal-auth-email');
-      const passwordField=document.getElementById('portal-auth-password');
-      const pinField=document.getElementById('portal-office-pin');
-      if(chairFields)chairFields.classList.toggle('hidden',!isChair);
-      if(pinFields)pinFields.classList.toggle('hidden',isChair);
-      if(emailField)emailField.required=isChair;
-      if(passwordField)passwordField.required=isChair;
-      if(pinField)pinField.required=!isChair;
-      if(isChair&&pinField)pinField.value='';
-      if(!isChair&&emailField&&passwordField){emailField.value='';passwordField.value='';}
+      const otp=document.getElementById('executive-otp-entry');
+      if(otp)otp.classList.add('hidden');
+      const otpInput=document.getElementById('portal-auth-otp');
+      if(otpInput){otpInput.value='';otpInput.required=false;}
+      const resend=document.getElementById('executive-resend-otp');
+      if(resend)resend.classList.add('hidden');
+      const btn=document.querySelector('#portal-login-form button[type="submit"]');
+      if(btn)btn.textContent='Send Login OTP';
+      pendingExecutiveOtp=null;
+      const email=document.getElementById('portal-auth-email');
+      if(email)email.value='';
     }
     document.getElementById('portal-office-select').addEventListener('change',updateExecutiveLoginFields);
-
+    let pendingExecutiveOtp=null;
     let latestIssuedOfficePin = null;
     const KNOWN_EXECUTIVE_EMAILS = {
       'Ordinary Members Representative':'jumamaria004@gmail.com',
@@ -3588,40 +3584,64 @@ function doPost(e) {
       finally{btn.disabled=false;btn.textContent='Sign in with Fingerprint / Face ID';}
     });
 
+    async function requestExecutiveEmailOtp(email) {
+      const response=await fetch(`${SUPABASE_URL}/auth/v1/otp`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({email,create_user:false})});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.msg||result.message||result.error_description||'Could not send an OTP. Confirm this email belongs to an active executive account.');
+      return result;
+    }
+    async function verifyExecutiveEmailOtp(email,token) {
+      const response=await fetch(`${SUPABASE_URL}/auth/v1/verify`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({type:'email',email,token})});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok||!result.access_token||!result.user?.id)throw new Error(result.msg||result.message||'OTP verification failed. Check the code or request a new one.');
+      return result;
+    }
     document.getElementById('portal-login-form').addEventListener('submit', async function(e) {
       e.preventDefault();
       const officeId=document.getElementById('portal-office-select').value, officer=EXECUTIVE_OFFICERS.find(o=>o.officeId===officeId);
       const err=document.getElementById('portal-login-error'), btn=this.querySelector('button[type="submit"]');
-      if(!officer) {err.textContent='Select your executive office first.';err.classList.remove('hidden');return;}
-      const isChair=Boolean(officer.isChairperson);
-      const email=document.getElementById('portal-auth-email').value.trim();
-      const password=document.getElementById('portal-auth-password').value;
-      const pin=document.getElementById('portal-office-pin')?.value.trim()||'';
-      if(isChair&&(!email||!password)){err.textContent='Enter the Chairperson email address and password.';err.classList.remove('hidden');return;}
-      if(!isChair&&(pin.length<4||pin.length>32)){err.textContent='Enter your office PIN (4–32 characters).';err.classList.remove('hidden');return;}
-      btn.disabled=true;btn.textContent='Verifying access…';err.classList.add('hidden');let authToken=null;
+      if(!officer){err.textContent='Select your executive office first.';err.classList.remove('hidden');return;}
+      const email=document.getElementById('portal-auth-email').value.trim().toLowerCase();
+      const otp=document.getElementById('portal-auth-otp').value.trim();
+      if(!email){err.textContent='Enter the email registered to your executive account.';err.classList.remove('hidden');return;}
+      btn.disabled=true;err.classList.add('hidden');
       try {
-        let auth={};
-        if(isChair){
-          const ar=await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({email,password})});
-          auth=await ar.json().catch(()=>({}));
-          if(!ar.ok||!auth.access_token||!auth.user?.id)throw new Error(auth.msg||auth.message||'Chairperson sign-in failed. Check the email and password.');
-        }else if(officer.position==='Advisor'){
-          const ar=await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({email:'okellozablon23@gmail.com',password:pin})});
-          auth=await ar.json().catch(()=>({}));
-          if(!ar.ok||!auth.access_token||!auth.user?.id)throw new Error(auth.msg||auth.message||'Advisor PIN verification failed. Ask the Chairperson to issue or reset your PIN.');
-        }else{
-          const pr=await fetch(SUPABASE_URL+'/functions/v1/login-office-pin',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({office:officer.position,pin})});
-          const pinResult=await pr.json().catch(()=>({}));
-          if(!pr.ok||!pinResult.success||!pinResult.access_token)throw new Error(pinResult.error||'Office PIN verification failed.');
-          auth={access_token:pinResult.access_token,user:pinResult.user};
+        if(!pendingExecutiveOtp||pendingExecutiveOtp.officeId!==officeId||pendingExecutiveOtp.email!==email){
+          btn.textContent='Sending secure OTP…';
+          await requestExecutiveEmailOtp(email);
+          pendingExecutiveOtp={officeId,email};
+          document.getElementById('executive-otp-entry').classList.remove('hidden');
+          document.getElementById('portal-auth-otp').required=true;
+          document.getElementById('executive-resend-otp').classList.remove('hidden');
+          btn.textContent='Verify OTP';
+          err.textContent='A one-time code has been sent to your registered email. Check your inbox and spam folder.';
+          err.classList.remove('hidden');
+          err.style.background='var(--cream)';
+          err.style.borderColor='var(--border)';
+          err.style.color='var(--forest)';
+        } else {
+          if(!/^\\d{6}$/.test(otp))throw new Error('Enter the six-digit OTP sent to your email.');
+          btn.textContent='Verifying OTP…';
+          const auth=await verifyExecutiveEmailOtp(email,otp);
+          await completeExecutivePortalLogin(auth,officer);
+          pendingExecutiveOtp=null;
         }
-        authToken=auth.access_token;
-        await completeExecutivePortalLogin(auth,officer);
       } catch(error) {
-        if(authToken)await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${authToken}`}}).catch(()=>{});
-        executiveAccessToken=null;activeExecutiveSession=null;err.textContent=error.message||'Executive sign-in failed.';err.classList.remove('hidden');
-      } finally {btn.disabled=false;btn.textContent='Unlock Executive Portal';}
+        err.textContent=error.message||'Executive OTP sign-in failed.';
+        err.classList.remove('hidden');
+        err.style.background='var(--gold-soft)';
+        err.style.borderColor='var(--gold)';
+        err.style.color='var(--ink)';
+      } finally {btn.disabled=false;if(!pendingExecutiveOtp)btn.textContent='Send Login OTP';else btn.textContent='Verify OTP';}
+    });
+    document.getElementById('executive-resend-otp').addEventListener('click',async()=>{
+      const email=document.getElementById('portal-auth-email').value.trim().toLowerCase();
+      const err=document.getElementById('portal-login-error'),button=document.getElementById('executive-resend-otp');
+      if(!email||!pendingExecutiveOtp)return;
+      button.disabled=true;button.textContent='Sending…';
+      try{await requestExecutiveEmailOtp(email);err.textContent='A fresh OTP has been sent. Use the newest code.';err.classList.remove('hidden');}
+      catch(error){err.textContent=error.message||'Could not resend OTP.';err.classList.remove('hidden');}
+      finally{button.disabled=false;button.textContent='Resend OTP';}
     });
 
     async function logoutExecutivePortal() {
@@ -3629,8 +3649,6 @@ function doPost(e) {
       if(token)await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${token}`}}).catch(()=>{});
       document.getElementById('executive-portal-modal').classList.remove('executive-fullscreen');
       document.getElementById('portal-dashboard-screen').classList.add('hidden');document.getElementById('portal-login-screen').classList.remove('hidden');document.getElementById('portal-login-form').reset();
-      document.getElementById('chair-auth-fields').classList.remove('hidden');
-      document.getElementById('office-pin-login').classList.add('hidden');
       updateExecutiveLoginFields();showToast('Executive office session securely locked.');
     }
 
