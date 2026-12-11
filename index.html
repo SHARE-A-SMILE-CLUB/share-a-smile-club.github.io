@@ -4039,45 +4039,7 @@ function doPost(e) {
         <footer><span>Official club record · ${safeOffice} · ${safeTitle}</span><span>Share A Smile Charity Club | Laikipia University</span></footer>
         <p class="footer-note">Complete all relevant fields, attach supporting evidence, retain a signed office copy and submit through the approved club reporting process.</p>
       </main><script>window.addEventListener('load',function(){setTimeout(function(){window.focus();window.print();},450);});<\/script>
-<script>/* SAS Assistant website FAQ logic */
-(function(){
-  const launcher=document.getElementById('sas-chat-launcher');
-  const panel=document.getElementById('sas-chat-panel');
-  const close=document.getElementById('sas-chat-close');
-  const messages=document.getElementById('sas-chat-messages');
-  const form=document.getElementById('sas-chat-form');
-  const input=document.getElementById('sas-chat-input');
-  const wa=document.getElementById('sas-chat-whatsapp');
-  if(!launcher||!panel||!messages||!form||!input)return;
-  const waNumber='254769529801';
-  function setOpen(open){panel.classList.toggle('open',open);launcher.setAttribute('aria-expanded',String(open));if(open)input.focus();}
-  launcher.addEventListener('click',()=>setOpen(!panel.classList.contains('open')));
-  close.addEventListener('click',()=>setOpen(false));
-  function addBubble(text,who){const el=document.createElement('div');el.className='sas-chat-bubble '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;}
-  function answer(q){
-    const t=q.toLowerCase();
-    if(/register|registration|join|membership fee|fee/.test(t))return 'To join Share A Smile Charity Club, open the Membership Registration section on this website and complete the application. The published registration fee is KSh 100. Follow the payment instructions shown on the registration page and submit accurate details. Your application is subject to verification by the club.';
-    if(/verify|verification|member status|approved/.test(t))return 'Use the Membership Verification section on this website and follow the instructions there. Verification is available for submitted membership records; if your details are not found, contact the Chairperson through WhatsApp.';
-    if(/activity|outreach|event|visit|calendar|when/.test(t))return 'The club shares activity dates and outreach venue announcements through its official communication channels and website. Check the Activities or Announcements section for the latest confirmed information.';
-    if(/about|what does|mission|purpose|club/.test(t))return 'Share A Smile Charity Club is a Laikipia University student club focused on compassion, community service and positive change through outreach and support for the community.';
-    if(/chairperson|contact|phone|whatsapp|help|human|person/.test(t))return 'You can contact the club through its official WhatsApp number. Tap “Continue on WhatsApp” below and your message will open for you to send.';
-    if(/executive|office|leader/.test(t))return 'The Executive Portal is reserved for authorised club executives. Use the Executive Portal option on the website to access your assigned office.';
-    return 'Thanks for your question. I do not have a confirmed answer for that yet. Please continue on WhatsApp and the club team can assist you directly.';
-  }
-  function send(q){
-    const text=String(q||'').trim();if(!text)return;
-    addBubble(text,'user');
-    const reply=answer(text);
-    window.setTimeout(()=>addBubble(reply,'bot'),180);
-    wa.href='https://wa.me/'+waNumber+'?text='+encodeURIComponent('Hello Share A Smile Charity Club. I need assistance with: '+text);
-    input.value='';
-  }
-  form.addEventListener('submit',e=>{e.preventDefault();send(input.value);});
-  document.getElementById('sas-chat-quick')?.addEventListener('click',e=>{
-    const btn=e.target.closest('[data-sas-question]');if(btn)send(btn.getAttribute('data-sas-question'));
-  });
-})();
-</script>
+
 
 </body></html>`);
       printWindow.document.close();
@@ -5336,5 +5298,45 @@ function doPost(e) {
       }
     });
   </script>
+
+<script>/* SAS Assistant website FAQ logic */
+(function(){
+  const launcher=document.getElementById('sas-chat-launcher');
+  const panel=document.getElementById('sas-chat-panel');
+  const close=document.getElementById('sas-chat-close');
+  const messages=document.getElementById('sas-chat-messages');
+  const form=document.getElementById('sas-chat-form');
+  const input=document.getElementById('sas-chat-input');
+  const wa=document.getElementById('sas-chat-whatsapp');
+  if(!launcher||!panel||!messages||!form||!input)return;
+  const waNumber='254769529801';
+  function setOpen(open){panel.classList.toggle('open',open);launcher.setAttribute('aria-expanded',String(open));if(open)input.focus();}
+  launcher.addEventListener('click',()=>setOpen(!panel.classList.contains('open')));
+  close.addEventListener('click',()=>setOpen(false));
+  function addBubble(text,who){const el=document.createElement('div');el.className='sas-chat-bubble '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;}
+  function answer(q){
+    const t=q.toLowerCase();
+    if(/register|registration|join|membership fee|fee/.test(t))return 'To join Share A Smile Charity Club, open the Membership Registration section on this website and complete the application. The published registration fee is KSh 100. Follow the payment instructions shown on the registration page and submit accurate details. Your application is subject to verification by the club.';
+    if(/verify|verification|member status|approved/.test(t))return 'Use the Membership Verification section on this website and follow the instructions there. Verification is available for submitted membership records; if your details are not found, contact the Chairperson through WhatsApp.';
+    if(/activity|outreach|event|visit|calendar|when/.test(t))return 'The club shares activity dates and outreach venue announcements through its official communication channels and website. Check the Activities or Announcements section for the latest confirmed information.';
+    if(/about|what does|mission|purpose|club/.test(t))return 'Share A Smile Charity Club is a Laikipia University student club focused on compassion, community service and positive change through outreach and support for the community.';
+    if(/chairperson|contact|phone|whatsapp|help|human|person/.test(t))return 'You can contact the club through its official WhatsApp number. Tap “Continue on WhatsApp” below and your message will open for you to send.';
+    if(/executive|office|leader/.test(t))return 'The Executive Portal is reserved for authorised club executives. Use the Executive Portal option on the website to access your assigned office.';
+    return 'Thanks for your question. I do not have a confirmed answer for that yet. Please continue on WhatsApp and the club team can assist you directly.';
+  }
+  function send(q){
+    const text=String(q||'').trim();if(!text)return;
+    addBubble(text,'user');
+    const reply=answer(text);
+    window.setTimeout(()=>addBubble(reply,'bot'),180);
+    wa.href='https://wa.me/'+waNumber+'?text='+encodeURIComponent('Hello Share A Smile Charity Club. I need assistance with: '+text);
+    input.value='';
+  }
+  form.addEventListener('submit',e=>{e.preventDefault();send(input.value);});
+  document.getElementById('sas-chat-quick')?.addEventListener('click',e=>{
+    const btn=e.target.closest('[data-sas-question]');if(btn)send(btn.getAttribute('data-sas-question'));
+  });
+})();
+</script>
 </body>
 </html>
