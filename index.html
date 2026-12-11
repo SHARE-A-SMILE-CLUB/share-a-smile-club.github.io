@@ -1687,7 +1687,7 @@
             <span class="badge badge-gold">Deadline: 31st December 2026</span>
             <h2 class="section-title" style="margin-top: 8px; margin-bottom: 4px;">Club Membership Registration</h2>
           </div>
-          <span id="form-next-id-tag" class="badge badge-forest">Next ID: SAS/2026/061</span>
+          <span id="form-next-id-tag" class="badge badge-forest">Loading next registration number…</span>
         </div>
 
         <p class="section-sub" style="margin-bottom: 20px;">
@@ -2781,9 +2781,7 @@ function doPost(e) {
       const heroCountEl = document.getElementById('hero-member-count');
       if (heroCountEl) heroCountEl.textContent = `${studentCount}+`;
 
-      const nextId = `SAS/2026/${String(members.length).padStart(3, '0')}`;
-      const tagEl = document.getElementById('form-next-id-tag');
-      if (tagEl) tagEl.textContent = `Next ID: ${nextId}`;
+      // Registration numbers are issued by Supabase, not generated from this browser's local list.
     }
 
     // 5. PRIVATE SEARCH-ONLY VERIFICATION & DIGITAL PASS MODAL
@@ -2998,6 +2996,26 @@ function doPost(e) {
     const SUPABASE_URL = 'https://csywwokylektaxegqvhp.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_VTrDPFBemSvqBs68H-bZmg_nB3Iw53T';
 
+    async function refreshNextRegistrationNumber() {
+      const tag = document.getElementById('form-next-id-tag');
+      if (!tag) return;
+      try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_next_member_registration_no`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+          body: '{}'
+        });
+        if (!response.ok) throw new Error('Could not load the next registration number.');
+        const value = await response.json();
+        const nextId = typeof value === 'string' ? value : (Array.isArray(value) ? value[0] : value);
+        if (!/^SCC-\\d{4}-\\d{5}$/.test(String(nextId || ''))) throw new Error('Invalid registration number returned.');
+        tag.textContent = `Next ID: ${nextId}`;
+      } catch (error) {
+        tag.textContent = 'Registration number assigned automatically';
+        console.warn('Next registration number preview unavailable:', error);
+      }
+    }
+
     async function submitRegistrationToSupabase({ name, phone, regno, email, mpesaRef }) {
       const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_member_registration`, {
         method: 'POST',
@@ -3065,6 +3083,7 @@ function doPost(e) {
 
         form.reset();
         refreshRegistryCounters();
+        await refreshNextRegistrationNumber();
         showToast('Your registration request '+nextId+' has been sent to the Chairperson Portal for payment verification and approval. No WhatsApp receipt is required.');
       } catch (error) {
         console.error('Supabase registration error:', error);
@@ -5517,6 +5536,7 @@ function doPost(e) {
       handleChairpersonPasswordRecovery();
       renderLeadershipSection();
       refreshRegistryCounters();
+      refreshNextRegistrationNumber();
       updateAlertBadges();
       loadSavedLogo();
 
