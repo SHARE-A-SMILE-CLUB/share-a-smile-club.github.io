@@ -3008,7 +3008,7 @@ function doPost(e) {
         if (!response.ok) throw new Error('Could not load the next registration number.');
         const value = await response.json();
         const nextId = typeof value === 'string' ? value : (Array.isArray(value) ? value[0] : value);
-        if (!/^SCC-\\d{4}-\\d{5}$/.test(String(nextId || ''))) throw new Error('Invalid registration number returned.');
+        if (!/^SCC-\d{4}-\d{5}$/.test(String(nextId || ''))) throw new Error('Invalid registration number returned.');
         tag.textContent = `Next ID: ${nextId}`;
       } catch (error) {
         tag.textContent = 'Registration number assigned automatically';
