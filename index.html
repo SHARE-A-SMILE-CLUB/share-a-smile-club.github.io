@@ -3016,7 +3016,7 @@ function doPost(e) {
       }
     }
 
-    async function submitRegistrationToSupabase({ name, phone, regno, email, mpesaRef }) {
+    async function submitRegistrationToSupabase({ name, phone, regno, email, mpesaRef, year, faculty }) {
       const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_member_registration`, {
         method: 'POST',
         headers: {
@@ -3029,7 +3029,9 @@ function doPost(e) {
           p_student_id: regno,
           p_email: email,
           p_phone: phone,
-          p_mpesa_code: mpesaRef
+          p_mpesa_code: mpesaRef,
+          p_year_of_study: year,
+          p_school_faculty: faculty
         })
       });
 
@@ -3069,11 +3071,10 @@ function doPost(e) {
 
       try {
         const serverResult = await submitRegistrationToSupabase({
-          name, phone, regno, email, mpesaRef
+          name, phone, regno, email, mpesaRef, year, faculty
         });
 
-        // Use a server-issued SAS number if the RPC returns one; otherwise keep
-        // the existing display ID while Supabase remains the authoritative record.
+        // The database issues the authoritative registration number; the preview above is informational only.
         const rpcRow = Array.isArray(serverResult) ? serverResult[0] : serverResult;
         const nextId = rpcRow && rpcRow.registration_no ? rpcRow.registration_no : '';
         if (!nextId) {
