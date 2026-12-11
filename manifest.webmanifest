@@ -14,9 +14,9 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/assets/share-a-smile-emblem.svg",
+      "src": "/logo%20scc.jpeg",
       "sizes": "any",
-      "type": "image/svg+xml",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]
