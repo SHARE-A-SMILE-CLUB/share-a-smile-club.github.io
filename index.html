@@ -1324,6 +1324,29 @@
     .pwa-dismiss { background:transparent; color:var(--muted); padding:6px; font-size:1.1rem; }
     @media (max-width:480px) { .pwa-install-card { right:10px; bottom:10px; } }
 
+
+    /* SAS Assistant — website FAQ chatbot and WhatsApp handoff */
+    .sas-chat-launcher{position:fixed;right:22px;bottom:22px;z-index:12000;border:0;border-radius:999px;background:#123B72;color:#fff;padding:13px 18px;display:flex;align-items:center;gap:10px;font-weight:800;box-shadow:0 10px 30px rgba(8,38,77,.28);cursor:pointer}
+    .sas-chat-launcher:hover{background:#08264D;transform:translateY(-2px)}
+    .sas-chat-launcher .sas-chat-dot{width:10px;height:10px;border-radius:50%;background:#48d597;box-shadow:0 0 0 4px rgba(72,213,151,.16)}
+    .sas-chat-panel{position:fixed;right:22px;bottom:86px;z-index:12001;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100dvh - 115px));background:#fff;border:1px solid #d9e0e9;border-radius:20px;box-shadow:0 20px 60px rgba(8,38,77,.28);display:none;flex-direction:column;overflow:hidden}
+    .sas-chat-panel.open{display:flex}
+    .sas-chat-head{background:#123B72;color:#fff;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .sas-chat-head strong{display:block;font-size:.98rem}.sas-chat-head small{display:block;color:#e7edf7;font-size:.72rem}
+    .sas-chat-close{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:10px;width:34px;height:34px;font-size:1.2rem;cursor:pointer}
+    .sas-chat-messages{padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto;flex:1;background:#f7f9fc}
+    .sas-chat-bubble{max-width:90%;padding:10px 12px;border-radius:14px;font-size:.83rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+    .sas-chat-bubble.bot{background:#fff;color:#172b43;border:1px solid #e4e9f0;border-top-left-radius:4px;align-self:flex-start}
+    .sas-chat-bubble.user{background:#e5efff;color:#123B72;border:1px solid #cbdcf7;border-top-right-radius:4px;align-self:flex-end}
+    .sas-chat-quick{display:flex;flex-wrap:wrap;gap:7px;padding:0 14px 12px;background:#f7f9fc}
+    .sas-chat-quick button{border:1px solid #cbd8e8;background:#fff;color:#123B72;border-radius:999px;padding:7px 10px;font-size:.72rem;font-weight:700;cursor:pointer}
+    .sas-chat-compose{display:flex;gap:8px;padding:12px;border-top:1px solid #e5eaf0;background:#fff}
+    .sas-chat-compose input{min-width:0;flex:1;border:1px solid #d4dce7;border-radius:12px;padding:11px;font:inherit;font-size:.82rem}
+    .sas-chat-compose button{border:0;border-radius:12px;background:#D97706;color:#fff;padding:0 14px;font-weight:800;cursor:pointer}
+    .sas-chat-wa{display:block;margin:0 14px 12px;text-align:center;background:#168b57;color:#fff!important;border-radius:11px;padding:10px;font-size:.78rem;font-weight:800}
+    .sas-chat-note{font-size:.66rem;color:#66758a;text-align:center;padding:0 12px 10px}
+    @media(max-width:480px){.sas-chat-launcher{right:12px;bottom:12px;padding:12px 15px}.sas-chat-panel{right:12px;bottom:72px;width:calc(100vw - 24px);height:min(570px,calc(100dvh - 90px))}}
+
 </style>
 </head>
 <body>
@@ -1845,6 +1868,33 @@
   <!-- Executive names are kept in the navigation menu, not displayed as a public page section. -->
 
 
+
+
+  <!-- SAS Assistant website chatbot -->
+  <button type="button" class="sas-chat-launcher" id="sas-chat-launcher" aria-label="Open Share A Smile Assistant" aria-expanded="false">
+    <span class="sas-chat-dot"></span><span>Chat with SAS Assistant</span>
+  </button>
+  <section class="sas-chat-panel" id="sas-chat-panel" role="dialog" aria-label="Share A Smile Assistant" aria-modal="false">
+    <header class="sas-chat-head">
+      <div><strong>Share A Smile Assistant</strong><small>Laikipia University Chapter • Online help</small></div>
+      <button type="button" class="sas-chat-close" id="sas-chat-close" aria-label="Close chat">×</button>
+    </header>
+    <div class="sas-chat-messages" id="sas-chat-messages" aria-live="polite">
+      <div class="sas-chat-bubble bot">Hello! 👋 Welcome to Share A Smile Charity Club. I can help with membership, registration, activities and contacting the Chairperson. What would you like to know?</div>
+    </div>
+    <div class="sas-chat-quick" id="sas-chat-quick">
+      <button type="button" data-sas-question="How do I register?">Registration</button>
+      <button type="button" data-sas-question="What does the club do?">About the club</button>
+      <button type="button" data-sas-question="When are the activities?">Activities</button>
+      <button type="button" data-sas-question="How can I verify membership?">Membership verification</button>
+    </div>
+    <a class="sas-chat-wa" id="sas-chat-whatsapp" href="https://wa.me/254769529801?text=Hello%20Share%20A%20Smile%20Charity%20Club%2C%20I%20need%20assistance." target="_blank" rel="noopener noreferrer">Continue on WhatsApp</a>
+    <form class="sas-chat-compose" id="sas-chat-form">
+      <input id="sas-chat-input" type="text" maxlength="500" placeholder="Type your question..." aria-label="Type your question" autocomplete="off">
+      <button type="submit">Send</button>
+    </form>
+    <div class="sas-chat-note">Automated website help. For personal assistance, continue on WhatsApp. Do not share passwords or private payment details here.</div>
+  </section>
 
   <!-- =========================================================================
        FOOTER
@@ -3988,7 +4038,48 @@ function doPost(e) {
         <section class="signatures"><h3>OFFICE HOLDER CERTIFICATION &amp; AUTHORISATION</h3><p>I certify that the information recorded in this document is accurate to the best of my knowledge and that supporting records are retained where required.</p><div class="signature-grid"><div>Prepared by<span>Name, signature and date</span></div><div>Checked / verified by<span>Name, signature and date</span></div><div>Authorised by (where required)<span>Name, signature and date</span></div><div>Next review / filing date<span>Date and file reference</span></div></div></section>
         <footer><span>Official club record · ${safeOffice} · ${safeTitle}</span><span>Share A Smile Charity Club | Laikipia University</span></footer>
         <p class="footer-note">Complete all relevant fields, attach supporting evidence, retain a signed office copy and submit through the approved club reporting process.</p>
-      </main><script>window.addEventListener('load',function(){setTimeout(function(){window.focus();window.print();},450);});<\/script></body></html>`);
+      </main><script>window.addEventListener('load',function(){setTimeout(function(){window.focus();window.print();},450);});<\/script>
+<script>/* SAS Assistant website FAQ logic */
+(function(){
+  const launcher=document.getElementById('sas-chat-launcher');
+  const panel=document.getElementById('sas-chat-panel');
+  const close=document.getElementById('sas-chat-close');
+  const messages=document.getElementById('sas-chat-messages');
+  const form=document.getElementById('sas-chat-form');
+  const input=document.getElementById('sas-chat-input');
+  const wa=document.getElementById('sas-chat-whatsapp');
+  if(!launcher||!panel||!messages||!form||!input)return;
+  const waNumber='254769529801';
+  function setOpen(open){panel.classList.toggle('open',open);launcher.setAttribute('aria-expanded',String(open));if(open)input.focus();}
+  launcher.addEventListener('click',()=>setOpen(!panel.classList.contains('open')));
+  close.addEventListener('click',()=>setOpen(false));
+  function addBubble(text,who){const el=document.createElement('div');el.className='sas-chat-bubble '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;}
+  function answer(q){
+    const t=q.toLowerCase();
+    if(/register|registration|join|membership fee|fee/.test(t))return 'To join Share A Smile Charity Club, open the Membership Registration section on this website and complete the application. The published registration fee is KSh 100. Follow the payment instructions shown on the registration page and submit accurate details. Your application is subject to verification by the club.';
+    if(/verify|verification|member status|approved/.test(t))return 'Use the Membership Verification section on this website and follow the instructions there. Verification is available for submitted membership records; if your details are not found, contact the Chairperson through WhatsApp.';
+    if(/activity|outreach|event|visit|calendar|when/.test(t))return 'The club shares activity dates and outreach venue announcements through its official communication channels and website. Check the Activities or Announcements section for the latest confirmed information.';
+    if(/about|what does|mission|purpose|club/.test(t))return 'Share A Smile Charity Club is a Laikipia University student club focused on compassion, community service and positive change through outreach and support for the community.';
+    if(/chairperson|contact|phone|whatsapp|help|human|person/.test(t))return 'You can contact the club through its official WhatsApp number. Tap “Continue on WhatsApp” below and your message will open for you to send.';
+    if(/executive|office|leader/.test(t))return 'The Executive Portal is reserved for authorised club executives. Use the Executive Portal option on the website to access your assigned office.';
+    return 'Thanks for your question. I do not have a confirmed answer for that yet. Please continue on WhatsApp and the club team can assist you directly.';
+  }
+  function send(q){
+    const text=String(q||'').trim();if(!text)return;
+    addBubble(text,'user');
+    const reply=answer(text);
+    window.setTimeout(()=>addBubble(reply,'bot'),180);
+    wa.href='https://wa.me/'+waNumber+'?text='+encodeURIComponent('Hello Share A Smile Charity Club. I need assistance with: '+text);
+    input.value='';
+  }
+  form.addEventListener('submit',e=>{e.preventDefault();send(input.value);});
+  document.getElementById('sas-chat-quick')?.addEventListener('click',e=>{
+    const btn=e.target.closest('[data-sas-question]');if(btn)send(btn.getAttribute('data-sas-question'));
+  });
+})();
+</script>
+
+</body></html>`);
       printWindow.document.close();
       if(typeof showToast==='function')showToast('Official branded '+office+' document opened for printing or PDF saving.');
     }
