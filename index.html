@@ -2103,7 +2103,7 @@
     </form>
     <div id="chair-attendance-status-message" role="status" style="font-size:.74rem;color:var(--muted);margin-top:8px;">Attendance records will load with the dashboard.</div>
     <div id="chair-attendance-summary" style="font-size:.75rem;margin-top:8px;"></div>
-  </div><div id="chair-command-impact-data" class="hidden"></div>
+  </div><div style="border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:12px;"><h4 style="font-size:.9rem;color:var(--forest);margin:0 0 7px;">Budget control &amp; spending</h4><div id="chair-command-budgets" style="font-size:.76rem;color:var(--muted);">Loading approved budgets…</div></div><div id="chair-command-impact-data" class="hidden"></div>
 </section>
 <section id="chair-dashboard-audit-card" class="hidden" style="background:#fff;border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin:0 0 16px;box-shadow:var(--shadow-sm);">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -3531,6 +3531,7 @@ function doPost(e) {
         if(activitiesNode)activitiesNode.innerHTML=activities.length?activities.map(a=>'<article style="padding:8px 0;border-top:1px solid var(--border);"><strong style="color:var(--forest);">'+escapeHtml(a.title)+'</strong><div style="font-size:.7rem;color:var(--muted);">'+escapeHtml(new Date(a.starts_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Nairobi'}))+' · '+escapeHtml(a.location||'Location to be confirmed')+'</div><p style="margin:4px 0 0;">'+escapeHtml(a.description||a.category||'Club activity')+'</p></article>').join(''):'<p>No upcoming activities are currently scheduled in the executive calendar.</p>';
         chairCommandMembers=members;
         renderChairMemberDirectory(members);
+        renderChairBudgetOverview(budgets,ledger);
         populateChairAttendanceControls(allActivities,members,attendance);
         const reportCount=reports.length;
         const activityCount=executiveActivities.filter(x=>new Date(x.occurred_at)>=new Date(now.getTime()-30*86400000)).length;
@@ -3542,6 +3543,16 @@ function doPost(e) {
         if(status)status.textContent='Dashboard refresh incomplete: '+(error.message||'Please try again.');
         if(kpis)kpis.innerHTML='<p style="color:#9a3412;font-size:.8rem;">Some live totals could not be loaded. Use Refresh to retry.</p>';
       }
+    }
+    function renderChairBudgetOverview(budgets,ledger){
+      const node=document.getElementById('chair-command-budgets');if(!node)return;
+      if(!budgets.length){node.textContent='No budgets have been entered yet. The Treasurer can create budgets in the Finance section.';return;}
+      const rows=budgets.map(b=>{
+        const actual=ledger.filter(x=>String(x.category||'').toLowerCase()===String(b.category||'').toLowerCase()&&String(x.entry_type||'').toLowerCase()==='expense'&&String(x.transaction_date)>=b.period_start&&String(x.transaction_date)<=b.period_end).reduce((n,x)=>n+Number(x.amount||0),0);
+        const planned=Number(b.planned_amount||0),remaining=planned-actual;
+        return '<tr style="border-top:1px solid var(--border);"><td style="padding:7px 5px;"><strong>'+escapeHtml(b.budget_name)+'</strong><div style="font-size:.68rem;color:var(--muted);">'+escapeHtml(b.category)+' · '+escapeHtml(b.period_start)+' to '+escapeHtml(b.period_end)+'</div></td><td style="padding:7px 5px;text-align:right;">KSh '+planned.toLocaleString('en-KE')+'</td><td style="padding:7px 5px;text-align:right;">KSh '+actual.toLocaleString('en-KE')+'</td><td style="padding:7px 5px;text-align:right;color:'+(remaining<0?'#b45309':'var(--forest)')+';">KSh '+remaining.toLocaleString('en-KE')+'</td></tr>';
+      }).join('');
+      node.innerHTML='<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;min-width:520px;"><thead><tr style="text-align:left;"><th style="padding:6px 5px;">Budget line</th><th style="text-align:right;padding:6px 5px;">Planned</th><th style="text-align:right;padding:6px 5px;">Spent</th><th style="text-align:right;padding:6px 5px;">Remaining</th></tr></thead><tbody>'+rows+'</tbody></table></div><p style="font-size:.67rem;color:var(--muted);margin:7px 0 0;">Spending is matched by exact category and transaction date within each budget period. Check category names for accurate comparisons.</p>';
     }
     let chairCommandActivities=[],chairCommandAttendance=[];
     function populateChairAttendanceControls(activities,members,attendance){
@@ -3575,7 +3586,7 @@ function doPost(e) {
         const response=await fetch(SUPABASE_URL+'/rest/v1/club_activity_attendance?on_conflict=activity_id,member_id',{
           method:'POST',
           headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},
-          body:JSON.stringify({activity_id:activityId,member_id:Number(memberId),attendance_status:status,volunteer_hours:hours,notes,recorded_by:activeExecutiveSession.userId})
+          body:JSON.stringify({activity_id:activityId,member_id:Number(memberId),attendance_status:status,volunteer_hours:hours,notes})
         });
         const result=await response.json().catch(()=>null);
         if(!response.ok)throw new Error(result?.message||result?.details||'Attendance could not be saved.');
