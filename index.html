@@ -2086,7 +2086,11 @@
     <div style="border:1px solid var(--border);border-radius:11px;padding:12px;"><h4 style="font-size:.88rem;color:var(--forest);margin:0 0 8px;">Latest executive reports</h4><div id="chair-command-reports" style="font-size:.78rem;color:var(--muted);">Loading reports…</div></div>
     <div style="border:1px solid var(--border);border-radius:11px;padding:12px;"><h4 style="font-size:.88rem;color:var(--forest);margin:0 0 8px;">Upcoming club activities</h4><div id="chair-command-activities" style="font-size:.78rem;color:var(--muted);">Loading activities…</div></div>
   </div>
-  <div id="chair-command-impact-data" class="hidden"></div>
+  <div style="border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:12px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div><h4 style="font-size:.9rem;color:var(--forest);margin:0 0 3px;">Member Directory &amp; Digital ID Cards</h4><p style="font-size:.72rem;color:var(--muted);margin:0;">Chairperson-only directory. Digital cards are available only for approved members.</p></div><button type="button" class="btn btn-outline-forest" style="padding:7px 10px;" onclick="exportChairMemberDirectory()">Export member list (CSV)</button></div>
+    <input id="chair-member-search" type="search" class="field-input" placeholder="Search name, registration number, student ID or phone…" oninput="filterChairMemberDirectory()" style="margin:10px 0;width:100%;">
+    <div id="chair-member-directory" style="font-size:.78rem;color:var(--muted);">Member directory will load with the dashboard.</div>
+  </div><div id="chair-command-impact-data" class="hidden"></div>
 </section>
 <section id="chair-dashboard-audit-card" class="hidden" style="background:#fff;border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin:0 0 16px;box-shadow:var(--shadow-sm);">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -3479,7 +3483,7 @@ function doPost(e) {
       };
       try{
         const [members,ledger,reports,activities,executiveActivities]=await Promise.all([
-          get('members?select=id,payment_status,chair_approved,treasurer_approved,created_at&limit=2000'),
+          get('members?select=id,registration_no,full_name,student_id,email,phone,payment_status,chair_approved,treasurer_approved,created_at&order=created_at.desc&limit=2000'),
           get('finance_ledger_entries?select=entry_type,category,amount,transaction_date&limit=2000'),
           get('executive_reports?select=id,office,week_start,report,created_at&order=created_at.desc&limit=12'),
           get('executive_calendar_activities?select=id,title,description,category,location,starts_at,ends_at&starts_at=gte.'+encodeURIComponent(new Date().toISOString())+'&order=starts_at.asc&limit=8'),
@@ -3509,6 +3513,8 @@ function doPost(e) {
         if(kpis)kpis.innerHTML=cards.map(([label,value,desc])=>'<article style="background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:12px;"><div style="font-size:.68rem;color:var(--muted);font-weight:800;text-transform:uppercase;">'+escapeHtml(label)+'</div><div style="font-size:1.18rem;font-weight:900;color:var(--forest);margin:4px 0;">'+escapeHtml(String(value))+'</div><div style="font-size:.68rem;color:var(--muted);">'+escapeHtml(desc)+'</div></article>').join('');
         if(reportsNode)reportsNode.innerHTML=reports.length?reports.slice(0,8).map(r=>'<article style="padding:8px 0;border-top:1px solid var(--border);"><strong style="color:var(--forest);">'+escapeHtml(r.office)+'</strong><div style="font-size:.7rem;color:var(--muted);">Week of '+escapeHtml(r.week_start)+' · '+escapeHtml(new Date(r.created_at).toLocaleDateString('en-KE'))+'</div><p style="margin:5px 0 0;white-space:pre-wrap;">'+escapeHtml(String(r.report||'').slice(0,260))+(String(r.report||'').length>260?'…':'')+'</p></article>').join(''):'<p>No executive reports have been submitted yet.</p>';
         if(activitiesNode)activitiesNode.innerHTML=activities.length?activities.map(a=>'<article style="padding:8px 0;border-top:1px solid var(--border);"><strong style="color:var(--forest);">'+escapeHtml(a.title)+'</strong><div style="font-size:.7rem;color:var(--muted);">'+escapeHtml(new Date(a.starts_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Nairobi'}))+' · '+escapeHtml(a.location||'Location to be confirmed')+'</div><p style="margin:4px 0 0;">'+escapeHtml(a.description||a.category||'Club activity')+'</p></article>').join(''):'<p>No upcoming activities are currently scheduled in the executive calendar.</p>';
+        chairCommandMembers=members;
+        renderChairMemberDirectory(members);
         const reportCount=reports.length;
         const activityCount=executiveActivities.filter(x=>new Date(x.occurred_at)>=new Date(now.getTime()-30*86400000)).length;
         const impact={generatedAt:now.toISOString(),members:members.length,approved:approved.length,pending:pending.length,rejected:rejected.length,income,expenses,balance,monthIncome,reportCount,activityCount,upcoming:activities};
@@ -3520,6 +3526,41 @@ function doPost(e) {
         if(kpis)kpis.innerHTML='<p style="color:#9a3412;font-size:.8rem;">Some live totals could not be loaded. Use Refresh to retry.</p>';
       }
     }
+    let chairCommandMembers=[];
+    function renderChairMemberDirectory(rows){
+      const node=document.getElementById('chair-member-directory');if(!node)return;
+      if(!rows.length){node.innerHTML='<p>No member records are available.</p>';return;}
+      node.innerHTML='<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;min-width:650px;"><thead><tr style="text-align:left;border-bottom:1px solid var(--border);"><th style="padding:7px;">Member</th><th style="padding:7px;">Registration</th><th style="padding:7px;">Status</th><th style="padding:7px;">Registered</th><th style="padding:7px;">Digital ID</th></tr></thead><tbody>'+rows.slice(0,300).map(m=>{
+        const approved=String(m.payment_status||'').toLowerCase()==='approved';
+        return '<tr style="border-bottom:1px solid var(--border);"><td style="padding:8px 7px;"><strong>'+escapeHtml(m.full_name)+'</strong><div style="font-size:.68rem;color:var(--muted);">'+escapeHtml(m.email||'')+'</div></td><td style="padding:8px 7px;">'+escapeHtml(m.registration_no||'Pending number')+'</td><td style="padding:8px 7px;">'+escapeHtml(m.payment_status||'Pending')+'</td><td style="padding:8px 7px;">'+escapeHtml(new Date(m.created_at).toLocaleDateString('en-KE'))+'</td><td style="padding:8px 7px;">'+(approved?'<button type="button" class="btn btn-outline-forest" style="padding:5px 8px;font-size:.7rem;" onclick="printChairMemberCard('+Number(m.id)+')">Print card</button>':'<span style="color:var(--muted);">After approval</span>')+'</td></tr>';
+      }).join('')+'</tbody></table></div><p style="font-size:.68rem;color:var(--muted);margin:7px 0 0;">Showing up to 300 most recent records. Search filters the loaded records.</p>';
+    }
+    function filterChairMemberDirectory(){
+      const q=String(document.getElementById('chair-member-search')?.value||'').toLowerCase().trim();
+      renderChairMemberDirectory(chairCommandMembers.filter(m=>[m.full_name,m.registration_no,m.student_id,m.phone,m.email].some(v=>String(v||'').toLowerCase().includes(q))));
+    }
+    function exportChairMemberDirectory(){
+      if(!activeExecutiveSession?.isChairperson){showToast('Chairperson access is required.');return;}
+      const rows=[['Name','Registration number','Student ID','Email','Phone','Payment status','Registered']];
+      chairCommandMembers.forEach(m=>rows.push([m.full_name,m.registration_no,m.student_id,m.email,m.phone,m.payment_status,m.created_at]));
+      const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+      const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='share-a-smile-member-directory.csv';a.click();URL.revokeObjectURL(url);
+      recordExecutiveActivity('Exported member directory',chairCommandMembers.length+' member records');
+    }
+    function printChairMemberCard(id){
+      if(!activeExecutiveSession?.isChairperson){showToast('Chairperson access is required.');return;}
+      const m=chairCommandMembers.find(x=>Number(x.id)===Number(id));
+      if(!m||String(m.payment_status||'').toLowerCase()!=='approved'){showToast('Only approved members can receive a digital ID card.');return;}
+      const reg=m.registration_no||('SCC-MEMBER-'+m.id);
+      const safe=s=>escapeHtml(String(s||''));
+      const w=window.open('','_blank');if(!w){showToast('Allow pop-ups to print the membership card.');return;}
+      w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Share A Smile Membership Card</title><style>body{font-family:Arial,sans-serif;background:#f3f5f8;padding:30px}.card{width:340px;min-height:205px;margin:20px auto;background:#fff;border:2px solid #123B72;border-radius:16px;padding:18px;box-sizing:border-box;color:#123B72;position:relative;overflow:hidden}.head{display:flex;align-items:center;gap:10px;border-bottom:1px solid #d7dfeb;padding-bottom:10px}.head img{width:48px;height:48px;object-fit:contain}.org{font-size:12px;font-weight:bold}.chapter{font-size:9px;color:#555;margin-top:3px}.name{font-size:18px;font-weight:bold;margin:20px 0 8px}.meta{font-size:11px;line-height:1.8}.foot{font-size:9px;border-top:1px solid #d7dfeb;margin-top:12px;padding-top:8px;color:#555}@media print{body{background:#fff;padding:0}.card{break-inside:avoid;page-break-inside:avoid}}</style></head><body><div class="card"><div class="head"><img src="https://share-a-smile-club.github.io/logo%20scc.jpeg"><div><div class="org">SHARE A SMILE CHARITY CLUB</div><div class="chapter">LAIKIPIA UNIVERSITY CHAPTER • MEMBERSHIP CARD</div></div></div><div class="name">'+safe(m.full_name)+'</div><div class="meta"><b>Membership No:</b> '+safe(reg)+'<br><b>Student ID:</b> '+safe(m.student_id)+'<br><b>Status:</b> APPROVED MEMBER</div><div class="foot">Valid while membership remains active. This card confirms club membership; it is not a university identity card.</div></div><p style="text-align:center"><button onclick="window.print()">Print membership card</button></p></body></html>');w.document.close();w.focus();
+      recordExecutiveActivity('Generated member digital ID',reg);
+    }
+    window.filterChairMemberDirectory=filterChairMemberDirectory;
+    window.exportChairMemberDirectory=exportChairMemberDirectory;
+    window.printChairMemberCard=printChairMemberCard;
+
     function printChairImpactReport(){
       if(!activeExecutiveSession?.isChairperson){showToast('Chairperson access is required.');return;}
       const node=document.getElementById('chair-command-impact-data');
