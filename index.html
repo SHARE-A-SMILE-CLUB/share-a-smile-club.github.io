@@ -2073,7 +2073,22 @@
               <div><button id="issue-office-password-btn" type="submit" class="btn btn-forest" style="width:100%;">Generate / Reset Office PIN</button><button id="share-office-pin-whatsapp" type="button" class="btn btn-outline-forest hidden" style="width:100%;margin-top:8px;" onclick="shareLatestOfficePinOnWhatsApp()">Share PIN through WhatsApp</button><button id="share-office-pin-email" type="button" class="btn btn-outline-forest hidden" style="width:100%;margin-top:8px;" onclick="shareLatestOfficePinByEmail()">Open Gmail Draft to Share PIN</button><div id="office-credential-message" role="status" aria-live="polite" style="font-size:.82rem;margin-top:8px;white-space:pre-wrap;"></div></div>
             </form>
           </div>
-          <section id="chair-dashboard-audit-card" class="hidden" style="background:#fff;border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin:0 0 16px;box-shadow:var(--shadow-sm);">
+          <section id="chair-command-centre" style="background:#fff;border:1.5px solid var(--forest-border);border-radius:14px;padding:16px;margin:0 0 16px;box-shadow:var(--shadow-sm);">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+    <div><div style="font-size:.72rem;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;">Share A Smile • Governance overview</div><h3 style="font-size:1.15rem;color:var(--forest);margin:4px 0;">Chairperson Command Centre</h3><p style="font-size:.78rem;color:var(--muted);margin:0;">A live overview of membership, finances, executive reports and upcoming activities.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-outline-forest" style="padding:8px 12px;" onclick="loadChairCommandCentre()">↻ Refresh overview</button><button type="button" class="btn btn-forest" style="padding:8px 12px;" onclick="printChairImpactReport()">Generate Impact Report</button></div>
+  </div>
+  <div id="chair-command-status" role="status" style="font-size:.75rem;color:var(--muted);margin:10px 0;">Loading club overview…</div>
+  <div id="chair-command-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0;">
+    <div style="background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:12px;">Loading membership and finance totals…</div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px;">
+    <div style="border:1px solid var(--border);border-radius:11px;padding:12px;"><h4 style="font-size:.88rem;color:var(--forest);margin:0 0 8px;">Latest executive reports</h4><div id="chair-command-reports" style="font-size:.78rem;color:var(--muted);">Loading reports…</div></div>
+    <div style="border:1px solid var(--border);border-radius:11px;padding:12px;"><h4 style="font-size:.88rem;color:var(--forest);margin:0 0 8px;">Upcoming club activities</h4><div id="chair-command-activities" style="font-size:.78rem;color:var(--muted);">Loading activities…</div></div>
+  </div>
+  <div id="chair-command-impact-data" class="hidden"></div>
+</section>
+<section id="chair-dashboard-audit-card" class="hidden" style="background:#fff;border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin:0 0 16px;box-shadow:var(--shadow-sm);">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
               <div><div style="font-size:.72rem;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;">Chairperson dashboard • Live oversight</div><h4 style="font-size:1rem;color:var(--forest);margin:4px 0;">Executive Attendance &amp; Inactivity Monitor</h4><p style="font-size:.76rem;color:var(--muted);margin:0;">Track last portal visits, offices needing attention, session duration, reminder acknowledgements and recorded work.</p></div>
               <button type="button" class="btn btn-outline-forest" style="padding:8px 12px;" onclick="loadChairExecutiveAudit()">↻ Refresh dashboard</button>
@@ -3448,6 +3463,77 @@ function doPost(e) {
       }finally{if(button)button.disabled=false;}
     }
 
+    async function loadChairCommandCentre() {
+      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return;
+      const status=document.getElementById('chair-command-status');
+      const kpis=document.getElementById('chair-command-kpis');
+      const reportsNode=document.getElementById('chair-command-reports');
+      const activitiesNode=document.getElementById('chair-command-activities');
+      if(status)status.textContent='Refreshing secure club records…';
+      const headers={apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken};
+      const get=async(path)=>{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/'+path,{headers});
+        const data=await response.json().catch(()=>[]);
+        if(!response.ok)throw new Error(data.message||data.details||'A dashboard data source could not be loaded.');
+        return Array.isArray(data)?data:[];
+      };
+      try{
+        const [members,ledger,reports,activities,executiveActivities]=await Promise.all([
+          get('members?select=id,payment_status,chair_approved,treasurer_approved,created_at&limit=2000'),
+          get('finance_ledger_entries?select=entry_type,category,amount,transaction_date&limit=2000'),
+          get('executive_reports?select=id,office,week_start,report,created_at&order=created_at.desc&limit=12'),
+          get('executive_calendar_activities?select=id,title,description,category,location,starts_at,ends_at&starts_at=gte.'+encodeURIComponent(new Date().toISOString())+'&order=starts_at.asc&limit=8'),
+          get('executive_activity_log?select=id,activity,occurred_at&order=occurred_at.desc&limit=500')
+        ]);
+        const norm=x=>String(x||'').toLowerCase();
+        const approved=members.filter(m=>norm(m.payment_status)==='approved');
+        const pending=members.filter(m=>norm(m.payment_status)==='pending');
+        const rejected=members.filter(m=>norm(m.payment_status)==='rejected');
+        const income=ledger.filter(x=>norm(x.entry_type)==='income').reduce((s,x)=>s+Number(x.amount||0),0);
+        const expenses=ledger.filter(x=>norm(x.entry_type)==='expense').reduce((s,x)=>s+Number(x.amount||0),0);
+        const balance=income-expenses;
+        const now=new Date();
+        const monthStart=new Date(now.getFullYear(),now.getMonth(),1).toISOString().slice(0,10);
+        const monthIncome=ledger.filter(x=>norm(x.entry_type)==='income'&&String(x.transaction_date)>=monthStart).reduce((s,x)=>s+Number(x.amount||0),0);
+        const money=n=>'KSh '+Number(n||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
+        const cards=[
+          ['Total registrations',members.length,'All submitted applications'],
+          ['Approved members',approved.length,'Approved membership records'],
+          ['Pending applications',pending.length,'Awaiting a decision'],
+          ['Rejected applications',rejected.length,'Not included in approved totals'],
+          ['Total income',money(income),'Recorded ledger income'],
+          ['Total expenditure',money(expenses),'Recorded ledger expenses'],
+          ['Current balance',money(balance),'Income less recorded expenditure'],
+          ['Income this month',money(monthIncome),'From the first day of this month']
+        ];
+        if(kpis)kpis.innerHTML=cards.map(([label,value,desc])=>'<article style="background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:12px;"><div style="font-size:.68rem;color:var(--muted);font-weight:800;text-transform:uppercase;">'+escapeHtml(label)+'</div><div style="font-size:1.18rem;font-weight:900;color:var(--forest);margin:4px 0;">'+escapeHtml(String(value))+'</div><div style="font-size:.68rem;color:var(--muted);">'+escapeHtml(desc)+'</div></article>').join('');
+        if(reportsNode)reportsNode.innerHTML=reports.length?reports.slice(0,8).map(r=>'<article style="padding:8px 0;border-top:1px solid var(--border);"><strong style="color:var(--forest);">'+escapeHtml(r.office)+'</strong><div style="font-size:.7rem;color:var(--muted);">Week of '+escapeHtml(r.week_start)+' · '+escapeHtml(new Date(r.created_at).toLocaleDateString('en-KE'))+'</div><p style="margin:5px 0 0;white-space:pre-wrap;">'+escapeHtml(String(r.report||'').slice(0,260))+(String(r.report||'').length>260?'…':'')+'</p></article>').join(''):'<p>No executive reports have been submitted yet.</p>';
+        if(activitiesNode)activitiesNode.innerHTML=activities.length?activities.map(a=>'<article style="padding:8px 0;border-top:1px solid var(--border);"><strong style="color:var(--forest);">'+escapeHtml(a.title)+'</strong><div style="font-size:.7rem;color:var(--muted);">'+escapeHtml(new Date(a.starts_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Nairobi'}))+' · '+escapeHtml(a.location||'Location to be confirmed')+'</div><p style="margin:4px 0 0;">'+escapeHtml(a.description||a.category||'Club activity')+'</p></article>').join(''):'<p>No upcoming activities are currently scheduled in the executive calendar.</p>';
+        const reportCount=reports.length;
+        const activityCount=executiveActivities.filter(x=>new Date(x.occurred_at)>=new Date(now.getTime()-30*86400000)).length;
+        const impact={generatedAt:now.toISOString(),members:members.length,approved:approved.length,pending:pending.length,rejected:rejected.length,income,expenses,balance,monthIncome,reportCount,activityCount,upcoming:activities};
+        const dataNode=document.getElementById('chair-command-impact-data');
+        if(dataNode)dataNode.textContent=JSON.stringify(impact);
+        if(status)status.textContent='Updated '+now.toLocaleString('en-KE',{timeZone:'Africa/Nairobi'})+' (EAT). Totals reflect records currently accessible to the Chairperson.';
+      }catch(error){
+        if(status)status.textContent='Dashboard refresh incomplete: '+(error.message||'Please try again.');
+        if(kpis)kpis.innerHTML='<p style="color:#9a3412;font-size:.8rem;">Some live totals could not be loaded. Use Refresh to retry.</p>';
+      }
+    }
+    function printChairImpactReport(){
+      if(!activeExecutiveSession?.isChairperson){showToast('Chairperson access is required.');return;}
+      const node=document.getElementById('chair-command-impact-data');
+      let d={};try{d=JSON.parse(node?.textContent||'{}');}catch(e){}
+      if(!d.generatedAt){showToast('Refresh the command centre before generating the report.');return;}
+      const money=n=>'KSh '+Number(n||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
+      const date=new Date(d.generatedAt).toLocaleString('en-KE',{timeZone:'Africa/Nairobi'});
+      const html='<!doctype html><html><head><meta charset="utf-8"><title>Share A Smile • Club Impact Report</title><style>body{font:14px Arial,sans-serif;color:#172b24;margin:36px}header{text-align:center;border-bottom:3px solid #123B72;padding-bottom:16px}img{width:90px;height:90px;object-fit:contain}h1{color:#123B72;margin:8px 0}h2{color:#123B72;font-size:17px;margin-top:26px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.item{border:1px solid #ddd;border-radius:8px;padding:12px}.label{color:#555;font-size:11px;text-transform:uppercase}.value{font-size:19px;font-weight:bold;margin-top:5px}footer{margin-top:36px;border-top:1px solid #ddd;padding-top:12px;color:#666;font-size:11px}@media print{button{display:none}}</style></head><body><header><img src="https://share-a-smile-club.github.io/logo%20scc.jpeg"><h1>Share A Smile Charity Club</h1><div>Laikipia University Chapter • Club Impact Summary</div></header><p><strong>Generated:</strong> '+escapeHtml(date)+' EAT</p><h2>Membership</h2><div class="grid">'+[['Total registrations',d.members],['Approved members',d.approved],['Pending applications',d.pending],['Rejected applications',d.rejected]].map(x=>'<div class="item"><div class="label">'+escapeHtml(x[0])+'</div><div class="value">'+Number(x[1]||0)+'</div></div>').join('')+'</div><h2>Financial overview</h2><div class="grid">'+[['Recorded income',money(d.income)],['Recorded expenditure',money(d.expenses)],['Current balance',money(d.balance)],['Income this month',money(d.monthIncome)]].map(x=>'<div class="item"><div class="label">'+escapeHtml(x[0])+'</div><div class="value">'+escapeHtml(x[1])+'</div></div>').join('')+'</div><h2>Governance and participation</h2><p>Executive reports submitted (latest records): <strong>'+Number(d.reportCount||0)+'</strong></p><p>Executive activities logged in the last 30 days: <strong>'+Number(d.activityCount||0)+'</strong></p><p>This report summarizes information recorded in the club website at the time of generation. It does not replace source receipts, bank or M-Pesa statements, or signed activity reports.</p><footer>Share A Smile Charity Club • Laikipia University Chapter • Official internal report</footer><script>window.onload=()=>window.print();</script></body></html>';
+      const w=window.open('','_blank');if(!w){showToast('Allow pop-ups to generate the printable report.');return;}w.document.open();w.document.write(html);w.document.close();
+      recordExecutiveActivity('Generated club impact report','Chairperson command centre summary');
+    }
+    window.loadChairCommandCentre=loadChairCommandCentre;
+    window.printChairImpactReport=printChairImpactReport;
+
     async function loadChairExecutiveAudit() {
       if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return;
       const sessionsNode=document.getElementById('chair-executive-sessions');
@@ -3703,7 +3789,7 @@ function doPost(e) {
       renderOfficeResources();
       const chairAuditDashboard=document.getElementById('chair-dashboard-audit-card');
       if(chairAuditDashboard)chairAuditDashboard.classList.toggle('hidden',!officer.isChairperson);
-      if(officer.isChairperson)await loadChairExecutiveAudit();if(officer.isChairperson)await loadChairSmsCentre();
+      if(officer.isChairperson){await loadChairCommandCentre();await loadChairExecutiveAudit();await loadChairSmsCentre();}
       await refreshExecutivePassportStatus();
       applyRoleBasedPortalVisibility();switchPortalTab(executivePassportUploaded ? 'register' : 'resources');loadExecutiveReminders().catch(error=>console.warn('Reminder feed unavailable:',error));document.getElementById('cloud-url-input').value=localStorage.getItem(KEYS.CLOUD_URL)||'';renderAlertsFeed();
       if(executiveAccessToken){await loadSupabaseRegistrations();startChairRegistrationPolling();}else renderPortalMembersTable();
