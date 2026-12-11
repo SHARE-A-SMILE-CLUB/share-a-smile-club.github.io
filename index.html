@@ -1781,7 +1781,7 @@
           </div>
           <div class="step-item">
             <span class="step-num">2</span>
-            <div>Submit your registration form on this page before <strong>31st December 2026</strong> to generate your <code>SAS/2026</code> Digital Membership Pass.</div>
+            <div>Submit your registration form on this page before <strong>31st December 2026</strong> to receive your official club registration number and Digital Membership Pass.</div>
           </div>
           <div class="step-item">
             <span class="step-num">3</span>
@@ -1801,7 +1801,7 @@
         <span class="badge badge-forest">Private Search-Only Lookup</span>
         <h2 class="section-title" style="margin-top: 10px;">Verify Your Club Membership</h2>
         <p class="section-sub">
-          For member privacy, the membership register is never displayed publicly on this page. Enter your <strong>Full Name</strong> (any word order), <strong>Phone Number</strong> (<code>07...</code>, <code>01...</code>, or <code>+254...</code>), <strong>University Reg. No.</strong>, or <strong>Member ID</strong> (<code>SAS/2026/...</code>) to pop up your verified Digital Membership Pass.
+          For member privacy, the membership register is never displayed publicly on this page. Enter your <strong>Full Name</strong> (any word order), <strong>Phone Number</strong> (<code>07...</code>, <code>01...</code>, or <code>+254...</code>), <strong>University Reg. No.</strong>, or <strong>Member ID</strong> (<code>SAS/2026/...</code> or <code>SCC-2026-...</code>) to pop up your verified Digital Membership Pass.
         </p>
 
         <form id="verify-form" class="verify-form-row">
@@ -1809,7 +1809,7 @@
             type="text"
             id="verify-input"
             class="field-input"
-            placeholder="Enter Name, Phone (07... / +254...), Reg. No., or SAS/2026/..."
+            placeholder="Enter Name, Phone (07... / +254...), Reg. No., or SAS/2026/... / SCC-2026-..."
             required
           />
           <button type="submit" class="btn btn-forest" style="white-space: nowrap;">Verify Membership</button>
@@ -2412,7 +2412,7 @@ function doPost(e) {
           <p style="font-size:.82rem;color:var(--muted);margin-bottom:12px;">Enter the registration number issued after submitting your membership registration. Your signed-in email must match the email on that registration.</p>
           <form id="member-claim-form">
             <label class="field-label" for="member-claim-regno">Club registration number</label>
-            <input id="member-claim-regno" class="field-input" type="text" placeholder="e.g. SAS/2026/001" required style="margin-bottom:12px;">
+            <input id="member-claim-regno" class="field-input" type="text" placeholder="e.g. SCC-2026-00025 (or your existing SAS number)" required style="margin-bottom:12px;">
             <button type="submit" class="btn btn-forest">Link My Membership</button>
           </form>
         </div>
@@ -2426,6 +2426,8 @@ function doPost(e) {
             <div><strong>Registration No.</strong><br><span id="member-dash-regno">—</span></div>
             <div><strong>Student ID</strong><br><span id="member-dash-studentid">—</span></div>
             <div><strong>Email</strong><br><span id="member-dash-email">—</span></div>
+            <div><strong>Year of Study</strong><br><span id="member-dash-year">—</span></div>
+            <div><strong>School / Faculty</strong><br><span id="member-dash-faculty">—</span></div>
             <div><strong>Phone</strong><br><span id="member-dash-phone">—</span></div>
             <div><strong>Membership Status</strong><br><span id="member-dash-status">—</span></div>
             <div><strong>Registered On</strong><br><span id="member-dash-date">—</span></div>
@@ -3121,7 +3123,7 @@ function doPost(e) {
     }
     async function loadMyMemberRecord() {
       if(!memberAccessToken||!memberAuthUser)return;
-      const url=`${SUPABASE_URL}/rest/v1/members?select=registration_no,full_name,student_id,email,phone,payment_status,created_at,chair_approved,treasurer_approved&member_user_id=eq.${encodeURIComponent(memberAuthUser.id)}&limit=1`;
+      const url=`${SUPABASE_URL}/rest/v1/members?select=registration_no,full_name,student_id,email,phone,year_of_study,school_faculty,payment_status,created_at,chair_approved,treasurer_approved&member_user_id=eq.${encodeURIComponent(memberAuthUser.id)}&limit=1`;
       const res=await fetch(url,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${memberAccessToken}`}});
       const rows=await res.json().catch(()=>[]);
       if(!res.ok)throw new Error(rows.message||rows.details||'Could not load your membership. Please try again.');
@@ -3152,6 +3154,8 @@ function doPost(e) {
       document.getElementById('member-dash-studentid').textContent=m.student_id||'—';
       document.getElementById('member-dash-email').textContent=m.email||'—';
       document.getElementById('member-dash-phone').textContent=m.phone||'—';
+      document.getElementById('member-dash-year').textContent=m.year_of_study||'—';
+      document.getElementById('member-dash-faculty').textContent=m.school_faculty||'—';
       const status=(m.payment_status||'pending').toLowerCase();
       document.getElementById('member-dash-status').textContent=status==='approved'?'Approved':status==='rejected'?'Rejected':'Pending approval';
       document.getElementById('member-dash-date').textContent=m.created_at?new Date(m.created_at).toLocaleDateString():'—';
