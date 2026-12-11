@@ -2032,6 +2032,26 @@
             <div id="chair-executive-sessions"><p style="font-size:.8rem;color:var(--muted);">Loading executive attendance…</p></div>
             <h5 style="font-size:.86rem;color:var(--forest);margin:18px 0 8px;">Activities carried out</h5>
             <div id="chair-executive-activity"><p style="font-size:.8rem;color:var(--muted);">Loading activity history…</p></div>
+            <section id="chair-sms-centre" style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div><div style="font-size:.72rem;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;">Official club communications</div><h4 style="font-size:1rem;color:var(--forest);margin:4px 0;">Chairperson SMS Centre</h4><p style="font-size:.76rem;color:var(--muted);margin:0;">Send one announcement to active executives and approved registered members by SMS.</p></div>
+                <button type="button" class="btn btn-outline-forest" style="padding:8px 12px;" onclick="loadChairSmsCentre()">↻ Refresh recipients</button>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:14px 0;">
+                <div style="background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:10px;"><div style="font-size:.68rem;color:var(--muted);font-weight:800;text-transform:uppercase;">Audience</div><div style="font-weight:800;color:var(--forest);font-size:.9rem;">Everyone</div></div>
+                <div style="background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:10px;"><div style="font-size:.68rem;color:var(--muted);font-weight:800;text-transform:uppercase;">Executives</div><div id="chair-sms-executive-count" style="font-weight:800;color:var(--forest);font-size:.9rem;">Loading…</div></div>
+                <div style="background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:10px;"><div style="font-size:.68rem;color:var(--muted);font-weight:800;text-transform:uppercase;">Approved members</div><div id="chair-sms-member-count" style="font-weight:800;color:var(--forest);font-size:.9rem;">Loading…</div></div>
+                <div style="background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:10px;"><div style="font-size:.68rem;color:var(--muted);font-weight:800;text-transform:uppercase;">Unique phone numbers</div><div id="chair-sms-total-count" style="font-weight:800;color:var(--forest);font-size:.9rem;">Loading…</div></div>
+              </div>
+              <label for="chair-sms-message" style="display:block;font-size:.78rem;font-weight:800;color:var(--forest);margin-bottom:6px;">Message to send</label>
+              <textarea id="chair-sms-message" maxlength="1000" rows="4" style="width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:10px;padding:11px;font:inherit;resize:vertical;" oninput="updateChairSmsCharacterCount()">Reminder for registration.</textarea>
+              <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 12px;"><span id="chair-sms-char-count" style="font-size:.72rem;color:var(--muted);">27 / 1000 characters</span><span style="font-size:.72rem;color:var(--muted);">Long messages may cost more than one SMS per recipient.</span></div>
+              <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center;">
+                <button id="chair-sms-send-btn" type="button" class="btn btn-forest" onclick="sendChairSmsBroadcast()">Review &amp; Send SMS</button>
+                <span id="chair-sms-status" role="status" aria-live="polite" style="font-size:.78rem;color:var(--muted);">Loading recipient list…</span>
+              </div>
+              <div style="margin-top:18px;"><h5 style="font-size:.86rem;color:var(--forest);margin:0 0 8px;">Recent SMS broadcasts</h5><div id="chair-sms-history" style="font-size:.78rem;color:var(--muted);">Loading SMS history…</div></div>
+            </section>
           </section>
 
           <div class="portal-tabs">
@@ -3286,6 +3306,98 @@ function doPost(e) {
         });
       }catch(error){}
     }
+
+    let chairSmsRecipients = [];
+    let chairSmsRecipientBreakdown = { executives: 0, members: 0 };
+    function chairSmsEscape(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+    function updateChairSmsCharacterCount() {
+      const message=document.getElementById('chair-sms-message');
+      const count=document.getElementById('chair-sms-char-count');
+      if(count&&message)count.textContent=message.value.length+' / 1000 characters';
+    }
+    async function loadChairSmsCentre() {
+      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return;
+      const status=document.getElementById('chair-sms-status');
+      if(status)status.textContent='Loading approved members and executive contacts…';
+      try {
+        const memberUrl=`${SUPABASE_URL}/rest/v1/members?select=full_name,phone&chair_approved=eq.true&payment_status=eq.approved&order=full_name.asc`;
+        const response=await fetch(memberUrl,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`}});
+        const members=await response.json().catch(()=>[]);
+        if(!response.ok)throw new Error(members.message||members.details||'Could not load approved member contacts.');
+        const byPhone=new Map();
+        let executiveCount=0,memberCount=0;
+        (EXECUTIVE_OFFICERS||[]).filter(o=>!o.isChairperson).forEach(o=>{
+          const phone=normalizeKenyanPhone(o.phone);
+          if(phone.length===10&&!byPhone.has(phone)){byPhone.set(phone,{name:o.name||o.position,phone});executiveCount++;}
+        });
+        (Array.isArray(members)?members:[]).forEach(m=>{
+          const phone=normalizeKenyanPhone(m.phone);
+          if(phone.length===10&&!byPhone.has(phone)){byPhone.set(phone,{name:m.full_name||'Club member',phone});memberCount++;}
+        });
+        chairSmsRecipients=Array.from(byPhone.values()).map(r=>({name:r.name,phone:r.phone}));
+        chairSmsRecipientBreakdown={executives:executiveCount,members:memberCount};
+        const e=document.getElementById('chair-sms-executive-count');
+        const m=document.getElementById('chair-sms-member-count');
+        const t=document.getElementById('chair-sms-total-count');
+        if(e)e.textContent=String(executiveCount);
+        if(m)m.textContent=String(memberCount);
+        if(t)t.textContent=String(chairSmsRecipients.length);
+        if(status)status.textContent=chairSmsRecipients.length?chairSmsRecipients.length+' unique mobile numbers ready. Duplicate numbers are counted once.':'No valid mobile numbers found.';
+        updateChairSmsCharacterCount();
+        await loadChairSmsHistory();
+      } catch(error) {
+        if(status)status.textContent=error.message||'Could not load SMS recipients.';
+        const history=document.getElementById('chair-sms-history');
+        if(history)history.textContent='SMS recipient loading failed.';
+      }
+    }
+    async function loadChairSmsHistory() {
+      const node=document.getElementById('chair-sms-history');
+      if(!node||!executiveAccessToken)return;
+      try{
+        const res=await fetch(`${SUPABASE_URL}/functions/v1/chairperson-sms-broadcast`,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`}});
+        const data=await res.json().catch(()=>({}));
+        if(!res.ok)throw new Error(data.error||'Could not load SMS history.');
+        const rows=Array.isArray(data.broadcasts)?data.broadcasts:[];
+        if(!rows.length){node.innerHTML='<p style="color:var(--muted);">No SMS broadcasts have been sent yet.</p>';return;}
+        node.innerHTML=rows.map(row=>{
+          const date=new Date(row.created_at).toLocaleString('en-KE',{timeZone:'Africa/Nairobi'});
+          return `<div style="border:1px solid var(--border);border-radius:9px;padding:9px;margin:7px 0;"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong style="color:var(--forest);">${chairSmsEscape(row.status.toUpperCase())}</strong><span>${chairSmsEscape(date)}</span></div><div style="margin:5px 0;color:var(--text);white-space:pre-wrap;">${chairSmsEscape(row.message)}</div><div style="font-size:.72rem;color:var(--muted);">${Number(row.sent_count)||0} sent · ${Number(row.failed_count)||0} failed · ${Number(row.recipient_count)||0} recipients</div></div>`;
+        }).join('');
+      }catch(error){node.textContent=error.message||'SMS history is unavailable.';}
+    }
+    async function sendChairSmsBroadcast() {
+      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken){showToast('Only the Chairperson can send club-wide SMS.');return;}
+      const messageNode=document.getElementById('chair-sms-message');
+      const status=document.getElementById('chair-sms-status');
+      const button=document.getElementById('chair-sms-send-btn');
+      const message=String(messageNode?.value||'').trim();
+      if(!message){if(status)status.textContent='Write a message before sending.';return;}
+      if(!chairSmsRecipients.length){if(status)status.textContent='Refresh recipients before sending.';return;}
+      const confirmed=window.confirm('FINAL CONFIRMATION\n\nSend this SMS to ALL '+chairSmsRecipients.length+' unique mobile numbers (executives and approved members)?\n\nMessage:\n'+message+'\n\nSMS charges may apply. Continue?');
+      if(!confirmed)return;
+      if(button)button.disabled=true;
+      if(status)status.textContent='Submitting SMS broadcast to the gateway…';
+      try{
+        const response=await fetch(`${SUPABASE_URL}/functions/v1/chairperson-sms-broadcast`,{
+          method:'POST',
+          headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`},
+          body:JSON.stringify({audience:'everyone',message,recipients:chairSmsRecipients})
+        });
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.error||result.provider_message||'SMS broadcast could not be sent.');
+        if(status)status.textContent='Broadcast completed: '+result.sent_count+' sent, '+result.failed_count+' failed.';
+        showToast('SMS broadcast processed: '+result.sent_count+' sent.');
+        await loadChairSmsHistory();
+        recordExecutiveActivity('SMS broadcast sent',result.sent_count+' sent; '+result.failed_count+' failed; audience everyone').catch(()=>{});
+      }catch(error){
+        if(status)status.textContent=error.message||'SMS gateway error.';
+        showToast(error.message||'SMS broadcast failed.');
+      }finally{if(button)button.disabled=false;}
+    }
+
     async function loadChairExecutiveAudit() {
       if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return;
       const sessionsNode=document.getElementById('chair-executive-sessions');
@@ -3541,7 +3653,7 @@ function doPost(e) {
       renderOfficeResources();
       const chairAuditDashboard=document.getElementById('chair-dashboard-audit-card');
       if(chairAuditDashboard)chairAuditDashboard.classList.toggle('hidden',!officer.isChairperson);
-      if(officer.isChairperson)await loadChairExecutiveAudit();
+      if(officer.isChairperson)await loadChairExecutiveAudit();if(officer.isChairperson)await loadChairSmsCentre();
       await refreshExecutivePassportStatus();
       applyRoleBasedPortalVisibility();switchPortalTab(executivePassportUploaded ? 'register' : 'resources');loadExecutiveReminders().catch(error=>console.warn('Reminder feed unavailable:',error));document.getElementById('cloud-url-input').value=localStorage.getItem(KEYS.CLOUD_URL)||'';renderAlertsFeed();
       if(executiveAccessToken){await loadSupabaseRegistrations();startChairRegistrationPolling();}else renderPortalMembersTable();
