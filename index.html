@@ -2090,6 +2090,19 @@
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div><h4 style="font-size:.9rem;color:var(--forest);margin:0 0 3px;">Member Directory &amp; Digital ID Cards</h4><p style="font-size:.72rem;color:var(--muted);margin:0;">Chairperson-only directory. Digital cards are available only for approved members.</p></div><button type="button" class="btn btn-outline-forest" style="padding:7px 10px;" onclick="exportChairMemberDirectory()">Export member list (CSV)</button></div>
     <input id="chair-member-search" type="search" class="field-input" placeholder="Search name, registration number, student ID or phone…" oninput="filterChairMemberDirectory()" style="margin:10px 0;width:100%;">
     <div id="chair-member-directory" style="font-size:.78rem;color:var(--muted);">Member directory will load with the dashboard.</div>
+  </div><div style="border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:12px;">
+    <h4 style="font-size:.9rem;color:var(--forest);margin:0 0 4px;">Outreach &amp; Volunteer Attendance</h4>
+    <p style="font-size:.72rem;color:var(--muted);margin:0 0 10px;">Record member participation and volunteer hours against a scheduled club activity.</p>
+    <form id="chair-attendance-form" onsubmit="saveChairActivityAttendance(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;">
+      <div><label class="field-label" for="chair-attendance-activity">Club activity</label><select id="chair-attendance-activity" class="field-select" required><option value="">Choose activity</option></select></div>
+      <div><label class="field-label" for="chair-attendance-member">Approved member</label><select id="chair-attendance-member" class="field-select" required><option value="">Choose member</option></select></div>
+      <div><label class="field-label" for="chair-attendance-status">Attendance</label><select id="chair-attendance-status" class="field-select"><option value="present">Present</option><option value="absent">Absent</option><option value="excused">Excused</option></select></div>
+      <div><label class="field-label" for="chair-attendance-hours">Volunteer hours</label><input id="chair-attendance-hours" class="field-input" type="number" min="0" max="24" step=".25" value="0"></div>
+      <div style="grid-column:1/-1;"><label class="field-label" for="chair-attendance-notes">Notes (optional)</label><input id="chair-attendance-notes" class="field-input" maxlength="500" placeholder="Role performed or brief attendance note"></div>
+      <div><button type="submit" class="btn btn-forest" style="width:100%;">Save attendance record</button></div>
+    </form>
+    <div id="chair-attendance-status-message" role="status" style="font-size:.74rem;color:var(--muted);margin-top:8px;">Attendance records will load with the dashboard.</div>
+    <div id="chair-attendance-summary" style="font-size:.75rem;margin-top:8px;"></div>
   </div><div id="chair-command-impact-data" class="hidden"></div>
 </section>
 <section id="chair-dashboard-audit-card" class="hidden" style="background:#fff;border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin:0 0 16px;box-shadow:var(--shadow-sm);">
@@ -3482,12 +3495,15 @@ function doPost(e) {
         return Array.isArray(data)?data:[];
       };
       try{
-        const [members,ledger,reports,activities,executiveActivities]=await Promise.all([
+        const [members,ledger,reports,activities,executiveActivities,budgets,allActivities,attendance]=await Promise.all([
           get('members?select=id,registration_no,full_name,student_id,email,phone,payment_status,chair_approved,treasurer_approved,created_at&order=created_at.desc&limit=2000'),
           get('finance_ledger_entries?select=entry_type,category,amount,transaction_date&limit=2000'),
           get('executive_reports?select=id,office,week_start,report,created_at&order=created_at.desc&limit=12'),
           get('executive_calendar_activities?select=id,title,description,category,location,starts_at,ends_at&starts_at=gte.'+encodeURIComponent(new Date().toISOString())+'&order=starts_at.asc&limit=8'),
-          get('executive_activity_log?select=id,activity,occurred_at&order=occurred_at.desc&limit=500')
+          get('executive_activity_log?select=id,activity,occurred_at&order=occurred_at.desc&limit=500'),
+          get('finance_budgets?select=id,budget_name,category,period_start,period_end,planned_amount,notes&order=period_start.desc&limit=100'),
+          get('executive_calendar_activities?select=id,title,description,category,location,starts_at,ends_at&order=starts_at.desc&limit=100'),
+          get('club_activity_attendance?select=id,activity_id,member_id,attendance_status,volunteer_hours,notes,created_at&limit=3000')
         ]);
         const norm=x=>String(x||'').toLowerCase();
         const approved=members.filter(m=>norm(m.payment_status)==='approved');
@@ -3515,6 +3531,7 @@ function doPost(e) {
         if(activitiesNode)activitiesNode.innerHTML=activities.length?activities.map(a=>'<article style="padding:8px 0;border-top:1px solid var(--border);"><strong style="color:var(--forest);">'+escapeHtml(a.title)+'</strong><div style="font-size:.7rem;color:var(--muted);">'+escapeHtml(new Date(a.starts_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Nairobi'}))+' · '+escapeHtml(a.location||'Location to be confirmed')+'</div><p style="margin:4px 0 0;">'+escapeHtml(a.description||a.category||'Club activity')+'</p></article>').join(''):'<p>No upcoming activities are currently scheduled in the executive calendar.</p>';
         chairCommandMembers=members;
         renderChairMemberDirectory(members);
+        populateChairAttendanceControls(allActivities,members,attendance);
         const reportCount=reports.length;
         const activityCount=executiveActivities.filter(x=>new Date(x.occurred_at)>=new Date(now.getTime()-30*86400000)).length;
         const impact={generatedAt:now.toISOString(),members:members.length,approved:approved.length,pending:pending.length,rejected:rejected.length,income,expenses,balance,monthIncome,reportCount,activityCount,upcoming:activities};
@@ -3526,6 +3543,51 @@ function doPost(e) {
         if(kpis)kpis.innerHTML='<p style="color:#9a3412;font-size:.8rem;">Some live totals could not be loaded. Use Refresh to retry.</p>';
       }
     }
+    let chairCommandActivities=[],chairCommandAttendance=[];
+    function populateChairAttendanceControls(activities,members,attendance){
+      chairCommandActivities=activities;chairCommandAttendance=attendance;
+      const activity=document.getElementById('chair-attendance-activity');
+      const member=document.getElementById('chair-attendance-member');
+      if(activity)activity.innerHTML='<option value="">Choose activity</option>'+activities.map(a=>'<option value="'+a.id+'">'+escapeHtml(a.title)+' — '+escapeHtml(new Date(a.starts_at).toLocaleDateString('en-KE'))+'</option>').join('');
+      const approved=members.filter(m=>String(m.payment_status||'').toLowerCase()==='approved');
+      if(member)member.innerHTML='<option value="">Choose member</option>'+approved.map(m=>'<option value="'+m.id+'">'+escapeHtml(m.full_name)+' ('+escapeHtml(m.registration_no||('ID '+m.id))+')</option>').join('');
+      const summary=document.getElementById('chair-attendance-summary');
+      if(summary){
+        const present=attendance.filter(a=>a.attendance_status==='present').length;
+        const hours=attendance.reduce((n,a)=>n+Number(a.volunteer_hours||0),0);
+        summary.innerHTML='<strong>'+present+'</strong> present records · <strong>'+hours.toFixed(2)+'</strong> volunteer hours recorded across '+attendance.length+' attendance entries.';
+      }
+    }
+    async function saveChairActivityAttendance(event){
+      event.preventDefault();
+      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken){showToast('Chairperson access is required.');return;}
+      const activityId=document.getElementById('chair-attendance-activity')?.value;
+      const memberId=document.getElementById('chair-attendance-member')?.value;
+      const status=document.getElementById('chair-attendance-status')?.value||'present';
+      const hours=Number(document.getElementById('chair-attendance-hours')?.value||0);
+      const notes=String(document.getElementById('chair-attendance-notes')?.value||'').trim();
+      const message=document.getElementById('chair-attendance-status-message');
+      if(!activityId||!memberId){if(message)message.textContent='Choose both an activity and an approved member.';return;}
+      if(!Number.isFinite(hours)||hours<0||hours>24){if(message)message.textContent='Volunteer hours must be between 0 and 24.';return;}
+      if(status!=='present'&&hours>0){if(message)message.textContent='Volunteer hours can only be recorded for a present member.';return;}
+      if(message)message.textContent='Saving attendance record…';
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/club_activity_attendance?on_conflict=activity_id,member_id',{
+          method:'POST',
+          headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},
+          body:JSON.stringify({activity_id:activityId,member_id:Number(memberId),attendance_status:status,volunteer_hours:hours,notes,recorded_by:activeExecutiveSession.userId})
+        });
+        const result=await response.json().catch(()=>null);
+        if(!response.ok)throw new Error(result?.message||result?.details||'Attendance could not be saved.');
+        if(message)message.textContent='Attendance record saved. You can update the same member/activity later without creating a duplicate.';
+        document.getElementById('chair-attendance-hours').value='0';
+        document.getElementById('chair-attendance-notes').value='';
+        await loadChairCommandCentre();
+        recordExecutiveActivity('Recorded activity attendance','Activity '+activityId+'; member '+memberId+'; '+status+'; '+hours+' volunteer hours').catch(()=>{});
+      }catch(error){if(message)message.textContent=error.message||'Could not save attendance.';}
+    }
+    window.saveChairActivityAttendance=saveChairActivityAttendance;
+
     let chairCommandMembers=[];
     function renderChairMemberDirectory(rows){
       const node=document.getElementById('chair-member-directory');if(!node)return;
