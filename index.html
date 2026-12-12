@@ -4916,6 +4916,26 @@ function doPost(e) {
         </section>`;
       const chairAuditCard = activeExecutiveSession.isChairperson ? `
         ` : '';
+      const contentCalendarCard = activeExecutiveSession ? `
+        <section id="club-content-calendar" style="background:#fff;border:1.5px solid var(--gold-border);border-radius:15px;padding:16px;margin:0 0 14px;box-shadow:var(--shadow-sm);">
+          <div style="font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:900;">Publicity &amp; communications</div>
+          <h3 style="font-size:1.05rem;color:var(--forest);margin:5px 0;">Content Calendar &amp; Publication Review</h3>
+          <p style="font-size:.78rem;color:var(--muted);margin:0 0 12px;">The Publicity Officer prepares content. The Chairperson reviews it before publication. Website updates can be published here; WhatsApp and social posts must still be posted manually on their respective channels.</p>
+          ${['Chairperson','Publicity Officer'].includes(activeExecutiveSession.position) ? `
+          <form id="club-content-submit-form" onsubmit="submitClubContentDraft(event)" style="display:grid;gap:8px;margin-bottom:14px;">
+            <input id="club-content-title" class="field-input" maxlength="140" required placeholder="Content title / campaign">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
+              <select id="club-content-channel" class="field-select"><option>Website</option><option>WhatsApp</option><option>Instagram</option><option>Facebook</option><option>Campus noticeboard</option></select>
+              <select id="club-content-type" class="field-select"><option>Announcement</option><option>Activity update</option><option>Campaign</option><option>Reminder</option></select>
+              <input id="club-content-date" class="field-input" type="date" aria-label="Planned publication date">
+            </div>
+            <textarea id="club-content-body" class="field-input" rows="4" maxlength="4000" required placeholder="Draft the message or announcement. Check names, dates and approvals before submitting."></textarea>
+            <div id="club-content-submit-status" role="status" style="font-size:.78rem;"></div>
+            <button class="btn btn-forest" type="submit">Submit for Chairperson review</button>
+          </form>` : ''}
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h4 style="font-size:.88rem;color:var(--forest);margin:0;">Drafts &amp; scheduled content</h4><button type="button" class="btn btn-outline-forest" style="padding:6px 9px;font-size:.72rem;" onclick="loadClubContentCalendar()">Refresh calendar</button></div>
+          <div id="club-content-items" style="margin-top:8px;" aria-live="polite">Loading communications calendar…</div>
+        </section>` : '';
       const outreachProjectCard = activeExecutiveSession ? `
         <section id="club-project-centre" style="background:#fff;border:2px solid var(--forest);border-radius:16px;padding:17px;margin-bottom:16px;box-shadow:var(--shadow-sm);scroll-margin-top:18px;">
           <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:6px;"><span style="font-size:1.3rem;">🗂️</span><span style="font-size:.7rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);">Executive workspace</span></div>
