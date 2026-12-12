@@ -1781,7 +1781,8 @@
       </div>
       <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:28px;">
         <a href="#register" class="btn btn-forest">Become a Member</a>
-        <a href="https://wa.me/254769529801" target="_blank" rel="noopener" class="btn btn-outline-forest">Contact the Club</a>
+        <a href="https://wa.me/254769529801" target="_blank" rel="noopener" class="btn btn-outline-forest">WhatsApp the Club</a>
+        <a href="mailto:shareasmilecharityclublu@gmail.com" class="btn btn-outline-gold">Email the Club</a>
       </div>
     </div>
   </section>
@@ -2063,6 +2064,7 @@
 
       <div class="footer-bottom">
         <span>Kindness • Hope • Unity • Compassion • Service</span>
+        <span>Official email: <a href="mailto:shareasmilecharityclublu@gmail.com">shareasmilecharityclublu@gmail.com</a></span>
         <span>Treasurer M-Pesa: Lewis Ogachi (0758712751)</span>
       </div>
     </div>
@@ -4536,9 +4538,6 @@ function doPost(e) {
         });
         const rows=await response.json().catch(()=>[]);
         if(!response.ok)throw new Error(rows.message||rows.details||rows.hint||'Could not load office tasks.');
-        const projectHost=document.getElementById('outreach-project-task-list');
-        const projectRows=rows.filter(task=>/february|outreach|ol.?kalou|special.needs|school visit/i.test((task.title||'')+' '+(task.description||'')));
-        if(projectHost) projectHost.innerHTML=projectRows.length?projectRows.map(task=>'<article style="border:1px solid var(--border);border-radius:9px;padding:9px;background:var(--cream);"><div style="display:flex;justify-content:space-between;gap:7px;flex-wrap:wrap;"><strong style="font-size:.8rem;color:var(--forest);">'+escapeHtml(task.assigned_office)+' — '+escapeHtml(task.title)+'</strong><span style="font-size:.68rem;font-weight:800;">'+escapeHtml(task.status.replace('_',' '))+'</span></div><div style="font-size:.7rem;color:var(--muted);margin-top:3px;">Due: '+escapeHtml(task.due_date||'Not set')+' · '+escapeHtml(task.priority)+' priority</div></article>').join(''):'<p style="font-size:.78rem;color:var(--muted);">No matching outreach duties are visible yet. The Chairperson can assign them in the duty tracker below.</p>';
         if(!rows.length){host.innerHTML='<p style="font-size:.82rem;color:var(--muted);">No tasks have been assigned yet.</p>';return;}
         const today=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Nairobi'});
         const statusLabel={pending:'Not started',in_progress:'In progress',completed:'Completed'};
