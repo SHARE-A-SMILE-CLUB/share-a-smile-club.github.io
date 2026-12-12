@@ -3309,8 +3309,13 @@ function doPost(e) {
         let message = responseText;
         try {
           const parsed = JSON.parse(responseText);
-          if (parsed.code === '23505' || String(parsed.message || '').includes('members_student_id_normalized_uidx')) {
+          const constraintText = String(parsed.message || '')+' '+String(parsed.details || '');
+          if (constraintText.includes('members_student_id_normalized')) {
             message = 'This university registration number is already registered. Please contact the Chairperson if you believe this is an error.';
+          } else if (parsed.code === '23505' && constraintText.includes('members_mpesa_code')) {
+            message = 'This M-Pesa transaction code has already been used. Check the code or contact the Treasurer.';
+          } else if (parsed.code === '23505') {
+            message = 'Some registration details already exist in the club register. Check your university registration number and M-Pesa code, or contact the club office.';
           } else {
             message = parsed.message || parsed.details || parsed.hint || responseText;
           }
