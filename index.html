@@ -4817,7 +4817,7 @@ function doPost(e) {
             </form>
           </div>
           <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h4 style="font-size:.92rem;color:var(--forest);margin:0;">${activeExecutiveSession.isChairperson?'All office updates &amp; adjustment requests':'My office project updates'}</h4><button type="button" class="btn btn-outline-forest" style="padding:7px 10px;font-size:.75rem;" onclick="loadOutreachProjectUpdates()">Refresh updates</button></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h4 style="font-size:.92rem;color:var(--forest);margin:0;">${activeExecutiveSession.isChairperson?'All office updates &amp; adjustment requests':'Shared office updates &amp; adjustment requests'}</h4><button type="button" class="btn btn-outline-forest" style="padding:7px 10px;font-size:.75rem;" onclick="loadOutreachProjectUpdates()">Refresh updates</button></div>
             <div id="outreach-project-updates" style="margin-top:8px;" aria-live="polite">Loading project updates…</div>
           </div>
         </section>` : '';
