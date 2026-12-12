@@ -2244,6 +2244,7 @@
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px;">
     <div style="border:1px solid var(--border);border-radius:11px;padding:12px;"><h4 style="font-size:.88rem;color:var(--forest);margin:0 0 8px;">Latest executive reports</h4><div id="chair-command-reports" style="font-size:.78rem;color:var(--muted);">Loading reports…</div></div>
     <div style="border:1px solid var(--border);border-radius:11px;padding:12px;"><h4 style="font-size:.88rem;color:var(--forest);margin:0 0 8px;">Upcoming club activities</h4><div id="chair-command-activities" style="font-size:.78rem;color:var(--muted);">Loading activities…</div></div>
+    <div style="border:1px solid var(--border);border-radius:11px;padding:12px;"><h4 style="font-size:.88rem;color:var(--forest);margin:0 0 8px;">Pending project &amp; content reviews</h4><div id="chair-command-approvals" style="font-size:.78rem;color:var(--muted);">Loading pending reviews…</div></div>
   </div>
   <details style="border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:10px;"><summary style="cursor:pointer;font-weight:800;color:var(--forest);font-size:.86rem;">Member directory &amp; digital ID cards</summary><div style="padding-top:10px;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div><h4 style="font-size:.9rem;color:var(--forest);margin:0 0 3px;">Member Directory &amp; Digital ID Cards</h4><p style="font-size:.72rem;color:var(--muted);margin:0;">Chairperson-only directory. Digital cards are available only for approved members.</p></div><button type="button" class="btn btn-outline-forest" style="padding:7px 10px;" onclick="exportChairMemberDirectory()">Export member list (CSV)</button></div>
@@ -3661,7 +3662,7 @@ function doPost(e) {
         return Array.isArray(data)?data:[];
       };
       try{
-        const [members,ledger,reports,activities,executiveActivities,budgets,allActivities,attendance]=await Promise.all([
+        const [members,ledger,reports,activities,executiveActivities,budgets,allActivities,attendance,projects,contentItems]=await Promise.all([
           get('members?select=id,registration_no,full_name,student_id,email,phone,payment_status,chair_approved,treasurer_approved,created_at&order=created_at.desc&limit=2000'),
           get('finance_ledger_entries?select=entry_type,category,amount,transaction_date&limit=2000'),
           get('executive_reports?select=id,office,week_start,report,created_at&order=created_at.desc&limit=12'),
@@ -3669,7 +3670,9 @@ function doPost(e) {
           get('executive_activity_log?select=id,activity,occurred_at&order=occurred_at.desc&limit=500'),
           get('finance_budgets?select=id,budget_name,category,period_start,period_end,planned_amount,notes&order=period_start.desc&limit=100'),
           get('executive_calendar_activities?select=id,title,description,category,location,starts_at,ends_at&order=starts_at.desc&limit=100'),
-          get('club_activity_attendance?select=id,activity_id,member_id,attendance_status,volunteer_hours,notes,created_at&limit=3000')
+          get('club_activity_attendance?select=id,activity_id,member_id,attendance_status,volunteer_hours,notes,created_at&limit=3000'),
+          get('club_projects?select=id,title,status,created_at&status=in.(proposed,under_review)&order=created_at.desc&limit=20'),
+          get('club_content_items?select=id,title,channel,status,scheduled_for,created_at&status=eq.submitted&order=created_at.desc&limit=20')
         ]);
         const norm=x=>String(x||'').toLowerCase();
         const approved=members.filter(m=>norm(m.payment_status)==='approved'&&m.chair_approved===true&&m.treasurer_approved===true);
@@ -3684,9 +3687,11 @@ function doPost(e) {
         const money=n=>'KSh '+Number(n||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
         const cards=[
           ['Total registrations',members.length,'All submitted applications'],
-          ['Approved members',approved.length,'Approved membership records'],
+          ['Approved members',approved.length,'Payment and both approvals confirmed'],
           ['Pending applications',pending.length,'Awaiting a decision'],
           ['Rejected applications',rejected.length,'Not included in approved totals'],
+          ['Project proposals to review',projects.length,'Awaiting Chairperson review'],
+          ['Content drafts to review',contentItems.length,'Awaiting publication review'],
           ['Total income',money(income),'Recorded ledger income'],
           ['Total expenditure',money(expenses),'Recorded ledger expenses'],
           ['Current balance',money(balance),'Income less recorded expenditure'],
@@ -3695,6 +3700,11 @@ function doPost(e) {
         if(kpis)kpis.innerHTML=cards.map(([label,value,desc])=>'<article style="background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:12px;"><div style="font-size:.68rem;color:var(--muted);font-weight:800;text-transform:uppercase;">'+escapeHtml(label)+'</div><div style="font-size:1.18rem;font-weight:900;color:var(--forest);margin:4px 0;">'+escapeHtml(String(value))+'</div><div style="font-size:.68rem;color:var(--muted);">'+escapeHtml(desc)+'</div></article>').join('');
         if(reportsNode)reportsNode.innerHTML=reports.length?reports.slice(0,8).map(r=>'<article style="padding:8px 0;border-top:1px solid var(--border);"><strong style="color:var(--forest);">'+escapeHtml(r.office)+'</strong><div style="font-size:.7rem;color:var(--muted);">Week of '+escapeHtml(r.week_start)+' · '+escapeHtml(new Date(r.created_at).toLocaleDateString('en-KE'))+'</div><p style="margin:5px 0 0;white-space:pre-wrap;">'+escapeHtml(String(r.report||'').slice(0,260))+(String(r.report||'').length>260?'…':'')+'</p></article>').join(''):'<p>No executive reports have been submitted yet.</p>';
         if(activitiesNode)activitiesNode.innerHTML=activities.length?activities.map(a=>'<article style="padding:8px 0;border-top:1px solid var(--border);"><strong style="color:var(--forest);">'+escapeHtml(a.title)+'</strong><div style="font-size:.7rem;color:var(--muted);">'+escapeHtml(new Date(a.starts_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Nairobi'}))+' · '+escapeHtml(a.location||'Location to be confirmed')+'</div><p style="margin:4px 0 0;">'+escapeHtml(a.description||a.category||'Club activity')+'</p></article>').join(''):'<p>No upcoming activities are currently scheduled in the executive calendar.</p>';
+        const approvalNode=document.getElementById('chair-command-approvals');
+        if(approvalNode){
+          const items=[...projects.map(p=>({kind:'Project proposal',title:p.title,status:p.status})),...contentItems.map(x=>({kind:'Content review • '+x.channel,title:x.title,status:x.status}))];
+          approvalNode.innerHTML=items.length?items.map(x=>'<article style="padding:7px 0;border-top:1px solid var(--border);"><strong style="font-size:.78rem;color:var(--forest);">'+escapeHtml(x.title)+'</strong><div style="font-size:.68rem;color:var(--muted);">'+escapeHtml(x.kind)+' · '+escapeHtml(x.status.replace('_',' '))+'</div></article>').join(''):'<p>No project or content items are awaiting review.</p>';
+        }
         chairCommandMembers=members;
         renderChairMemberDirectory(members);
         renderChairBudgetOverview(budgets,ledger);
