@@ -1347,6 +1347,74 @@
     .sas-chat-note{font-size:.66rem;color:#66758a;text-align:center;padding:0 12px 10px}
     @media(max-width:480px){.sas-chat-launcher{right:12px;bottom:12px;padding:12px 15px}.sas-chat-panel{right:12px;bottom:72px;width:calc(100vw - 24px);height:min(570px,calc(100dvh - 90px))}}
 
+
+    /* Public homepage refresh — calmer institutional styling */
+    body {
+      background-color: #f7f8fb !important;
+      background-image: linear-gradient(180deg,#f7f8fb 0%,#ffffff 48%,#f5f7fb 100%) !important;
+      background-attachment: scroll !important;
+    }
+    body::before, body::after { display:none !important; }
+    body { border-top: 5px solid var(--forest) !important; }
+    .festive-tree-scene { display:none !important; }
+    .hero-section {
+      background: linear-gradient(120deg,#f4f7fc 0%,#fff 58%,#fdf8ef 100%) !important;
+      padding-top: 58px !important;
+    }
+    .hero-heading { max-width: 760px; }
+    .logo-showcase-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 360px;
+      display:flex;
+      flex-direction:column;
+      justify-content:flex-end;
+      text-align:left;
+      padding:0 !important;
+      border:0 !important;
+      box-shadow:var(--shadow-lg);
+      background:
+        linear-gradient(180deg,rgba(7,28,55,.02) 10%,rgba(7,28,55,.82) 100%),
+        url('https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?auto=format&fit=crop&w=1100&q=85') center/cover !important;
+    }
+    .logo-frame {
+      position:absolute;
+      top:18px; right:18px;
+      min-height:0 !important;
+      width:88px; height:88px;
+      padding:10px !important;
+      border-radius:20px !important;
+      background:rgba(255,255,255,.96) !important;
+      box-shadow:0 8px 28px rgba(0,0,0,.18);
+    }
+    .logo-frame .full-lockup-svg { display:none !important; }
+    .logo-frame img.custom-logo-img { display:block !important; width:100%;height:100%;object-fit:contain; }
+    .logo-caption {
+      color:#fff !important;
+      font-size:1.2rem !important;
+      font-weight:800;
+      padding:28px !important;
+      text-align:left !important;
+    }
+    .logo-caption span { display:block;color:#f8d99c !important;font-size:.82rem;margin-top:7px; }
+    .public-impact-section { padding:54px 0 58px;background:#fff; }
+    .public-impact-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px; }
+    .public-impact-card { border:1px solid #e5eaf1;border-radius:18px;padding:22px;background:#fff;box-shadow:0 8px 24px rgba(18,59,114,.06); }
+    .public-impact-card strong { display:block;color:var(--forest);font-size:1.55rem;line-height:1.2;margin-bottom:7px; }
+    .public-impact-card p { color:var(--muted);font-size:.88rem; }
+    .public-activity-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px; }
+    .public-activity-card { overflow:hidden;border:1px solid #e5eaf1;border-radius:18px;background:#fff;box-shadow:var(--shadow-sm); }
+    .public-activity-card img { display:block;width:100%;height:190px;object-fit:cover; }
+    .public-activity-card div { padding:17px; }
+    .public-activity-card h3 { color:var(--forest);font-size:1rem;margin-bottom:6px; }
+    .public-activity-card p { color:var(--muted);font-size:.84rem; }
+    @media(max-width:760px) {
+      .public-impact-grid,.public-activity-grid { grid-template-columns:1fr; }
+      .logo-showcase-card { min-height:300px; }
+      .hero-section { padding-top:34px !important; }
+      .hero-stats { grid-template-columns:1fr 1fr; }
+    }
+
 </style>
 </head>
 <body>
@@ -1628,6 +1696,54 @@
           Share a Smile Charity Club • Laikipia University
           <span>Kindness • Hope • Unity • Compassion • Service</span>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PUBLIC IMPACT & ACTIVITIES -->
+  <section class="public-impact-section" id="our-impact">
+    <div class="container">
+      <div class="section-head">
+        <span class="badge badge-forest">Our Work</span>
+        <h2 class="section-title">Small Acts. Meaningful Impact.</h2>
+        <p class="section-sub">We bring students together to serve, encourage and support our wider community.</p>
+      </div>
+      <div class="public-impact-grid">
+        <article class="public-impact-card">
+          <strong>145+ members</strong>
+          <p>A growing student community united by compassion and service.</p>
+        </article>
+        <article class="public-impact-card">
+          <strong>Community outreach</strong>
+          <p>Opportunities to turn kindness into practical action through organised service.</p>
+        </article>
+        <article class="public-impact-card">
+          <strong>Early February 2027</strong>
+          <p>Our next outreach is being planned. Confirmed date, venue and programme will be announced here.</p>
+        </article>
+      </div>
+      <div class="section-head" style="margin-top:48px;">
+        <span class="badge badge-gold">Get Involved</span>
+        <h2 class="section-title">There Is More Than One Way to Make a Difference</h2>
+        <p class="section-sub">Join the club, volunteer your time or help strengthen a community initiative.</p>
+      </div>
+      <div class="public-activity-grid">
+        <article class="public-activity-card">
+          <img src="https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=900&q=82" alt="Volunteers working together on a community initiative" loading="lazy">
+          <div><h3>Volunteer Together</h3><p>Bring your energy, ideas and compassion to meaningful service.</p></div>
+        </article>
+        <article class="public-activity-card">
+          <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=900&q=82" alt="Community support and care" loading="lazy">
+          <div><h3>Support the Community</h3><p>Help us respond to needs with dignity, empathy and practical support.</p></div>
+        </article>
+        <article class="public-activity-card">
+          <img src="https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=900&q=82" alt="People joining hands in a group volunteering activity" loading="lazy">
+          <div><h3>Build Lasting Partnerships</h3><p>Work with us to create opportunities for positive and lasting change.</p></div>
+        </article>
+      </div>
+      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:28px;">
+        <a href="#register" class="btn btn-forest">Become a Member</a>
+        <a href="#contact" class="btn btn-outline-forest">Contact the Club</a>
       </div>
     </div>
   </section>
