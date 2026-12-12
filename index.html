@@ -4711,13 +4711,13 @@ function doPost(e) {
 
 
     window.clubContentRows=[];
-    const contentStatusLabels={draft:'Draft',submitted:'Awaiting Chairperson review',approved:'Approved copy',published:'Published',rejected:'Returned / rejected'};
+    const contentStatusLabels={draft:'Draft',submitted:'Awaiting Chairperson review',approved:'Approved copy',published:'Published',rejected:'Returned for edits'};
     async function loadClubContentCalendar(){
       const host=document.getElementById('club-content-items');
       if(!host||!executiveAccessToken||!activeExecutiveSession)return;
       host.textContent='Loading communications calendar…';
       try{
-        const response=await fetch(SUPABASE_URL+'/rest/v1/club_content_items?select=id,title,channel,content_type,body,scheduled_for,status,public_visible,created_at,review_note&order=scheduled_for.asc.nullslast,created_at.desc&limit=100',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
+        const response=await fetch(SUPABASE_URL+'/rest/v1/club_content_items?select=id,title,channel,content_type,body,scheduled_for,status,public_visible,created_at,created_by,review_note&order=scheduled_for.asc.nullslast,created_at.desc&limit=100',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
         const rows=await response.json().catch(()=>[]);
         if(!response.ok)throw new Error(rows.message||rows.details||'Could not load communications calendar.');
         window.clubContentRows=rows;
@@ -4728,6 +4728,8 @@ function doPost(e) {
           let controls='';
           if(chair&&item.status==='submitted')controls='<button type="button" class="btn btn-outline-forest" style="padding:6px 9px;font-size:.68rem;" onclick="reviewClubContentItem(\''+escapeHtml(item.id)+'\',\'approved\')">Approve copy</button><button type="button" class="btn btn-outline-gold" style="padding:6px 9px;font-size:.68rem;" onclick="reviewClubContentItem(\''+escapeHtml(item.id)+'\',\'rejected\')">Return for edits</button>';
           if(chair&&item.status==='approved')controls=item.channel==='Website'?'<button type="button" class="btn btn-forest" style="padding:6px 9px;font-size:.68rem;" onclick="reviewClubContentItem(\''+escapeHtml(item.id)+'\',\'published\')">Publish on website</button>':'<button type="button" class="btn btn-outline-forest" style="padding:6px 9px;font-size:.68rem;" onclick="reviewClubContentItem(\''+escapeHtml(item.id)+'\',\'published\')">Mark posted externally</button>';
+          const canEdit=['Chairperson','Publicity Officer'].includes(activeExecutiveSession.position)&&(chair||item.created_by===activeExecutiveSession.authUserId)&&['draft','submitted','rejected'].includes(item.status);
+          if(canEdit)controls+='<button type="button" class="btn btn-outline-forest" style="padding:6px 9px;font-size:.68rem;" onclick="editClubContentItem(\''+escapeHtml(item.id)+'\')">Edit / revise</button>';
           return '<article style="border:1px solid var(--border);border-radius:10px;padding:11px;background:#fff;margin:7px 0;">'+
             '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong style="font-size:.82rem;color:var(--forest);">'+escapeHtml(item.title)+'</strong><span style="font-size:.67rem;font-weight:800;color:var(--muted);">'+escapeHtml(status)+'</span></div>'+
             '<div style="font-size:.69rem;color:var(--muted);margin:4px 0;">'+escapeHtml(item.channel)+' · '+escapeHtml(item.content_type)+' · '+escapeHtml(item.scheduled_for||'Date not set')+'</div>'+
@@ -4738,23 +4740,49 @@ function doPost(e) {
         }).join('');
       }catch(error){host.textContent='Could not load communications calendar: '+(error.message||'Please refresh.');}
     }
+
+    function editClubContentItem(id){
+      const item=window.clubContentRows.find(x=>String(x.id)===String(id));
+      if(!item||!['Chairperson','Publicity Officer'].includes(activeExecutiveSession?.position)||(!activeExecutiveSession.isChairperson&&item.created_by!==activeExecutiveSession.authUserId))return showToast('You can only revise your own content drafts.');
+      const form=document.getElementById('club-content-submit-form');if(!form)return;
+      document.getElementById('club-content-id').value=item.id;
+      document.getElementById('club-content-title').value=item.title||'';
+      document.getElementById('club-content-channel').value=item.channel||'Website';
+      document.getElementById('club-content-type').value=item.content_type||'Announcement';
+      document.getElementById('club-content-date').value=item.scheduled_for||'';
+      document.getElementById('club-content-body').value=item.body||'';
+      document.getElementById('club-content-submit-status').textContent='Revising this item. Submit it again for Chairperson review.';
+      const button=form.querySelector('button[type="submit"]');if(button)button.textContent='Resubmit for Chairperson review';
+      const cancel=document.getElementById('club-content-cancel-edit');if(cancel)cancel.classList.remove('hidden');
+      form.scrollIntoView({behavior:'smooth',block:'center'});
+    }
+    function cancelClubContentEdit(){
+      const form=document.getElementById('club-content-submit-form');if(!form)return;
+      form.reset();document.getElementById('club-content-id').value='';
+      const button=form.querySelector('button[type="submit"]');if(button)button.textContent='Submit for Chairperson review';
+      const cancel=document.getElementById('club-content-cancel-edit');if(cancel)cancel.classList.add('hidden');
+      const status=document.getElementById('club-content-submit-status');if(status)status.textContent='';
+    }
     async function submitClubContentDraft(event){
       event.preventDefault();
       if(!activeExecutiveSession||!executiveAccessToken||!['Chairperson','Publicity Officer'].includes(activeExecutiveSession.position)){showToast('Only the Chairperson or Publicity Officer can submit content.');return;}
       const form=event.target,button=form.querySelector('button[type="submit"]'),status=document.getElementById('club-content-submit-status');
       const value=id=>form.querySelector('#'+id)?.value.trim()||'';
-      const title=value('club-content-title'),channel=value('club-content-channel'),type=value('club-content-type'),body=value('club-content-body'),date=value('club-content-date');
+      const id=value('club-content-id'),title=value('club-content-title'),channel=value('club-content-channel'),type=value('club-content-type'),body=value('club-content-body'),date=value('club-content-date');
       if(title.length<3||body.length<5){status.textContent='Add a title and the proposed message.';return;}
-      button.disabled=true;button.textContent='Submitting for review…';status.textContent='';
+      button.disabled=true;button.textContent=id?'Resubmitting…':'Submitting for review…';status.textContent='';
       try{
-        const response=await fetch(SUPABASE_URL+'/rest/v1/club_content_items',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify({title,channel,content_type:type,body,scheduled_for:date||null,status:'submitted',public_visible:false,created_by:activeExecutiveSession.authUserId})});
+        const payload={title,channel,content_type:type,body,scheduled_for:date||null,status:'submitted',public_visible:false,updated_at:new Date().toISOString(),review_note:null};
+        const url=id?SUPABASE_URL+'/rest/v1/club_content_items?id=eq.'+encodeURIComponent(id):SUPABASE_URL+'/rest/v1/club_content_items';
+        const response=await fetch(url,{method:id?'PATCH':'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify(id?payload:{...payload,created_by:activeExecutiveSession.authUserId})});
         const result=await response.json().catch(()=>({}));
         if(!response.ok)throw new Error(result.message||result.details||'Content could not be submitted.');
-        form.reset();status.textContent='Content submitted to the Chairperson for review. Nothing has been posted automatically.';status.style.color='var(--forest)';
-        await recordExecutiveActivity('Submitted communications draft',title+' • '+channel);await loadClubContentCalendar();showToast('Content submitted for review.');
+        const activityTitle=title;cancelClubContentEdit();status.textContent='Content submitted to the Chairperson for review. Nothing has been posted automatically.';status.style.color='var(--forest)';
+        await recordExecutiveActivity(id?'Revised communications draft':'Submitted communications draft',activityTitle+' • '+channel);await loadClubContentCalendar();showToast(id?'Content revised and resubmitted.':'Content submitted for review.');
       }catch(error){status.textContent=error.message||'Could not submit content.';status.style.color='#b42318';}
-      finally{button.disabled=false;button.textContent='Submit for Chairperson review';}
+      finally{button.disabled=false;if(!document.getElementById('club-content-id')?.value)button.textContent='Submit for Chairperson review';}
     }
+
     async function reviewClubContentItem(id,decision){
       if(!activeExecutiveSession?.isChairperson||!executiveAccessToken||!['approved','published','rejected'].includes(decision))return;
       const item=window.clubContentRows.find(x=>String(x.id)===String(id));if(!item)return;
@@ -4837,6 +4865,7 @@ function doPost(e) {
           <p style="font-size:.78rem;color:var(--muted);margin:0 0 12px;">The Publicity Officer prepares content. The Chairperson reviews it before publication. Website updates can be published here; WhatsApp and social posts must still be posted manually on their respective channels.</p>
           ${['Chairperson','Publicity Officer'].includes(activeExecutiveSession.position) ? `
           <form id="club-content-submit-form" onsubmit="submitClubContentDraft(event)" style="display:grid;gap:8px;margin-bottom:14px;">
+            <input id="club-content-id" type="hidden">
             <input id="club-content-title" class="field-input" maxlength="140" required placeholder="Content title / campaign">
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
               <select id="club-content-channel" class="field-select"><option>Website</option><option>WhatsApp</option><option>Instagram</option><option>Facebook</option><option>Campus noticeboard</option></select>
@@ -4845,7 +4874,7 @@ function doPost(e) {
             </div>
             <textarea id="club-content-body" class="field-input" rows="4" maxlength="4000" required placeholder="Draft the message or announcement. Check names, dates and approvals before submitting."></textarea>
             <div id="club-content-submit-status" role="status" style="font-size:.78rem;"></div>
-            <button class="btn btn-forest" type="submit">Submit for Chairperson review</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-forest" type="submit">Submit for Chairperson review</button><button id="club-content-cancel-edit" class="btn btn-outline-forest hidden" type="button" onclick="cancelClubContentEdit()">Cancel edit</button></div>
           </form>` : ''}
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h4 style="font-size:.88rem;color:var(--forest);margin:0;">Drafts &amp; scheduled content</h4><button type="button" class="btn btn-outline-forest" style="padding:6px 9px;font-size:.72rem;" onclick="loadClubContentCalendar()">Refresh calendar</button></div>
           <div id="club-content-items" style="margin-top:8px;" aria-live="polite">Loading communications calendar…</div>
