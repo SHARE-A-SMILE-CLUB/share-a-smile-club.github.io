@@ -1415,6 +1415,38 @@
       .hero-stats { grid-template-columns:1fr 1fr; }
     }
 
+
+
+    /* Executive portal refresh: clearer hierarchy, calmer surfaces, mobile-first controls */
+    #executive-portal-modal .modal-header { min-height:68px; padding:12px clamp(14px,2.2vw,28px); }
+    #executive-portal-modal .modal-header > div { display:flex; align-items:center; gap:12px; }
+    #executive-portal-modal .portal-brand-mark { width:42px; height:42px; object-fit:contain; border-radius:11px; background:#fff; padding:3px; flex:0 0 auto; }
+    #executive-portal-modal .modal-body { background-color:#f3f6fb; background-image:radial-gradient(circle at 10% 0%,rgba(18,59,114,.055),transparent 28%); }
+    #portal-login-screen > div { max-width:520px !important; background:#fff; border:1px solid #dce5f1; border-radius:20px; padding:clamp(18px,3vw,30px); box-shadow:0 16px 42px rgba(8,38,77,.09); }
+    #portal-login-screen h3 { font-size:clamp(1.25rem,2vw,1.65rem) !important; letter-spacing:-.025em; }
+    #portal-login-screen .field-label { display:block; margin-bottom:7px; font-size:.78rem; color:#24466f; }
+    #portal-login-screen .field-select, #portal-login-screen .field-input { min-height:48px; border:1px solid #cbd7e6; border-radius:11px; background:#fbfdff; padding:11px 13px; }
+    #portal-login-screen .btn { min-height:46px; border-radius:11px; font-weight:800; }
+    #executive-portal-modal #portal-dashboard-screen { max-width:1500px; margin:0 auto; }
+    #executive-portal-modal #portal-dashboard-screen > div:first-child { background:#fff !important; border:1px solid #dce5f1 !important; border-radius:14px !important; box-shadow:0 5px 18px rgba(8,38,77,.045); }
+    #executive-portal-modal #active-officer-banner { font-size:1rem !important; letter-spacing:-.01em; }
+    #executive-portal-modal .portal-tabs { display:flex; flex-wrap:nowrap; overflow-x:auto; gap:7px; padding:5px 2px 12px; margin:0 0 18px; border-bottom:1px solid #dce5f1; scrollbar-width:thin; }
+    #executive-portal-modal .portal-tab-btn { flex:0 0 auto; min-height:40px; padding:9px 13px; border-radius:10px; background:#fff; border:1px solid #dce5f1; font-size:.76rem; white-space:nowrap; }
+    #executive-portal-modal .portal-tab-btn.active { background:#123b72; color:#fff; border-color:#123b72; box-shadow:0 4px 10px rgba(18,59,114,.16); }
+    #executive-portal-modal .alert-card, #executive-portal-modal .verified-banner, #executive-portal-modal #chair-office-credentials, #executive-portal-modal #chair-command-centre, #executive-portal-modal #chair-dashboard-audit-card { border-radius:14px; box-shadow:0 4px 16px rgba(8,38,77,.045); }
+    #executive-portal-modal input:focus, #executive-portal-modal select:focus, #executive-portal-modal textarea:focus { outline:3px solid rgba(37,99,171,.16); border-color:#3975b8 !important; }
+    #executive-portal-modal button { transition:transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
+    #executive-portal-modal button:focus-visible { outline:3px solid #f59e0b; outline-offset:2px; }
+    @media (max-width:640px) {
+      #executive-portal-modal .modal-header { min-height:60px; }
+      #executive-portal-modal .portal-brand-mark { width:36px; height:36px; }
+      #executive-portal-modal #portal-dashboard-screen > div:first-child { align-items:flex-start !important; }
+      #executive-portal-modal #portal-dashboard-screen > div:first-child > div:last-child { width:100%; display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #executive-portal-modal #portal-dashboard-screen > div:first-child > div:last-child button { width:100%; min-height:40px; font-size:.7rem !important; }
+      #executive-portal-modal .portal-tabs { margin-left:-2px; margin-right:-2px; }
+      #executive-portal-modal .portal-tab-btn { font-size:.72rem; padding:9px 11px; }
+    }
+
 </style>
 </head>
 <body>
@@ -2134,8 +2166,8 @@
     <div class="modal-card wide">
       <div class="modal-header">
         <div>
-          <div style="font-size: 1.02rem; font-weight: 800;">Chairperson Portal</div>
-          <div id="portal-header-sub" style="font-size: 0.74rem; color: var(--gold-bright);">Office-Gated Governance &amp; Registration Alerts • Laikipia University</div>
+          <img class="portal-brand-mark" src="https://share-a-smile-club.github.io/logo%20scc.jpeg" alt="Share A Smile logo"><div><div style="font-size: 1.02rem; font-weight: 800;">Share A Smile | Executive Portal</div>
+          <div id="portal-header-sub" style="font-size: 0.74rem; color: #fbbf24;">Secure office workspace • Laikipia University Chapter</div></div>
         </div>
         <button type="button" onclick="closeModal('executive-portal-modal')" style="width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(255,255,255,0.18); color: #fff; font-weight: 800; cursor: pointer;">✕</button>
       </div>
