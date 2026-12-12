@@ -1773,6 +1773,16 @@
           <div><h3>Build Lasting Partnerships</h3><p>Work with us to create opportunities for positive and lasting change.</p></div>
         </article>
       </div>
+      <div style="margin-top:34px;">
+        <div class="section-head" style="margin-bottom:16px;">
+          <span class="badge badge-forest">Club Moments</span>
+          <h2 class="section-title">Our Impact Gallery</h2>
+          <p class="section-sub">Real moments from Share A Smile activities, shared by authorised club officers.</p>
+        </div>
+        <div id="public-impact-gallery" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;">
+          <p style="color:var(--muted);font-size:.85rem;">Loading club moments…</p>
+        </div>
+      </div>
       <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:28px;">
         <a href="#register" class="btn btn-forest">Become a Member</a>
         <a href="https://wa.me/254769529801" target="_blank" rel="noopener" class="btn btn-outline-forest">Contact the Club</a>
@@ -2941,10 +2951,65 @@ function doPost(e) {
       }
     }
 
+    function impactGalleryPublicUrl(path) {
+      return SUPABASE_URL+'/storage/v1/object/public/club-impact-gallery/'+String(path||'').split('/').map(encodeURIComponent).join('/');
+    }
+    async function loadPublicImpactGallery() {
+      const host=document.getElementById('public-impact-gallery');if(!host)return;
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/impact_gallery_items?select=id,title,description,activity_date,image_path&published=eq.true&order=activity_date.desc.nullslast,created_at.desc&limit=24',{headers:{apikey:SUPABASE_ANON_KEY}});
+        const rows=await response.json().catch(()=>[]);
+        if(!response.ok)throw new Error('Gallery unavailable');
+        if(!rows.length){host.innerHTML='<p style="color:var(--muted);font-size:.85rem;">Our activity gallery is being prepared. Check back as club activities are documented.</p>';return;}
+        host.innerHTML=rows.map(item=>'<article style="background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm);"><img src="'+escapeHtml(impactGalleryPublicUrl(item.image_path))+'" alt="'+escapeHtml(item.title)+'" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block;"><div style="padding:12px;"><strong style="color:var(--forest);">'+escapeHtml(item.title)+'</strong>'+(item.activity_date?'<div style="font-size:.7rem;color:var(--muted);margin:3px 0;">'+escapeHtml(new Date(item.activity_date+'T00:00:00').toLocaleDateString('en-KE'))+'</div>':'')+(item.description?'<p style="font-size:.8rem;color:var(--muted);margin-top:6px;">'+escapeHtml(item.description)+'</p>':'')+'</div></article>').join('');
+      }catch(error){host.innerHTML='<p style="color:var(--muted);font-size:.85rem;">The impact gallery could not load just now.</p>';}
+    }
+    async function loadImpactGalleryManager() {
+      const host=document.getElementById('impact-gallery-manage-list');if(!host||!executiveAccessToken)return;
+      host.textContent='Loading published photos…';
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/impact_gallery_items?select=id,title,activity_date,image_path,published&order=created_at.desc&limit=40',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
+        const rows=await response.json().catch(()=>[]);
+        if(!response.ok)throw new Error(rows.message||'Could not load gallery records.');
+        host.innerHTML=rows.length?'<h4 style="font-size:.85rem;color:var(--forest);margin-bottom:7px;">Uploaded gallery photos</h4>'+rows.map(item=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--border);"><span style="font-size:.8rem;">'+escapeHtml(item.title)+' <small style="color:var(--muted);">'+(item.published?'• Published':'• Draft')+'</small></span><button type="button" class="btn btn-outline-forest" style="padding:6px 9px;font-size:.72rem;" onclick="deleteImpactGalleryItem(\''+escapeHtml(item.id)+'\')">Delete</button></div>').join(''):'<p style="font-size:.78rem;color:var(--muted);">No activity photos uploaded yet.</p>';
+      }catch(error){host.textContent='Gallery records could not load: '+error.message;}
+    }
+    async function deleteImpactGalleryItem(id) {
+      if(!activeExecutiveSession?.isChairperson&&!['Publicity Officer','Director of Community Outreach','Projects Coordinator'].includes(activeExecutiveSession?.position))return showToast('You are not authorised to manage gallery photos.');
+      if(!confirm('Delete this gallery photo permanently?'))return;
+      try{
+        const lookup=await fetch(SUPABASE_URL+'/rest/v1/impact_gallery_items?select=image_path&id=eq.'+encodeURIComponent(id),{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
+        const rows=await lookup.json();if(!lookup.ok||!rows[0])throw new Error('Gallery item not found.');
+        await fetch(SUPABASE_URL+'/storage/v1/object/club-impact-gallery/'+rows[0].image_path.split('/').map(encodeURIComponent).join('/'),{method:'DELETE',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
+        const del=await fetch(SUPABASE_URL+'/rest/v1/impact_gallery_items?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
+        if(!del.ok)throw new Error('Could not delete gallery record.');
+        await loadImpactGalleryManager();await loadPublicImpactGallery();showToast('Gallery photo deleted.');
+      }catch(error){showToast(error.message||'Could not delete photo.');}
+    }
+    document.addEventListener('submit',async function(event){
+      if(event.target?.id!=='impact-gallery-upload-form')return;
+      event.preventDefault();
+      const form=event.target,status=document.getElementById('impact-gallery-upload-status'),button=form.querySelector('button[type="submit"]'),file=document.getElementById('impact-gallery-image').files[0];
+      if(!executiveAccessToken||!activeExecutiveSession){status.textContent='Please sign in again.';return;}
+      if(!file){status.textContent='Choose an image first.';return;}
+      if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5242880){status.textContent='Choose a JPEG, PNG or WebP image no larger than 5 MB.';return;}
+      button.disabled=true;status.textContent='Uploading photo…';
+      const path=activeExecutiveSession.authUserId+'/'+Date.now()+'-'+file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g,'-').slice(-100);
+      try{
+        const upload=await fetch(SUPABASE_URL+'/storage/v1/object/club-impact-gallery/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,'Content-Type':file.type,'x-upsert':'false'},body:file});
+        const uploadResult=await upload.json().catch(()=>({}));if(!upload.ok)throw new Error(uploadResult.message||uploadResult.error||'Photo upload failed.');
+        const payload={title:document.getElementById('impact-gallery-title').value.trim(),description:document.getElementById('impact-gallery-description').value.trim(),activity_date:document.getElementById('impact-gallery-date').value||null,image_path:path,published:true,created_by:activeExecutiveSession.authUserId};
+        const save=await fetch(SUPABASE_URL+'/rest/v1/impact_gallery_items',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify(payload)});
+        const saved=await save.json().catch(()=>({}));if(!save.ok){await fetch(SUPABASE_URL+'/storage/v1/object/club-impact-gallery/'+path.split('/').map(encodeURIComponent).join('/'),{method:'DELETE',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});throw new Error(saved.message||saved.details||'Gallery record could not be saved.');}
+        form.reset();status.textContent='Photo uploaded and published on the public website.';await loadImpactGalleryManager();await loadPublicImpactGallery();showToast('Impact photo published.');
+      }catch(error){status.textContent=error.message||'Photo upload failed.';}
+      finally{button.disabled=false;}
+    });
     function refreshRegistryCounters() {
       const heroCountEl=document.getElementById('hero-member-count');
       if(heroCountEl)heroCountEl.textContent='…';
       loadPublicRegistrationCount();
+      loadPublicImpactGallery();
 
       // Registration numbers are issued by Supabase, not generated from this browser's local list.
     }
@@ -4736,6 +4801,23 @@ function doPost(e) {
           </section>`);
         loadTreasuryFinance();
       }
+      const canManageImpactGallery=activeExecutiveSession.isChairperson||['Publicity Officer','Director of Community Outreach','Projects Coordinator'].includes(activeExecutiveSession.position);
+      if(canManageImpactGallery){
+        container.insertAdjacentHTML('beforeend',`
+          <section id="office-impact-gallery-manager" style="background:#fff;border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin:12px 0;">
+            <h3 style="color:var(--forest);font-size:1rem;margin-bottom:5px;">Public Impact Gallery</h3>
+            <p style="font-size:.78rem;color:var(--muted);margin-bottom:12px;">Upload genuine club activity photos. Images are published publicly after upload. Use photos with appropriate participant consent. JPEG, PNG or WebP; maximum 5 MB.</p>
+            <form id="impact-gallery-upload-form" style="display:grid;gap:9px;">
+              <label class="field-label" for="impact-gallery-title">Activity title</label><input class="field-input" id="impact-gallery-title" maxlength="120" required placeholder="e.g. Community clean-up">
+              <label class="field-label" for="impact-gallery-date">Activity date</label><input class="field-input" id="impact-gallery-date" type="date">
+              <label class="field-label" for="impact-gallery-description">Short description</label><textarea class="field-input" id="impact-gallery-description" rows="2" maxlength="600" placeholder="Briefly describe what the club did."></textarea>
+              <label class="field-label" for="impact-gallery-image">Activity photo</label><input class="field-input" id="impact-gallery-image" type="file" accept="image/jpeg,image/png,image/webp" required>
+              <button class="btn btn-forest" type="submit">Upload &amp; Publish Photo</button>
+              <div id="impact-gallery-upload-status" role="status" aria-live="polite" style="font-size:.8rem;color:var(--muted);"></div>
+            </form>
+            <div id="impact-gallery-manage-list" style="margin-top:14px;"></div>
+          </section>`);
+      }
       loadExecutiveCalendar();
 
       // Present the office workspace as a compact one-at-a-time accordion.
@@ -4768,7 +4850,7 @@ function doPost(e) {
           }
         }, true);
       }
-      injectPassportUploadPanel();refreshExecutivePassportStatus();
+      injectPassportUploadPanel();refreshExecutivePassportStatus();if(document.getElementById('office-impact-gallery-manager'))loadImpactGalleryManager();
     }
 
     let executiveCalendarRows = [];
