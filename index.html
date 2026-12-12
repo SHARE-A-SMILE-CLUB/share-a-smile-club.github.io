@@ -4575,6 +4575,9 @@ function doPost(e) {
         });
         const rows=await response.json().catch(()=>[]);
         if(!response.ok)throw new Error(rows.message||rows.details||rows.hint||'Could not load office tasks.');
+        const projectHost=document.getElementById('outreach-project-task-list');
+        const projectRows=rows.filter(task=>/february|outreach|ol.?kalou|special.needs|school visit/i.test((task.title||'')+' '+(task.description||'')));
+        if(projectHost) projectHost.innerHTML=projectRows.length?projectRows.map(task=>'<article style="border:1px solid var(--border);border-radius:9px;padding:9px;background:var(--cream);"><div style="display:flex;justify-content:space-between;gap:7px;flex-wrap:wrap;"><strong style="font-size:.8rem;color:var(--forest);">'+escapeHtml(task.assigned_office)+' — '+escapeHtml(task.title)+'</strong><span style="font-size:.68rem;font-weight:800;">'+escapeHtml(task.status.replace('_',' '))+'</span></div><div style="font-size:.7rem;color:var(--muted);margin-top:3px;">Due: '+escapeHtml(task.due_date||'Not set')+' · '+escapeHtml(task.priority)+' priority</div></article>').join(''):'<p style="font-size:.78rem;color:var(--muted);">No matching outreach duties are visible yet. The Chairperson can assign them in the duty tracker below.</p>';
         if(!rows.length){host.innerHTML='<p style="font-size:.82rem;color:var(--muted);">No tasks have been assigned yet.</p>';return;}
         const today=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Nairobi'});
         const statusLabel={pending:'Not started',in_progress:'In progress',completed:'Completed'};
@@ -4643,6 +4646,63 @@ function doPost(e) {
         showToast(error.message||'Could not update task.');
         await loadExecutiveTasks();
       }
+    }
+
+
+    async function loadOutreachProjectUpdates() {
+      const host=document.getElementById('outreach-project-updates');
+      if(!host||!executiveAccessToken||!activeExecutiveSession)return;
+      host.textContent='Loading project updates…';
+      try {
+        const url=SUPABASE_URL+'/rest/v1/executive_project_updates?select=id,office,entry_type,title,details,requested_change,status,created_at,review_note&project_code=eq.FEB2027_OLKALOU_SPECIAL_NEEDS&order=created_at.desc';
+        const response=await fetch(url,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
+        const rows=await response.json().catch(()=>[]);
+        if(!response.ok)throw new Error(rows.message||rows.details||rows.hint||'Could not load project updates.');
+        if(!rows.length){host.innerHTML='<p style="font-size:.8rem;color:var(--muted);">No project updates or adjustment requests submitted yet.</p>';return;}
+        host.innerHTML=rows.map(row=>{
+          const chair=!!activeExecutiveSession.isChairperson;
+          const statusColor=row.status==='approved'?'#15803d':row.status==='declined'?'#b42318':'#a16207';
+          return '<article style="border:1px solid var(--border);border-radius:11px;padding:12px;background:#fff;margin:8px 0;">'+
+            '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong style="color:var(--forest);">'+escapeHtml(row.title)+'</strong><span style="font-size:.7rem;font-weight:900;text-transform:uppercase;color:'+statusColor+';">'+escapeHtml(row.status)+'</span></div>'+
+            '<div style="font-size:.72rem;color:var(--muted);margin:4px 0 7px;">'+escapeHtml(row.office)+' · '+(row.entry_type==='adjustment'?'Adjustment request':'Progress update')+' · '+new Date(row.created_at).toLocaleString('en-KE')+'</div>'+
+            '<p style="font-size:.82rem;white-space:pre-wrap;margin:0 0 7px;">'+escapeHtml(row.details)+'</p>'+
+            (row.requested_change?'<p style="font-size:.78rem;background:var(--cream);padding:8px;border-radius:8px;"><strong>Change requested:</strong> '+escapeHtml(row.requested_change)+'</p>':'')+
+            (row.review_note?'<p style="font-size:.76rem;color:var(--muted);margin-top:7px;"><strong>Chairperson note:</strong> '+escapeHtml(row.review_note)+'</p>':'')+
+            (chair&&row.status==='pending'?'<div style="display:grid;gap:7px;margin-top:9px;"><textarea class="field-input" rows="2" maxlength="800" id="outreach-review-note-'+escapeHtml(row.id)+'" placeholder="Decision note (optional)"></textarea><div style="display:flex;gap:7px;flex-wrap:wrap;"><button type="button" class="btn btn-forest" style="padding:7px 10px;font-size:.75rem;" onclick="reviewOutreachProjectUpdate(\''+escapeHtml(row.id)+'\',\'approved\')">Approve</button><button type="button" class="btn btn-outline-forest" style="padding:7px 10px;font-size:.75rem;" onclick="reviewOutreachProjectUpdate(\''+escapeHtml(row.id)+'\',\'declined\')">Decline</button></div></div>':'')+
+          '</article>';
+        }).join('');
+      } catch(error) { host.textContent='Could not load project updates: '+(error.message||'Please refresh.'); }
+    }
+
+    async function submitOutreachProjectUpdate(event) {
+      event.preventDefault();
+      if(!activeExecutiveSession||!executiveAccessToken)return;
+      const form=event.target, button=form.querySelector('button[type="submit"]'), status=document.getElementById('outreach-project-submit-status');
+      const val=id=>form.querySelector('#'+id)?.value.trim()||'';
+      const entryType=val('outreach-entry-type'), title=val('outreach-entry-title'), details=val('outreach-entry-details'), requestedChange=val('outreach-requested-change');
+      if(!title||!details){if(status)status.textContent='Enter a title and details.';return;}
+      button.disabled=true;button.textContent='Submitting…';
+      try {
+        const response=await fetch(SUPABASE_URL+'/rest/v1/executive_project_updates',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify({project_code:'FEB2027_OLKALOU_SPECIAL_NEEDS',office:activeExecutiveSession.position,entry_type:entryType,title,details,requested_change:requestedChange||null,created_by:activeExecutiveSession.authUserId})});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.message||result.details||result.hint||'Project update could not be submitted.');
+        form.reset();if(status){status.textContent='Submitted to the Chairperson for review.';status.style.color='var(--forest)';}
+        await recordExecutiveActivity(entryType==='adjustment'?'Submitted outreach adjustment request':'Submitted outreach project update',title);
+        await loadOutreachProjectUpdates();showToast('Outreach project update submitted.');
+      } catch(error) {if(status){status.textContent=error.message||'Could not submit update.';status.style.color='#b42318';}}
+      finally {button.disabled=false;button.textContent='Submit to project tracker';}
+    }
+
+    async function reviewOutreachProjectUpdate(id,decision) {
+      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return;
+      const note=document.getElementById('outreach-review-note-'+id)?.value.trim()||null;
+      try {
+        const response=await fetch(SUPABASE_URL+'/rest/v1/executive_project_updates?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify({status:decision,reviewed_by:activeExecutiveSession.authUserId,reviewed_at:new Date().toISOString(),review_note:note})});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.message||result.details||result.hint||'Review decision could not be saved.');
+        await recordExecutiveActivity('Reviewed outreach adjustment',id+' • '+decision);
+        await loadOutreachProjectUpdates();showToast('Project request '+decision+'.');
+      } catch(error) {showToast(error.message||'Could not save review.');}
     }
 
     function renderOfficeResources() {
@@ -4729,7 +4789,39 @@ function doPost(e) {
             <div id="executive-task-list" aria-live="polite" style="display:grid;gap:8px;">Loading duties…</div>
           </div>
         </section>`;
-      container.innerHTML=taskCard + calendarCard + retreatNotice + presenceCard + offices.map(off=>{
+      const outreachProjectCard = (activeExecutiveSession.isChairperson || ['Vice Chairperson','Secretary General','Assistant Secretary','Treasurer','Organising Secretary','Publicity Officer','Projects Coordinator','Welfare Coordinator','Partnership Coordinator','Ordinary Members Representative','Director of Community Outreach','Donations Coordinator','Advisor','Education and Mentorship Officer','Director of Programmes'].includes(activeExecutiveSession.position)) ? `
+        <section id="february-outreach-project" style="background:#fff;border:2px solid var(--forest);border-radius:16px;padding:17px;margin-bottom:16px;box-shadow:var(--shadow-sm);scroll-margin-top:18px;">
+          <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:6px;"><span style="font-size:1.35rem;">🤝</span><span style="font-size:.7rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);">Dedicated project workspace • Pinned</span></div>
+          <h3 style="font-size:1.2rem;font-weight:900;color:var(--forest);margin:0 0 5px;">February 2027 Outreach • Ol Kalou</h3>
+          <p style="font-size:.82rem;color:var(--muted);margin:0 0 12px;">Ability Beyond Disability — proposed visit to Ol-Kalou School for the Disabled. The date, host approval, transport and budget remain subject to confirmation.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-bottom:13px;">
+            <div style="background:var(--cream);padding:10px;border-radius:10px;"><div style="font-size:.65rem;color:var(--muted);font-weight:800;">PROPOSED DATE</div><strong style="color:var(--forest);">6 Feb 2027</strong></div>
+            <div style="background:var(--cream);padding:10px;border-radius:10px;"><div style="font-size:.65rem;color:var(--muted);font-weight:800;">TARGET PARTICIPANTS</div><strong style="color:var(--forest);">60 people</strong></div>
+            <div style="background:var(--cream);padding:10px;border-radius:10px;"><div style="font-size:.65rem;color:var(--muted);font-weight:800;">PROPOSED CONTRIBUTION</div><strong style="color:var(--forest);">KSh 350 each</strong></div>
+            <div style="background:var(--cream);padding:10px;border-radius:10px;"><div style="font-size:.65rem;color:var(--muted);font-weight:800;">POTENTIAL COLLECTION</div><strong style="color:var(--forest);">KSh 21,000</strong></div>
+          </div>
+          <p style="font-size:.76rem;color:var(--muted);margin:0 0 12px;">No contribution collection, purchases or commitments should be treated as approved until the Chairperson confirms the school's needs and the university's bus quotation.</p>
+          <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:8px;">
+            <h4 style="font-size:.92rem;color:var(--forest);margin:0 0 8px;">Project task tracker</h4>
+            <div id="outreach-project-task-list" style="display:grid;gap:7px;">Loading project duties…</div>
+          </div>
+          <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px;">
+            <h4 style="font-size:.92rem;color:var(--forest);margin:0 0 8px;">Submit progress or request an adjustment</h4>
+            <form id="outreach-project-update-form" onsubmit="submitOutreachProjectUpdate(event)" style="display:grid;gap:8px;">
+              <select id="outreach-entry-type" class="field-select" required><option value="progress">Progress update</option><option value="adjustment">Request a project adjustment</option></select>
+              <input id="outreach-entry-title" class="field-input" maxlength="140" required placeholder="Short title (e.g. School needs confirmed)">
+              <textarea id="outreach-entry-details" class="field-input" rows="3" maxlength="4000" required placeholder="What has been done, what was learned, or why an adjustment is needed…"></textarea>
+              <input id="outreach-requested-change" class="field-input" maxlength="1200" placeholder="If requesting an adjustment, specify the proposed change (date, venue, budget, activity, transport, etc.)">
+              <div id="outreach-project-submit-status" role="status" style="font-size:.78rem;"></div>
+              <button class="btn btn-forest" type="submit">Submit to project tracker</button>
+            </form>
+          </div>
+          <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h4 style="font-size:.92rem;color:var(--forest);margin:0;">${activeExecutiveSession.isChairperson?'All office updates &amp; adjustment requests':'My office project updates'}</h4><button type="button" class="btn btn-outline-forest" style="padding:7px 10px;font-size:.75rem;" onclick="loadOutreachProjectUpdates()">Refresh updates</button></div>
+            <div id="outreach-project-updates" style="margin-top:8px;" aria-live="polite">Loading project updates…</div>
+          </div>
+        </section>` : '';
+      container.innerHTML=outreachProjectCard + taskCard + calendarCard + retreatNotice + presenceCard + offices.map(off=>{
         const items=String(off.resourceReq||'No resources specified').split(/,|&/).map(x=>x.trim()).filter(Boolean);
         const duties=guides[off.position]||['Perform duties assigned under the Club constitution and approved executive resolutions'];
         const documents=OFFICE_DOCUMENT_KITS[off.position]||[];
@@ -4754,7 +4846,7 @@ function doPost(e) {
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h4 style="font-size:.9rem;color:var(--forest);margin:0;">${activeExecutiveSession.isChairperson?'All office tasks':'Tasks assigned to '+escapeHtml(activeExecutiveSession.position)}</h4><button type="button" class="btn btn-outline-forest" style="padding:7px 10px;font-size:.75rem;" onclick="loadExecutiveTasks()">Refresh tasks</button></div>
           <div id="executive-task-list" style="margin-top:9px;">Loading office tasks…</div>
         </section>`;
-      container.insertAdjacentHTML('beforeend',taskPanel);loadExecutiveTasks();
+      container.insertAdjacentHTML('beforeend',taskPanel);loadExecutiveTasks();loadOutreachProjectUpdates();
       container.insertAdjacentHTML('beforeend',reportPanel);loadWeeklyExecutiveReports();
 
       if (['Treasurer','Chairperson'].includes(activeExecutiveSession.position)) {
