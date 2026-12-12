@@ -1576,6 +1576,7 @@
       <nav class="nav-links" aria-label="Primary Navigation">
         <a href="#about">About Us</a>
         <a href="#our-impact">Our Work</a>
+        <a href="#club-updates">Updates</a>
         <a href="#club-projects">Projects</a>
         <a href="#register">Register (KSH 100)</a>
         <a href="#verify">Verify Membership</a>
@@ -1624,6 +1625,7 @@
       <div class="mobile-drawer-links">
         <a href="#about" class="mob-link">About Share A Smile</a>
         <a href="#our-impact" class="mob-link">Our Work</a>
+        <a href="#club-updates" class="mob-link">Club Updates</a>
         <a href="#club-projects" class="mob-link">Projects & Activities</a>
         <a href="#register" class="mob-link">Member Registration (KSH 100)</a>
         <a href="#verify" class="mob-link">Private Membership Verification</a>
@@ -1762,6 +1764,19 @@
           <p style="color:var(--muted);font-size:.85rem;">Loading club moments…</p>
         </div>
       </div>
+      <section id="club-updates" class="section white-bg" style="padding:48px 0;">
+        <div class="container">
+          <div class="section-head">
+            <span class="badge badge-forest">Official Updates</span>
+            <h2 class="section-title">News from Share A Smile</h2>
+            <p class="section-sub">Website announcements are published only after internal review. Social-media drafts are managed by the Publicity Officer and approved by the Chairperson.</p>
+          </div>
+          <div id="public-club-updates-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;" aria-live="polite">
+            <p style="font-size:.84rem;color:var(--muted);">Loading official updates…</p>
+          </div>
+        </div>
+      </section>
+
       <section id="club-projects" class="section" style="background:#f5f8fc;padding:54px 0;">
         <div class="container">
           <div class="section-head">
@@ -2939,6 +2954,21 @@ function doPost(e) {
       return SUPABASE_URL+'/storage/v1/object/public/club-impact-gallery/'+String(path||'').split('/').map(encodeURIComponent).join('/');
     }
 
+
+    async function loadPublicClubUpdates(){
+      const host=document.getElementById('public-club-updates-list');if(!host)return;
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/club_content_items?select=title,content_type,body,scheduled_for,created_at&channel=eq.Website&status=eq.published&public_visible=eq.true&order=scheduled_for.desc.nullslast,created_at.desc&limit=6',{headers:{apikey:SUPABASE_ANON_KEY}});
+        const rows=await response.json().catch(()=>[]);
+        if(!response.ok)throw new Error('Could not load updates.');
+        if(!rows.length){host.innerHTML='<p style="grid-column:1/-1;font-size:.84rem;color:var(--muted);background:#f7f9fc;border:1px solid #e1e8f0;border-radius:12px;padding:16px;">There are no public website updates yet. Approved announcements will appear here.</p>';return;}
+        host.innerHTML=rows.map(item=>{
+          const date=item.scheduled_for||item.created_at;
+          return '<article style="background:#fff;border:1px solid #e0e7ef;border-radius:14px;padding:15px;"><div style="font-size:.67rem;color:#a16207;font-weight:900;text-transform:uppercase;letter-spacing:.06em;">'+escapeHtml(item.content_type||'Club update')+' · '+escapeHtml(date?new Date(date+'T00:00:00').toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'}):'')+'</div><h3 style="font-size:.95rem;color:#123B72;margin:8px 0;">'+escapeHtml(item.title)+'</h3><p style="font-size:.8rem;color:#52647a;line-height:1.6;white-space:pre-wrap;">'+escapeHtml(item.body)+'</p></article>';
+        }).join('');
+      }catch(error){host.innerHTML='<p style="font-size:.84rem;color:var(--muted);">Official updates are temporarily unavailable.</p>';}
+    }
+
     async function loadPublicClubProjects() {
       const host=document.getElementById('public-club-project-list');
       if(!host)return;
@@ -3038,6 +3068,7 @@ function doPost(e) {
       loadPublicRegistrationCount();
       loadPublicImpactGallery();
       loadPublicClubProjects();
+      loadPublicClubUpdates();
 
       // Registration numbers are issued by Supabase, not generated from this browser's local list.
     }
@@ -4764,6 +4795,66 @@ function doPost(e) {
     }
 
 
+
+    window.clubContentRows=[];
+    const contentStatusLabels={draft:'Draft',submitted:'Awaiting Chairperson review',approved:'Approved copy',published:'Published',rejected:'Returned / rejected'};
+    async function loadClubContentCalendar(){
+      const host=document.getElementById('club-content-items');
+      if(!host||!executiveAccessToken||!activeExecutiveSession)return;
+      host.textContent='Loading communications calendar…';
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/club_content_items?select=id,title,channel,content_type,body,scheduled_for,status,public_visible,created_at,review_note&order=scheduled_for.asc.nullslast,created_at.desc&limit=100',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
+        const rows=await response.json().catch(()=>[]);
+        if(!response.ok)throw new Error(rows.message||rows.details||'Could not load communications calendar.');
+        window.clubContentRows=rows;
+        if(!rows.length){host.innerHTML='<p style="font-size:.78rem;color:var(--muted);">No communications drafts or scheduled posts yet.</p>';return;}
+        host.innerHTML=rows.map(item=>{
+          const chair=!!activeExecutiveSession.isChairperson;
+          const status=contentStatusLabels[item.status]||item.status;
+          let controls='';
+          if(chair&&item.status==='submitted')controls='<button type="button" class="btn btn-outline-forest" style="padding:6px 9px;font-size:.68rem;" onclick="reviewClubContentItem(\''+escapeHtml(item.id)+'\',\'approved\')">Approve copy</button><button type="button" class="btn btn-outline-gold" style="padding:6px 9px;font-size:.68rem;" onclick="reviewClubContentItem(\''+escapeHtml(item.id)+'\',\'rejected\')">Return for edits</button>';
+          if(chair&&item.status==='approved')controls=item.channel==='Website'?'<button type="button" class="btn btn-forest" style="padding:6px 9px;font-size:.68rem;" onclick="reviewClubContentItem(\''+escapeHtml(item.id)+'\',\'published\')">Publish on website</button>':'<button type="button" class="btn btn-outline-forest" style="padding:6px 9px;font-size:.68rem;" onclick="reviewClubContentItem(\''+escapeHtml(item.id)+'\',\'published\')">Mark posted externally</button>';
+          return '<article style="border:1px solid var(--border);border-radius:10px;padding:11px;background:#fff;margin:7px 0;">'+
+            '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong style="font-size:.82rem;color:var(--forest);">'+escapeHtml(item.title)+'</strong><span style="font-size:.67rem;font-weight:800;color:var(--muted);">'+escapeHtml(status)+'</span></div>'+
+            '<div style="font-size:.69rem;color:var(--muted);margin:4px 0;">'+escapeHtml(item.channel)+' · '+escapeHtml(item.content_type)+' · '+escapeHtml(item.scheduled_for||'Date not set')+'</div>'+
+            '<p style="font-size:.78rem;white-space:pre-wrap;margin:7px 0;">'+escapeHtml(item.body)+'</p>'+
+            (item.review_note?'<p style="font-size:.72rem;color:var(--muted);"><b>Chairperson note:</b> '+escapeHtml(item.review_note)+'</p>':'')+
+            (controls?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">'+controls+'</div>':'')+
+          '</article>';
+        }).join('');
+      }catch(error){host.textContent='Could not load communications calendar: '+(error.message||'Please refresh.');}
+    }
+    async function submitClubContentDraft(event){
+      event.preventDefault();
+      if(!activeExecutiveSession||!executiveAccessToken||!['Chairperson','Publicity Officer'].includes(activeExecutiveSession.position)){showToast('Only the Chairperson or Publicity Officer can submit content.');return;}
+      const form=event.target,button=form.querySelector('button[type="submit"]'),status=document.getElementById('club-content-submit-status');
+      const value=id=>form.querySelector('#'+id)?.value.trim()||'';
+      const title=value('club-content-title'),channel=value('club-content-channel'),type=value('club-content-type'),body=value('club-content-body'),date=value('club-content-date');
+      if(title.length<3||body.length<5){status.textContent='Add a title and the proposed message.';return;}
+      button.disabled=true;button.textContent='Submitting for review…';status.textContent='';
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/club_content_items',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify({title,channel,content_type:type,body,scheduled_for:date||null,status:'submitted',public_visible:false,created_by:activeExecutiveSession.authUserId})});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.message||result.details||'Content could not be submitted.');
+        form.reset();status.textContent='Content submitted to the Chairperson for review. Nothing has been posted automatically.';status.style.color='var(--forest)';
+        await recordExecutiveActivity('Submitted communications draft',title+' • '+channel);await loadClubContentCalendar();showToast('Content submitted for review.');
+      }catch(error){status.textContent=error.message||'Could not submit content.';status.style.color='#b42318';}
+      finally{button.disabled=false;button.textContent='Submit for Chairperson review';}
+    }
+    async function reviewClubContentItem(id,decision){
+      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken||!['approved','published','rejected'].includes(decision))return;
+      const item=window.clubContentRows.find(x=>String(x.id)===String(id));if(!item)return;
+      if(decision==='published'&&item.channel!=='Website'&&!window.confirm('Confirm that you have manually posted this approved content on '+item.channel+'. The website will not post to external channels automatically.'))return;
+      const note=window.prompt('Optional Chairperson review note:')||null;
+      const isWebsitePublication=decision==='published'&&item.channel==='Website';
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/club_content_items?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify({status:decision,public_visible:isWebsitePublication,reviewed_by:activeExecutiveSession.authUserId,reviewed_at:new Date().toISOString(),review_note:note,updated_at:new Date().toISOString()})});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.message||result.details||'Content review could not be saved.');
+        await recordExecutiveActivity('Reviewed communications item',item.title+' • '+decision);await loadClubContentCalendar();await loadPublicClubUpdates();showToast(decision==='published'?(isWebsitePublication?'Website update published.':'Marked as posted externally.'):'Content '+decision+'.');
+      }catch(error){showToast(error.message||'Could not review content.');}
+    }
+
     function renderOfficeResources() {
       const container=document.getElementById('office-resources-content');
       if(!container||!activeExecutiveSession)return;
@@ -4866,7 +4957,7 @@ function doPost(e) {
             <div id="club-project-updates-list" style="margin-top:8px;" aria-live="polite">Loading updates…</div>
           </div>
         </section>` : '';
-      container.innerHTML=outreachProjectCard + calendarCard + retreatNotice + presenceCard + offices.map(off=>{
+      container.innerHTML=outreachProjectCard + contentCalendarCard + calendarCard + retreatNotice + presenceCard + offices.map(off=>{
         const items=String(off.resourceReq||'No resources specified').split(/,|&/).map(x=>x.trim()).filter(Boolean);
         const duties=guides[off.position]||['Perform duties assigned under the Club constitution and approved executive resolutions'];
         const documents=OFFICE_DOCUMENT_KITS[off.position]||[];
@@ -4891,7 +4982,7 @@ function doPost(e) {
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h4 style="font-size:.9rem;color:var(--forest);margin:0;">${activeExecutiveSession.isChairperson?'All office tasks':'Tasks assigned to '+escapeHtml(activeExecutiveSession.position)}</h4><button type="button" class="btn btn-outline-forest" style="padding:7px 10px;font-size:.75rem;" onclick="loadExecutiveTasks()">Refresh tasks</button></div>
           <div id="executive-task-list" style="margin-top:9px;">Loading office tasks…</div>
         </section>`;
-      container.insertAdjacentHTML('beforeend',taskPanel);loadExecutiveTasks();loadClubProjects();
+      container.insertAdjacentHTML('beforeend',taskPanel);loadExecutiveTasks();loadClubProjects();loadClubContentCalendar();
       container.insertAdjacentHTML('beforeend',reportPanel);loadWeeklyExecutiveReports();
 
       if (['Treasurer','Chairperson'].includes(activeExecutiveSession.position)) {
