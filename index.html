@@ -4545,14 +4545,7 @@ function doPost(e) {
           <p style="font-size:.68rem;color:var(--muted);margin-top:5px;">Updates automatically. An executive is counted as active while their portal checks in within the last 2 minutes.</p>
         </section>`;
       const chairAuditCard = activeExecutiveSession.isChairperson ? `
-        <section style="background:#fff;border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow-sm);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-            <div><div style="font-size:.72rem;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;">Chairperson oversight</div><h4 style="font-size:1rem;color:var(--forest);">Executive Office Attendance &amp; Activity Audit</h4><p style="font-size:.76rem;color:var(--muted);">See portal session durations and the actions recorded by each executive.</p></div>
-            <button type="button" class="btn btn-outline-forest" style="padding:8px 12px;" onclick="loadChairExecutiveAudit()">↻ Refresh records</button>
-          </div>
-          <h5 style="font-size:.86rem;color:var(--forest);margin:14px 0 8px;">Time spent in the Executive Portal</h5><div id="chair-executive-sessions"><p style="font-size:.8rem;color:var(--muted);">Loading session records…</p></div>
-          <h5 style="font-size:.86rem;color:var(--forest);margin:18px 0 8px;">Activities carried out</h5><div id="chair-executive-activity"><p style="font-size:.8rem;color:var(--muted);">Loading activity history…</p></div>
-        </section>` : '';
+        ` : '';
       container.innerHTML=calendarCard + retreatNotice + presenceCard + offices.map(off=>{
         const items=String(off.resourceReq||'No resources specified').split(/,|&/).map(x=>x.trim()).filter(Boolean);
         const duties=guides[off.position]||['Perform duties assigned under the Club constitution and approved executive resolutions'];
