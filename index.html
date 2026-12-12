@@ -1988,7 +1988,7 @@
         <span class="badge badge-forest">Private Search-Only Lookup</span>
         <h2 class="section-title" style="margin-top: 10px;">Verify Your Club Membership</h2>
         <p class="section-sub">
-          For member privacy, the membership register is never displayed publicly on this page. Enter your <strong>Full Name</strong> (any word order), <strong>Phone Number</strong> (<code>07...</code>, <code>01...</code>, or <code>+254...</code>), <strong>University Reg. No.</strong>, or <strong>Member ID</strong> (<code>SAS/2026/...</code> or <code>SCC-2026-...</code>) to pop up your verified Digital Membership Pass.
+          The membership register is not displayed publicly. Search using your <strong>full name exactly as registered</strong> or your official <strong>registration number</strong> (for example, SCC-2026-00001). Only paid and Chairperson-approved memberships can be found here.
         </p>
 
         <form id="verify-form" class="verify-form-row">
@@ -1996,60 +1996,13 @@
             type="text"
             id="verify-input"
             class="field-input"
-            placeholder="Enter Name, Phone (07... / +254...), Reg. No., or SAS/2026/... / SCC-2026-..."
+            placeholder="Enter your exact full name or registration number"
             required
           />
           <button type="submit" class="btn btn-forest" style="white-space: nowrap;">Verify Membership</button>
         </form>
 
-        <div class="sample-hint-row">
-          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
-            <span>Quick lookup test:</span>
-            <button type="button" class="chip-btn" onclick="triggerVerifyPrompt('SAS/2026/000')">Patron (SAS/2026/000)</button>
-            <button type="button" class="chip-btn" onclick="triggerVerifyPrompt('Rooney Ogongo')">Chairperson</button>
-            <button type="button" class="chip-btn" onclick="triggerVerifyPrompt('Ivy Bundi')">Vice Chair</button>
-          </div>
-
-          <button type="button" onclick="toggleQuickConfirmPanel()" class="btn btn-outline-gold" style="padding: 7px 13px; font-size: 0.76rem;">
-            + Quick-Confirm &amp; Verify Member
-          </button>
-        </div>
-
-        <!-- Collapsible Quick-Confirm & Verify Member Helper -->
-        <div id="quick-confirm-panel" class="quick-confirm-box hidden">
-          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
-            <div>
-              <span class="badge badge-gold">Official Confirmation Helper</span>
-              <h3 style="font-size: 1rem; font-weight: 800; color: var(--forest); margin-top: 6px;">Quick-Confirm &amp; Verify Paid Member</h3>
-            </div>
-            <button type="button" onclick="toggleQuickConfirmPanel()" class="chip-btn">Hide</button>
-          </div>
-          <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 14px;">
-            Confirmed a student's <strong>KSH 100</strong> M-Pesa payment to <strong>Lewis Ogachi (0758712751)</strong>? Enter their details below to confirm them immediately and copy a <strong>Verification Sync Link</strong> that auto-verifies on their own phone.
-          </p>
-
-          <form id="quick-confirm-form" class="form-grid-2">
-            <div>
-              <label for="qc-name" class="field-label">Member Full Name *</label>
-              <input type="text" id="qc-name" class="field-input" required placeholder="e.g., Brian Kiprop" />
-            </div>
-            <div>
-              <label for="qc-phone" class="field-label">Phone Number (07... / +254...) *</label>
-              <input type="tel" id="qc-phone" class="field-input" required placeholder="e.g., 0712345678" />
-            </div>
-            <div>
-              <label for="qc-regno" class="field-label">University Reg. No. (Optional)</label>
-              <input type="text" id="qc-regno" class="field-input" placeholder="e.g., ED/ART/1234/25" />
-            </div>
-            <div>
-              <label for="qc-faculty" class="field-label">School / Year (Optional)</label>
-              <input type="text" id="qc-faculty" class="field-input" placeholder="e.g., Education • Year 2" />
-            </div>
-            <div class="col-span-2">
-              <button type="submit" class="btn btn-gold" style="width: 100%;">Confirm Member &amp; Open Verified Pass</button>
-            </div>
-          </form>
-        </div>
+        <p class="sample-hint-row" style="font-size:.78rem;color:var(--muted);margin-top:10px;">If your paid membership is not found, contact the club office for a manual review. Please do not submit a second registration.</p>
       </div>
     </div>
   </section>
@@ -2190,7 +2143,7 @@
           <p id="prompt-notfound-msg" style="font-size: 0.86rem; color: var(--muted); margin-bottom: 16px;"></p>
           <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
             <a href="#register" onclick="closeModal('verification-prompt-modal')" class="btn btn-forest">Go to Registration Form</a>
-            <button type="button" onclick="openQuickConfirmFromNotFound()" class="btn btn-outline-gold">+ Quick-Confirm Paid Member</button>
+            <p style="font-size:.8rem;color:var(--muted);">If you have paid, contact the club office so the payment can be checked against the Chairperson’s records.</p>
           </div>
         </div>
       </div>
@@ -3014,7 +2967,7 @@ function doPost(e) {
     async function loadPublicImpactGallery() {
       const host=document.getElementById('public-impact-gallery');if(!host)return;
       try{
-        const response=await fetch(SUPABASE_URL+'/rest/v1/impact_gallery_items?select=id,title,description,activity_date,image_path&published=eq.true&order=activity_date.desc.nullslast,created_at.desc&limit=24',{headers:{apikey:SUPABASE_ANON_KEY}});
+        const response=await fetch(SUPABASE_URL+'/rest/v1/impact_gallery_items?select=id,title,description,activity_date,image_path&published=eq.true&consent_confirmed=eq.true&order=activity_date.desc.nullslast,created_at.desc&limit=24',{headers:{apikey:SUPABASE_ANON_KEY}});
         const rows=await response.json().catch(()=>[]);
         if(!response.ok)throw new Error('Gallery unavailable');
         if(!rows.length){host.innerHTML='<p style="color:var(--muted);font-size:.85rem;">Our activity gallery is being prepared. Check back as club activities are documented.</p>';return;}
@@ -3048,6 +3001,7 @@ function doPost(e) {
       event.preventDefault();
       const form=event.target,status=document.getElementById('impact-gallery-upload-status'),button=form.querySelector('button[type="submit"]'),file=document.getElementById('impact-gallery-image').files[0];
       if(!executiveAccessToken||!activeExecutiveSession){status.textContent='Please sign in again.';return;}
+      if(!document.getElementById('impact-gallery-consent')?.checked){status.textContent='Confirm that the people shown have given permission before publishing this photo.';return;}
       if(!file){status.textContent='Choose an image first.';return;}
       if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5242880){status.textContent='Choose a JPEG, PNG or WebP image no larger than 5 MB.';return;}
       button.disabled=true;status.textContent='Uploading photo…';
@@ -3055,10 +3009,10 @@ function doPost(e) {
       try{
         const upload=await fetch(SUPABASE_URL+'/storage/v1/object/club-impact-gallery/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,'Content-Type':file.type,'x-upsert':'false'},body:file});
         const uploadResult=await upload.json().catch(()=>({}));if(!upload.ok)throw new Error(uploadResult.message||uploadResult.error||'Photo upload failed.');
-        const payload={title:document.getElementById('impact-gallery-title').value.trim(),description:document.getElementById('impact-gallery-description').value.trim(),activity_date:document.getElementById('impact-gallery-date').value||null,image_path:path,published:true,created_by:activeExecutiveSession.authUserId};
+        const payload={title:document.getElementById('impact-gallery-title').value.trim(),description:document.getElementById('impact-gallery-description').value.trim(),activity_date:document.getElementById('impact-gallery-date').value||null,image_path:path,published:true,consent_confirmed:true,created_by:activeExecutiveSession.authUserId};
         const save=await fetch(SUPABASE_URL+'/rest/v1/impact_gallery_items',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify(payload)});
         const saved=await save.json().catch(()=>({}));if(!save.ok){await fetch(SUPABASE_URL+'/storage/v1/object/club-impact-gallery/'+path.split('/').map(encodeURIComponent).join('/'),{method:'DELETE',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});throw new Error(saved.message||saved.details||'Gallery record could not be saved.');}
-        form.reset();status.textContent='Photo uploaded and published on the public website.';await loadImpactGalleryManager();await loadPublicImpactGallery();showToast('Impact photo published.');
+        form.reset();status.textContent='Photo uploaded and published after consent confirmation.';await loadImpactGalleryManager();await loadPublicImpactGallery();showToast('Impact photo published.');
       }catch(error){status.textContent=error.message||'Photo upload failed.';}
       finally{button.disabled=false;}
     });
@@ -3157,8 +3111,8 @@ function doPost(e) {
         showToast('Enter a member name or registration number.');
         return;
       }
-      if (rawQuery.length < 2) {
-        showToast('Enter at least 2 characters to search.');
+      if (rawQuery.length < 3) {
+        showToast('Enter at least 3 characters. Use your exact full name or registration number.');
         return;
       }
 
@@ -3328,7 +3282,11 @@ function doPost(e) {
         let message = responseText;
         try {
           const parsed = JSON.parse(responseText);
-          message = parsed.message || parsed.details || parsed.hint || responseText;
+          if (parsed.code === '23505' || String(parsed.message || '').includes('members_student_id_normalized_uidx')) {
+            message = 'This university registration number is already registered. Please contact the Chairperson if you believe this is an error.';
+          } else {
+            message = parsed.message || parsed.details || parsed.hint || responseText;
+          }
         } catch (_) {}
         throw new Error(message || `Registration failed (HTTP ${response.status}).`);
       }
@@ -3344,7 +3302,7 @@ function doPost(e) {
       const submitButton = form.querySelector('button[type="submit"]');
       const name = document.getElementById('reg-name').value.trim();
       const phone = document.getElementById('reg-phone').value.trim();
-      const regno = document.getElementById('reg-regno').value.trim().toUpperCase();
+      const regno = document.getElementById('reg-regno').value.trim().replace(/\s+/g,'').toUpperCase();
       const year = document.getElementById('reg-year').value;
       const faculty = document.getElementById('reg-faculty').value.trim();
       const mpesaRef = document.getElementById('reg-mpesa-ref').value.trim().replace(/\s+/g, '').toUpperCase();
@@ -3488,62 +3446,7 @@ function doPost(e) {
       document.getElementById('member-login-form').reset();memberMessage('You have been securely logged out.');
     });
 
-    // 7. QUICK-CONFIRM & VERIFY MEMBER HELPER
-    function toggleQuickConfirmPanel(forceOpen) {
-      const panel = document.getElementById('quick-confirm-panel');
-      if (!panel) return;
-      if (forceOpen === true) {
-        panel.classList.remove('hidden');
-      } else {
-        panel.classList.toggle('hidden');
-      }
-    }
-
-    function openQuickConfirmFromNotFound() {
-      closeModal('verification-prompt-modal');
-      toggleQuickConfirmPanel(true);
-      const q = lastSearchedRaw.trim();
-      if (q) {
-        if (/\d{6,}/.test(q.replace(/\D/g, ''))) {
-          document.getElementById('qc-phone').value = q;
-        } else if (q.includes('/')) {
-          document.getElementById('qc-regno').value = q.toUpperCase();
-        } else if (!q.toLowerCase().startsWith('sas/')) {
-          document.getElementById('qc-name').value = q;
-        }
-      }
-      document.getElementById('quick-confirm-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    document.getElementById('quick-confirm-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const name = document.getElementById('qc-name').value.trim();
-      const phone = document.getElementById('qc-phone').value.trim();
-      const regNo = document.getElementById('qc-regno').value.trim();
-      const faculty = document.getElementById('qc-faculty').value.trim();
-
-      const cohortText = faculty
-        ? `${faculty} • KSH 100 Confirmed (Treasurer Lewis Ogachi)`
-        : 'Laikipia University • KSH 100 Confirmed (Treasurer Lewis Ogachi)';
-
-      const record = upsertMemberRecord({
-        name,
-        phone,
-        regNo,
-        role: 'Registered Member',
-        cohort: cohortText
-      });
-
-      pushRegistrationAlert(record, 'Quick-Confirm Helper');
-      pushMemberToCloudEndpoint(record);
-
-      this.reset();
-      showVerificationModal(
-        [record],
-        `${record.name} (${record.id}) is now confirmed and active! Copy the Verification Sync Link below to share with them.`
-      );
-    });
-
+    // Public visitors cannot approve payments or create verified member records.
     // 8. RENDER LEADERSHIP CARDS (PATRON + CHAIRPERSON)
     function renderLeadershipSection() {
       const grid = document.getElementById('leadership-cards-grid');
@@ -5112,12 +5015,13 @@ function doPost(e) {
         container.insertAdjacentHTML('beforeend',`
           <section id="office-impact-gallery-manager" style="background:#fff;border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin:12px 0;">
             <h3 style="color:var(--forest);font-size:1rem;margin-bottom:5px;">Public Impact Gallery</h3>
-            <p style="font-size:.78rem;color:var(--muted);margin-bottom:12px;">Upload genuine club activity photos. Images are published publicly after upload. Use photos with appropriate participant consent. JPEG, PNG or WebP; maximum 5 MB.</p>
+            <p style="font-size:.78rem;color:var(--muted);margin-bottom:12px;">Upload genuine club activity photos. Uploading publishes the image publicly, so confirm permission first. JPEG, PNG or WebP; maximum 5 MB.</p>
             <form id="impact-gallery-upload-form" style="display:grid;gap:9px;">
               <label class="field-label" for="impact-gallery-title">Activity title</label><input class="field-input" id="impact-gallery-title" maxlength="120" required placeholder="e.g. Community clean-up">
               <label class="field-label" for="impact-gallery-date">Activity date</label><input class="field-input" id="impact-gallery-date" type="date">
               <label class="field-label" for="impact-gallery-description">Short description</label><textarea class="field-input" id="impact-gallery-description" rows="2" maxlength="600" placeholder="Briefly describe what the club did."></textarea>
               <label class="field-label" for="impact-gallery-image">Activity photo</label><input class="field-input" id="impact-gallery-image" type="file" accept="image/jpeg,image/png,image/webp" required>
+              <label style="display:flex;align-items:flex-start;gap:9px;font-size:.78rem;color:var(--muted);line-height:1.5;"><input id="impact-gallery-consent" type="checkbox" required style="margin-top:3px;"> I confirm that the people shown, or their parent/guardian or host institution where appropriate, have given permission for this image to be published publicly.</label>
               <button class="btn btn-forest" type="submit">Upload &amp; Publish Photo</button>
               <div id="impact-gallery-upload-status" role="status" aria-live="polite" style="font-size:.8rem;color:var(--muted);"></div>
             </form>
