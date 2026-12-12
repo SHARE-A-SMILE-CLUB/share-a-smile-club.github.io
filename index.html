@@ -4740,60 +4740,48 @@ function doPost(e) {
       }catch(error){showToast(error.message||'Could not review update.');}
     }
 
-    async function loadOutreachProjectUpdates() {
-      const host=document.getElementById('outreach-project-updates');
-      if(!host||!executiveAccessToken||!activeExecutiveSession)return;
-      host.textContent='Loading project updates…';
-      try {
-        const url=SUPABASE_URL+'/rest/v1/executive_project_updates?select=id,office,entry_type,title,details,requested_change,status,created_at,review_note&project_code=eq.FEB2027_OLKALOU_SPECIAL_NEEDS&order=created_at.desc';
+
+    window.chairApprovedMembers=[];
+    async function loadChairApprovedMembers(){
+      const host=document.getElementById('chair-approved-member-list');
+      if(!host||!activeExecutiveSession?.isChairperson||!executiveAccessToken)return;
+      host.textContent='Loading approved members…';
+      try{
+        const url=SUPABASE_URL+'/rest/v1/members?select=id,registration_no,full_name,year_of_study,school_faculty,created_at&payment_status=eq.approved&chair_approved=eq.true&treasurer_approved=eq.true&order=full_name.asc&limit=500';
         const response=await fetch(url,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
         const rows=await response.json().catch(()=>[]);
-        if(!response.ok)throw new Error(rows.message||rows.details||rows.hint||'Could not load project updates.');
-        if(!rows.length){host.innerHTML='<p style="font-size:.8rem;color:var(--muted);">No project updates or adjustment requests submitted yet.</p>';return;}
-        host.innerHTML=rows.map(row=>{
-          const chair=!!activeExecutiveSession.isChairperson;
-          const statusColor=row.status==='approved'?'#15803d':row.status==='declined'?'#b42318':'#a16207';
-          return '<article style="border:1px solid var(--border);border-radius:11px;padding:12px;background:#fff;margin:8px 0;">'+
-            '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong style="color:var(--forest);">'+escapeHtml(row.title)+'</strong><span style="font-size:.7rem;font-weight:900;text-transform:uppercase;color:'+statusColor+';">'+escapeHtml(row.status)+'</span></div>'+
-            '<div style="font-size:.72rem;color:var(--muted);margin:4px 0 7px;">'+escapeHtml(row.office)+' · '+(row.entry_type==='adjustment'?'Adjustment request':'Progress update')+' · '+new Date(row.created_at).toLocaleString('en-KE')+'</div>'+
-            '<p style="font-size:.82rem;white-space:pre-wrap;margin:0 0 7px;">'+escapeHtml(row.details)+'</p>'+
-            (row.requested_change?'<p style="font-size:.78rem;background:var(--cream);padding:8px;border-radius:8px;"><strong>Change requested:</strong> '+escapeHtml(row.requested_change)+'</p>':'')+
-            (row.review_note?'<p style="font-size:.76rem;color:var(--muted);margin-top:7px;"><strong>Chairperson note:</strong> '+escapeHtml(row.review_note)+'</p>':'')+
-            (chair&&row.status==='pending'?'<div style="display:grid;gap:7px;margin-top:9px;"><textarea class="field-input" rows="2" maxlength="800" id="outreach-review-note-'+escapeHtml(row.id)+'" placeholder="Decision note (optional)"></textarea><div style="display:flex;gap:7px;flex-wrap:wrap;"><button type="button" class="btn btn-forest" style="padding:7px 10px;font-size:.75rem;" onclick="reviewOutreachProjectUpdate(\''+escapeHtml(row.id)+'\',\'approved\')">Approve</button><button type="button" class="btn btn-outline-forest" style="padding:7px 10px;font-size:.75rem;" onclick="reviewOutreachProjectUpdate(\''+escapeHtml(row.id)+'\',\'declined\')">Decline</button></div></div>':'')+
-          '</article>';
-        }).join('');
-      } catch(error) { host.textContent='Could not load project updates: '+(error.message||'Please refresh.'); }
+        if(!response.ok)throw new Error(rows.message||rows.details||'Could not load approved members.');
+        window.chairApprovedMembers=rows;
+        filterChairApprovedMembers(document.getElementById('chair-member-search')?.value||'');
+      }catch(error){host.textContent='Could not load approved members: '+(error.message||'Please refresh.');}
     }
-
-    async function submitOutreachProjectUpdate(event) {
-      event.preventDefault();
-      if(!activeExecutiveSession||!executiveAccessToken)return;
-      const form=event.target, button=form.querySelector('button[type="submit"]'), status=document.getElementById('outreach-project-submit-status');
-      const val=id=>form.querySelector('#'+id)?.value.trim()||'';
-      const entryType=val('outreach-entry-type'), title=val('outreach-entry-title'), details=val('outreach-entry-details'), requestedChange=val('outreach-requested-change');
-      if(!title||!details){if(status)status.textContent='Enter a title and details.';return;}
-      button.disabled=true;button.textContent='Submitting…';
-      try {
-        const response=await fetch(SUPABASE_URL+'/rest/v1/executive_project_updates',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify({project_code:'FEB2027_OLKALOU_SPECIAL_NEEDS',office:activeExecutiveSession.position,entry_type:entryType,title,details,requested_change:requestedChange||null,created_by:activeExecutiveSession.authUserId})});
-        const result=await response.json().catch(()=>({}));
-        if(!response.ok)throw new Error(result.message||result.details||result.hint||'Project update could not be submitted.');
-        form.reset();if(status){status.textContent='Submitted to the Chairperson for review.';status.style.color='var(--forest)';}
-        await recordExecutiveActivity(entryType==='adjustment'?'Submitted outreach adjustment request':'Submitted outreach project update',title);
-        await loadOutreachProjectUpdates();showToast('Outreach project update submitted.');
-      } catch(error) {if(status){status.textContent=error.message||'Could not submit update.';status.style.color='#b42318';}}
-      finally {button.disabled=false;button.textContent='Submit to project tracker';}
+    function filterChairApprovedMembers(query){
+      const host=document.getElementById('chair-approved-member-list');if(!host)return;
+      const q=String(query||'').trim().toLowerCase();
+      const rows=window.chairApprovedMembers.filter(m=>!q||String(m.full_name||'').toLowerCase().includes(q)||String(m.registration_no||'').toLowerCase().includes(q));
+      if(!rows.length){host.innerHTML='<p style="font-size:.8rem;color:var(--muted);">No approved member matches that search.</p>';return;}
+      host.innerHTML='<div style="overflow-x:auto;"><table class="portal-table" style="min-width:520px;width:100%;"><thead><tr><th>Member</th><th>Registration number</th><th>Year / School</th><th>Membership card</th></tr></thead><tbody>'+
+        rows.map(m=>'<tr><td>'+escapeHtml(m.full_name)+'</td><td style="font-family:monospace;">'+escapeHtml(m.registration_no)+'</td><td>'+escapeHtml([m.year_of_study,m.school_faculty].filter(Boolean).join(' · ')||'—')+'</td><td><button type="button" class="btn btn-outline-forest" style="padding:6px 9px;font-size:.72rem;" onclick="printClubMemberCard(\''+escapeHtml(m.id)+'\')">Print front &amp; back</button></td></tr>').join('')+
+        '</tbody></table></div><p style="font-size:.7rem;color:var(--muted);margin-top:8px;">Showing '+rows.length+' approved member(s). Only Chairperson-approved and payment-confirmed records are included.</p>';
     }
-
-    async function reviewOutreachProjectUpdate(id,decision) {
-      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return;
-      const note=document.getElementById('outreach-review-note-'+id)?.value.trim()||null;
-      try {
-        const response=await fetch(SUPABASE_URL+'/rest/v1/executive_project_updates?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify({status:decision,reviewed_by:activeExecutiveSession.authUserId,reviewed_at:new Date().toISOString(),review_note:note})});
-        const result=await response.json().catch(()=>({}));
-        if(!response.ok)throw new Error(result.message||result.details||result.hint||'Review decision could not be saved.');
-        await recordExecutiveActivity('Reviewed outreach adjustment',id+' • '+decision);
-        await loadOutreachProjectUpdates();showToast('Project request '+decision+'.');
-      } catch(error) {showToast(error.message||'Could not save review.');}
+    function printClubMemberCard(id){
+      if(!activeExecutiveSession?.isChairperson)return showToast('Only the Chairperson can issue membership cards.');
+      const m=window.chairApprovedMembers.find(x=>String(x.id)===String(id));
+      if(!m)return showToast('Member record not found. Refresh the approved-members list.');
+      const w=window.open('','_blank','width=900,height=650');if(!w)return showToast('Allow pop-ups to print the membership card.');
+      const esc=v=>escapeHtml(v??'');
+      const issued=m.created_at?new Date(m.created_at).toLocaleDateString('en-KE',{month:'short',year:'numeric',timeZone:'Africa/Nairobi'}):'';
+      w.document.open();
+      w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Share A Smile Membership Card — '+esc(m.registration_no)+'</title><style>'+
+        '@page{size:A4;margin:16mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#123B72;margin:0;padding:20px}.sheet{display:flex;gap:14mm;justify-content:center;align-items:flex-start;margin:25mm auto 0}.face{width:85.6mm;height:54mm;border:1px solid #cbd5e1;border-radius:4mm;overflow:hidden;position:relative;print-color-adjust:exact;-webkit-print-color-adjust:exact}.front{background:linear-gradient(135deg,#08264D,#123B72 65%,#1f5a94);color:#fff;padding:5mm}.gold{height:2mm;background:#D97706;margin:-5mm -5mm 4mm}.brand{display:flex;align-items:center;gap:3mm}.brand img{width:12mm;height:12mm;object-fit:contain;background:#fff;border-radius:2mm;padding:1mm}.brand strong{font-size:8pt;letter-spacing:.3px}.brand small{display:block;font-size:6pt;color:#f6d99b;margin-top:1mm}.member{margin-top:7mm}.label{font-size:5.5pt;text-transform:uppercase;letter-spacing:1px;color:#f6d99b}.name{font-size:12pt;font-weight:800;margin-top:1mm;line-height:1.15}.reg{font-family:monospace;font-size:8pt;margin-top:3mm;background:rgba(255,255,255,.12);padding:2mm;border-radius:2mm;display:inline-block}.foot{position:absolute;bottom:4mm;left:5mm;right:5mm;font-size:5.5pt;color:#e5edf7;display:flex;justify-content:space-between}.back{background:#fff;padding:5mm;color:#123B72}.back .back-title{font-size:8pt;font-weight:900;letter-spacing:.6px;border-bottom:1mm solid #D97706;padding-bottom:2mm}.values{font-size:7pt;line-height:1.8;margin-top:4mm;font-weight:700}.disclaimer{position:absolute;bottom:5mm;left:5mm;right:5mm;font-size:5.5pt;line-height:1.35;color:#52647a;border-top:1px solid #dce5f1;padding-top:2mm}.cut-note{text-align:center;color:#52647a;font-size:9pt;margin:10mm 0}.no-print{margin:12px auto;display:block;padding:10px 18px;background:#123B72;color:#fff;border:0;border-radius:8px;font-weight:bold}@media print{.no-print,.cut-note{display:none}.sheet{margin:25mm auto 0;break-inside:avoid}}'+
+        '</style></head><body><div class="sheet"><section class="face front"><div class="gold"></div><div class="brand"><img src="https://share-a-smile-club.github.io/logo%20scc.jpeg" alt="Club logo"><div><strong>SHARE A SMILE CHARITY CLUB</strong><small>LAIKIPIA UNIVERSITY CHAPTER</small></div></div><div class="member"><div class="label">Approved Club Member</div><div class="name">'+esc(m.full_name)+'</div><div class="reg">'+esc(m.registration_no)+'</div></div><div class="foot"><span>MEMBERSHIP CARD</span><span>Issued '+esc(issued)+'</span></div></section><section class="face back"><div class="back-title">OUR VALUES</div><div class="values">KINDNESS<br>HOPE<br>UNITY<br>COMPASSION<br>SERVICE</div><div class="disclaimer">This is a Share A Smile Charity Club membership card only. It is not a Laikipia University student ID or a government identity document. Membership remains subject to club rules and university requirements.</div></section></div><p class="cut-note">Print in colour at 100% scale. Cut out both faces and laminate back-to-back.</p><button class="no-print" onclick="window.print()">Print / Save as PDF</button></body></html>');
+      w.document.close();w.focus();
+    }
+    function downloadChairApprovedMembersCsv(){
+      if(!activeExecutiveSession?.isChairperson)return showToast('Only the Chairperson can export the approved-members list.');
+      const rows=[['Full name','Registration number','Year of study','School / faculty','Approved membership'],...window.chairApprovedMembers.map(m=>[m.full_name,m.registration_no,m.year_of_study,m.school_faculty,'Approved'])];
+      const csv='\uFEFF'+rows.map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+      const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})),a=document.createElement('a');a.href=url;a.download='share-a-smile-approved-members.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
     }
 
     function renderOfficeResources() {
@@ -4857,29 +4845,14 @@ function doPost(e) {
         </section>`;
       const chairAuditCard = activeExecutiveSession.isChairperson ? `
         ` : '';
-      const taskCard = `
-        <section id="executive-task-board" style="background:#fff;border:2px solid #174B43;border-radius:16px;padding:17px;margin-bottom:16px;box-shadow:0 8px 22px rgba(18,59,114,.08);scroll-margin-top:18px;">
-          <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:6px;">
-            <span aria-hidden="true" style="font-size:1.35rem;">📌</span>
-            <span style="font-size:.72rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#D97706;">Pinned • Executive noticeboard</span>
-          </div>
-          <h3 style="font-size:1.18rem;font-weight:900;color:#174B43;margin:0 0 5px;">Duty Assignment &amp; Task Tracker</h3>
-          <p style="font-size:.8rem;color:#68766F;margin:0 0 12px;">The Chairperson assigns duties here. Each office can track and update the progress of its assigned tasks.</p>
-          ${activeExecutiveSession.isChairperson ? `
-          <form id="executive-task-create-form" onsubmit="createExecutiveTask(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin:0 0 14px;">
-            <div><label class="field-label" for="executive-task-title">Task title</label><input class="field-input" id="executive-task-title" maxlength="140" required placeholder="e.g. Prepare the outreach plan"></div>
-            <div><label class="field-label" for="executive-task-office">Assign to office</label><select class="field-select" id="executive-task-office" required><option value="">Choose an executive office</option>${EXECUTIVE_OFFICERS.map(o=>'<option value="'+escapeHtml(o.position)+'">'+escapeHtml(o.position)+' — '+escapeHtml(o.name)+'</option>').join('')}</select></div>
-            <div><label class="field-label" for="executive-task-due">Due date</label><input class="field-input" type="date" id="executive-task-due"></div>
-            <div><label class="field-label" for="executive-task-priority">Priority</label><select class="field-select" id="executive-task-priority"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="urgent">Urgent</option></select></div>
-            <div style="grid-column:1/-1;"><label class="field-label" for="executive-task-description">Instructions / expected outcome</label><textarea class="field-input" id="executive-task-description" rows="2" maxlength="2000" placeholder="Explain what needs to be done and what should be submitted."></textarea></div>
-            <div id="executive-task-create-status" role="status" style="font-size:.82rem;grid-column:1/-1;"></div>
-            <div style="grid-column:1/-1;"><button class="btn btn-forest" type="submit">＋ Assign duty</button></div>
-          </form>` : ''}
-          <div style="border-top:1px solid #e7ecea;padding-top:12px;">
-            <h4 style="font-size:.92rem;color:#174B43;margin:0 0 8px;">${activeExecutiveSession.isChairperson?'All assigned duties':'Duties assigned to this office'}</h4>
-            <div id="executive-task-list" aria-live="polite" style="display:grid;gap:8px;">Loading duties…</div>
-          </div>
-        </section>`;
+      const membershipManagementCard = activeExecutiveSession.isChairperson ? `
+        <section id="chair-approved-members" style="background:#fff;border:1.5px solid var(--forest-border);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow-sm);">
+          <div style="font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:900;">Chairperson only</div>
+          <h3 style="font-size:1.05rem;color:var(--forest);margin:5px 0;">Approved Membership Register &amp; ID Cards</h3>
+          <p style="font-size:.78rem;color:var(--muted);margin-bottom:10px;">This register includes only members whose payment and Chairperson approval are both confirmed. Search members, print their two-sided club card or export the approved list.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"><input id="chair-member-search" class="field-input" style="flex:1;min-width:180px;" placeholder="Search by full name or registration number" oninput="filterChairApprovedMembers(this.value)"><button type="button" class="btn btn-outline-forest" style="padding:8px 10px;font-size:.74rem;" onclick="loadChairApprovedMembers()">Refresh</button><button type="button" class="btn btn-forest" style="padding:8px 10px;font-size:.74rem;" onclick="downloadChairApprovedMembersCsv()">Export CSV</button></div>
+          <div id="chair-approved-member-list" aria-live="polite">Loading approved members…</div>
+        </section>` : '';
       const outreachProjectCard = activeExecutiveSession ? `
         <section id="club-project-centre" style="background:#fff;border:2px solid var(--forest);border-radius:16px;padding:17px;margin-bottom:16px;box-shadow:var(--shadow-sm);scroll-margin-top:18px;">
           <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:6px;"><span style="font-size:1.3rem;">🗂️</span><span style="font-size:.7rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);">Executive workspace</span></div>
@@ -4915,7 +4888,7 @@ function doPost(e) {
             <div id="club-project-updates-list" style="margin-top:8px;" aria-live="polite">Loading updates…</div>
           </div>
         </section>` : '';
-      container.innerHTML=outreachProjectCard + calendarCard + retreatNotice + presenceCard + offices.map(off=>{
+      container.innerHTML=outreachProjectCard + membershipManagementCard + calendarCard + retreatNotice + presenceCard + offices.map(off=>{
         const items=String(off.resourceReq||'No resources specified').split(/,|&/).map(x=>x.trim()).filter(Boolean);
         const duties=guides[off.position]||['Perform duties assigned under the Club constitution and approved executive resolutions'];
         const documents=OFFICE_DOCUMENT_KITS[off.position]||[];
@@ -4940,7 +4913,7 @@ function doPost(e) {
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h4 style="font-size:.9rem;color:var(--forest);margin:0;">${activeExecutiveSession.isChairperson?'All office tasks':'Tasks assigned to '+escapeHtml(activeExecutiveSession.position)}</h4><button type="button" class="btn btn-outline-forest" style="padding:7px 10px;font-size:.75rem;" onclick="loadExecutiveTasks()">Refresh tasks</button></div>
           <div id="executive-task-list" style="margin-top:9px;">Loading office tasks…</div>
         </section>`;
-      container.insertAdjacentHTML('beforeend',taskPanel);loadExecutiveTasks();loadClubProjects();
+      container.insertAdjacentHTML('beforeend',taskPanel);loadExecutiveTasks();loadClubProjects();if(activeExecutiveSession.isChairperson)loadChairApprovedMembers();
       container.insertAdjacentHTML('beforeend',reportPanel);loadWeeklyExecutiveReports();
 
       if (['Treasurer','Chairperson'].includes(activeExecutiveSession.position)) {
