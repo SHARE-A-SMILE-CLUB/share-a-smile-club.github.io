@@ -2944,8 +2944,8 @@ function doPost(e) {
         if(!response.ok)throw new Error('Could not load updates.');
         if(!rows.length){host.innerHTML='<p style="grid-column:1/-1;font-size:.84rem;color:var(--muted);background:#f7f9fc;border:1px solid #e1e8f0;border-radius:12px;padding:16px;">There are no public website updates yet. Approved announcements will appear here.</p>';return;}
         host.innerHTML=rows.map(item=>{
-          const date=item.scheduled_for||item.created_at;
-          return '<article style="background:#fff;border:1px solid #e0e7ef;border-radius:14px;padding:15px;"><div style="font-size:.67rem;color:#a16207;font-weight:900;text-transform:uppercase;letter-spacing:.06em;">'+escapeHtml(item.content_type||'Club update')+' · '+escapeHtml(date?new Date(date+'T00:00:00').toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'}):'')+'</div><h3 style="font-size:.95rem;color:#123B72;margin:8px 0;">'+escapeHtml(item.title)+'</h3><p style="font-size:.8rem;color:#52647a;line-height:1.6;white-space:pre-wrap;">'+escapeHtml(item.body)+'</p></article>';
+          const date=item.scheduled_for?new Date(item.scheduled_for+'T00:00:00'):new Date(item.created_at);
+          return '<article style="background:#fff;border:1px solid #e0e7ef;border-radius:14px;padding:15px;"><div style="font-size:.67rem;color:#a16207;font-weight:900;text-transform:uppercase;letter-spacing:.06em;">'+escapeHtml(item.content_type||'Club update')+' · '+escapeHtml(date&&!Number.isNaN(date.getTime())?date.toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'}):'')+'</div><h3 style="font-size:.95rem;color:#123B72;margin:8px 0;">'+escapeHtml(item.title)+'</h3><p style="font-size:.8rem;color:#52647a;line-height:1.6;white-space:pre-wrap;">'+escapeHtml(item.body)+'</p></article>';
         }).join('');
       }catch(error){host.innerHTML='<p style="font-size:.84rem;color:var(--muted);">Official updates are temporarily unavailable.</p>';}
     }
