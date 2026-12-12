@@ -1360,7 +1360,7 @@
       box-shadow:var(--shadow-lg);
       background:
         linear-gradient(180deg,rgba(7,28,55,.02) 10%,rgba(7,28,55,.82) 100%),
-        url('https://kabarak.ac.ke/images/speasyimagegallery/albums/62/images/rotaract-club-of-kabarak-university-partners-with-the-community-of-santegidio-3.jpg') center/cover !important;
+        linear-gradient(145deg,#123B72 0%,#1e5796 55%,#D97706 100%) !important;
     }
     .logo-frame {
       position:absolute;
@@ -1383,6 +1383,8 @@
     }
     .logo-caption span { display:block;color:#f8d99c !important;font-size:.82rem;margin-top:7px; }
     .public-impact-section { padding:54px 0 58px;background:#fff; }
+    #club-project-centre,#executive-task-workspace,#weekly-executive-report-workspace { scroll-margin-top:90px; }
+    #public-club-project-list article { min-width:0; }
     .public-impact-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px; }
     .public-impact-card { border:1px solid #e5eaf1;border-radius:18px;padding:22px;background:#fff;box-shadow:0 8px 24px rgba(18,59,114,.06); }
     .public-impact-card strong { display:block;color:var(--forest);font-size:1.55rem;line-height:1.2;margin-bottom:7px; }
@@ -1572,7 +1574,9 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="#values">Our Values</a>
+        <a href="#about">About Us</a>
+        <a href="#our-impact">Our Work</a>
+        <a href="#club-projects">Projects</a>
         <a href="#register">Register (KSH 100)</a>
         <a href="#verify">Verify Membership</a>
          
@@ -1618,7 +1622,9 @@
 
     <div id="mobile-drawer" class="mobile-drawer hidden">
       <div class="mobile-drawer-links">
-        <a href="#values" class="mob-link">Our Five Core Values</a>
+        <a href="#about" class="mob-link">About Share A Smile</a>
+        <a href="#our-impact" class="mob-link">Our Work</a>
+        <a href="#club-projects" class="mob-link">Projects & Activities</a>
         <a href="#register" class="mob-link">Member Registration (KSH 100)</a>
         <a href="#verify" class="mob-link">Private Membership Verification</a>
          
@@ -1756,6 +1762,19 @@
           <p style="color:var(--muted);font-size:.85rem;">Loading club moments…</p>
         </div>
       </div>
+      <section id="club-projects" class="section" style="background:#f5f8fc;padding:54px 0;">
+        <div class="container">
+          <div class="section-head">
+            <span class="badge badge-forest">Projects & Activities</span>
+            <h2 class="section-title">From Ideas to Meaningful Action</h2>
+            <p class="section-sub">Only projects reviewed and approved for public sharing appear here. Proposed plans are not presented as confirmed activities.</p>
+          </div>
+          <div id="public-club-project-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;" aria-live="polite">
+            <p style="color:var(--muted);font-size:.85rem;">Loading approved club projects…</p>
+          </div>
+        </div>
+      </section>
+
       <div class="accountability-note">
         <h3>Accountability matters</h3>
         <p>Club activities shared here will be documented with dates and descriptions. Photographs and personal stories will only be published with appropriate permission. Proposed activities will be clearly identified until they are approved and completed.</p>
@@ -1763,6 +1782,21 @@
       <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:28px;">
         <a href="#register" class="btn btn-forest">Become a Member</a>
         <a href="https://wa.me/254769529801" target="_blank" rel="noopener" class="btn btn-outline-forest">Contact the Club</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="section white-bg">
+    <div class="container">
+      <div class="section-head">
+        <span class="badge badge-forest">Who We Are</span>
+        <h2 class="section-title">Compassion That Becomes Action</h2>
+        <p class="section-sub">Share A Smile Charity Club brings Laikipia University students together to serve communities with kindness, dignity and accountability.</p>
+      </div>
+      <div class="public-impact-grid">
+        <article class="public-impact-card"><strong>Our Mission</strong><p>To mobilise students to respond to community needs through practical service, inclusion, mentorship and acts of compassion.</p></article>
+        <article class="public-impact-card"><strong>Our Vision</strong><p>Communities where people feel valued, supported and encouraged to reach their potential.</p></article>
+        <article class="public-impact-card"><strong>Our Approach</strong><p>Listen first, work with host institutions, protect dignity and document activities responsibly.</p></article>
       </div>
     </div>
   </section>
@@ -2949,6 +2983,34 @@ function doPost(e) {
     function impactGalleryPublicUrl(path) {
       return SUPABASE_URL+'/storage/v1/object/public/club-impact-gallery/'+String(path||'').split('/').map(encodeURIComponent).join('/');
     }
+
+    async function loadPublicClubProjects() {
+      const host=document.getElementById('public-club-project-list');
+      if(!host)return;
+      try {
+        const url=SUPABASE_URL+'/rest/v1/club_projects?select=project_code,title,summary,location,lead_office,proposed_start_date,proposed_end_date,status&public_visible=eq.true&status=in.(approved,in_progress,completed)&order=proposed_start_date.asc.nullslast,created_at.desc&limit=18';
+        const response=await fetch(url,{headers:{apikey:SUPABASE_ANON_KEY}});
+        const rows=await response.json().catch(()=>[]);
+        if(!response.ok)throw new Error('Could not load approved projects.');
+        if(!rows.length){
+          host.innerHTML='<p style="grid-column:1/-1;color:var(--muted);font-size:.88rem;background:#fff;border:1px solid #dce5f1;border-radius:14px;padding:18px;">No approved projects have been published yet. Project proposals remain under internal review until the club confirms the necessary arrangements.</p>';
+          return;
+        }
+        const labels={approved:'Approved',in_progress:'In progress',completed:'Completed'};
+        host.innerHTML=rows.map(row=>{
+          const date=row.proposed_start_date?new Date(row.proposed_start_date+'T00:00:00').toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'}):'Date to be announced';
+          return '<article style="background:#fff;border:1px solid #dce5f1;border-radius:16px;padding:18px;box-shadow:0 8px 24px rgba(18,59,114,.05);">'+
+            '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;"><span style="font-size:.68rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#123B72;">'+escapeHtml(row.lead_office||'Club project')+'</span><span style="font-size:.68rem;font-weight:800;color:#17623b;background:#edf7f0;padding:5px 8px;border-radius:999px;">'+escapeHtml(labels[row.status]||row.status)+'</span></div>'+
+            '<h3 style="font-size:1rem;color:#123B72;margin:12px 0 7px;">'+escapeHtml(row.title)+'</h3>'+
+            '<p style="font-size:.83rem;color:#52647a;line-height:1.6;">'+escapeHtml(row.summary||'Further details will be shared by the club.')+'</p>'+
+            '<div style="margin-top:13px;padding-top:10px;border-top:1px solid #edf0f4;font-size:.75rem;color:#52647a;">'+escapeHtml(row.location||'Location to be confirmed')+' · '+escapeHtml(date)+'</div>'+
+          '</article>';
+        }).join('');
+      } catch(error) {
+        host.innerHTML='<p style="grid-column:1/-1;color:var(--muted);font-size:.85rem;">Approved projects are temporarily unavailable. Please check again later.</p>';
+      }
+    }
+
     async function loadPublicImpactGallery() {
       const host=document.getElementById('public-impact-gallery');if(!host)return;
       try{
@@ -3005,6 +3067,7 @@ function doPost(e) {
       if(heroCountEl)heroCountEl.textContent='…';
       loadPublicRegistrationCount();
       loadPublicImpactGallery();
+      loadPublicClubProjects();
 
       // Registration numbers are issued by Supabase, not generated from this browser's local list.
     }
@@ -4644,6 +4707,136 @@ function doPost(e) {
     }
 
 
+
+    window.clubProjectRows=[];
+    const clubProjectStatusLabels={proposed:'Proposed',under_review:'Under review',approved:'Approved',in_progress:'In progress',completed:'Completed',on_hold:'On hold',cancelled:'Cancelled'};
+    function clubProjectDate(value){return value?new Date(String(value).slice(0,10)+'T00:00:00').toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'}):'Not set';}
+
+    async function loadClubProjects(){
+      const host=document.getElementById('club-project-list');
+      if(!host||!executiveAccessToken||!activeExecutiveSession)return;
+      host.textContent='Loading club projects…';
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/club_projects?select=id,project_code,title,summary,objectives,location,lead_office,proposed_start_date,proposed_end_date,status,public_visible,created_at,review_note&order=created_at.desc&limit=60',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
+        const rows=await response.json().catch(()=>[]);
+        if(!response.ok)throw new Error(rows.message||rows.details||'Could not load club projects.');
+        window.clubProjectRows=rows;
+        const selector=document.getElementById('club-project-update-code');
+        if(selector){
+          const previous=selector.value;
+          selector.innerHTML='<option value="">Choose a project</option>'+rows.map(p=>'<option value="'+escapeHtml(p.project_code)+'">'+escapeHtml(p.title)+'</option>').join('');
+          if(rows.some(p=>p.project_code===previous))selector.value=previous;
+        }
+        if(!rows.length){host.innerHTML='<p style="font-size:.82rem;color:var(--muted);">No project proposals have been submitted yet.</p>';return;}
+        host.innerHTML=rows.map(p=>{
+          const chair=!!activeExecutiveSession.isChairperson;
+          const status=clubProjectStatusLabels[p.status]||p.status;
+          const objectives=Array.isArray(p.objectives)&&p.objectives.length?'<ul style="margin:8px 0 0;padding-left:19px;font-size:.76rem;color:var(--muted);">'+p.objectives.map(x=>'<li>'+escapeHtml(x)+'</li>').join('')+'</ul>':'';
+          const controls=chair?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">'+
+            '<button type="button" class="btn btn-outline-forest" style="padding:7px 9px;font-size:.7rem;" onclick="reviewClubProject(\''+escapeHtml(p.id)+'\',\'approved\')">Approve</button>'+
+            '<button type="button" class="btn btn-forest" style="padding:7px 9px;font-size:.7rem;" onclick="reviewClubProject(\''+escapeHtml(p.id)+'\',\'in_progress\')">Start project</button>'+
+            '<button type="button" class="btn btn-outline-forest" style="padding:7px 9px;font-size:.7rem;" onclick="reviewClubProject(\''+escapeHtml(p.id)+'\',\'completed\')">Mark completed</button>'+
+            '<button type="button" class="btn btn-outline-gold" style="padding:7px 9px;font-size:.7rem;" onclick="reviewClubProject(\''+escapeHtml(p.id)+'\',\'on_hold\')">Place on hold</button></div>':'';
+          return '<article style="border:1px solid var(--border);border-left:4px solid '+(p.status==='completed'?'#16804a':'var(--gold)')+';border-radius:12px;padding:13px;background:#fff;">'+
+            '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong style="font-size:.9rem;color:var(--forest);">'+escapeHtml(p.title)+'</strong><span style="font-size:.68rem;font-weight:900;text-transform:uppercase;color:var(--muted);">'+escapeHtml(status)+'</span></div>'+
+            '<p style="font-size:.8rem;color:var(--muted);margin:7px 0;">'+escapeHtml(p.summary||'No summary supplied.')+'</p>'+
+            '<div style="font-size:.72rem;color:var(--muted);">'+escapeHtml(p.location||'Location not set')+' · Lead: '+escapeHtml(p.lead_office||'Not assigned')+' · Proposed start: '+escapeHtml(clubProjectDate(p.proposed_start_date))+'</div>'+
+            objectives+
+            '<div style="font-size:.7rem;margin-top:8px;color:'+(p.public_visible?'#17623b':'#8a5a12')+';">'+(p.public_visible?'Publicly published':'Internal executive workspace only')+'</div>'+
+            (p.review_note?'<p style="font-size:.75rem;margin-top:7px;color:var(--muted);"><b>Chairperson note:</b> '+escapeHtml(p.review_note)+'</p>':'')+controls+
+          '</article>';
+        }).join('');
+        await loadClubProjectUpdates();
+      }catch(error){host.textContent='Could not load projects: '+(error.message||'Please refresh.');}
+    }
+
+    async function submitClubProjectProposal(event){
+      event.preventDefault();
+      if(!activeExecutiveSession||!executiveAccessToken)return;
+      const form=event.target,button=form.querySelector('button[type="submit"]'),status=document.getElementById('club-project-create-status');
+      const value=id=>form.querySelector('#'+id)?.value.trim()||'';
+      const title=value('club-project-title'),summary=value('club-project-summary'),location=value('club-project-location'),start=value('club-project-start'),lead=value('club-project-lead');
+      if(title.length<3||summary.length<10){status.textContent='Add a project title and a useful summary.';return;}
+      const code='SAS-'+new Date().getFullYear()+'-'+(window.crypto?.randomUUID?crypto.randomUUID().slice(0,8):Math.random().toString(36).slice(2,10)).toUpperCase();
+      button.disabled=true;button.textContent='Submitting proposal…';status.textContent='';
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/club_projects',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify({project_code:code,title,summary,location,lead_office:lead||activeExecutiveSession.position,proposed_start_date:start||null,status:'proposed',public_visible:false,created_by:activeExecutiveSession.authUserId})});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.message||result.details||'Project proposal could not be submitted.');
+        form.reset();status.textContent='Project proposal submitted. It remains internal until reviewed by the Chairperson.';status.style.color='var(--forest)';
+        await recordExecutiveActivity('Submitted project proposal',title);
+        await loadClubProjects();showToast('Project proposal submitted.');
+      }catch(error){status.textContent=error.message||'Could not submit proposal.';status.style.color='#b42318';}
+      finally{button.disabled=false;button.textContent='Submit project proposal';}
+    }
+
+    async function reviewClubProject(id,decision){
+      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return;
+      if(!['approved','in_progress','completed','on_hold'].includes(decision))return;
+      const note=window.prompt('Optional Chairperson review note:')||null;
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/club_projects?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify({status:decision,public_visible:['approved','in_progress','completed'].includes(decision),reviewed_by:activeExecutiveSession.authUserId,reviewed_at:new Date().toISOString(),review_note:note,updated_at:new Date().toISOString()})});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.message||result.details||'Project review could not be saved.');
+        await recordExecutiveActivity('Reviewed club project',id+' • '+decision);
+        await loadClubProjects();await loadPublicClubProjects();showToast('Project status updated.');
+      }catch(error){showToast(error.message||'Could not update project.');}
+    }
+
+    async function loadClubProjectUpdates(){
+      const host=document.getElementById('club-project-updates-list');
+      if(!host||!executiveAccessToken||!activeExecutiveSession)return;
+      host.textContent='Loading project updates…';
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/executive_project_updates?select=id,project_code,office,entry_type,title,details,requested_change,status,created_at,review_note&order=created_at.desc&limit=80',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
+        const rows=await response.json().catch(()=>[]);
+        if(!response.ok)throw new Error(rows.message||rows.details||'Could not load project updates.');
+        if(!rows.length){host.innerHTML='<p style="font-size:.78rem;color:var(--muted);">No project progress updates or adjustment requests yet.</p>';return;}
+        host.innerHTML=rows.map(row=>{
+          const project=window.clubProjectRows.find(p=>p.project_code===row.project_code);
+          const chair=!!activeExecutiveSession.isChairperson;
+          const label=row.entry_type==='adjustment'?'Adjustment request':'Progress update';
+          return '<article style="border:1px solid var(--border);border-radius:10px;padding:10px;margin:7px 0;background:#fff;">'+
+            '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong style="font-size:.8rem;color:var(--forest);">'+escapeHtml(row.title)+'</strong><span style="font-size:.68rem;font-weight:800;color:var(--muted);">'+escapeHtml(row.status)+'</span></div>'+
+            '<div style="font-size:.69rem;color:var(--muted);margin:4px 0;">'+escapeHtml(project?.title||row.project_code)+' · '+escapeHtml(row.office)+' · '+label+' · '+new Date(row.created_at).toLocaleString('en-KE')+'</div>'+
+            '<p style="font-size:.78rem;white-space:pre-wrap;">'+escapeHtml(row.details)+'</p>'+
+            (row.requested_change?'<p style="font-size:.75rem;background:var(--cream);padding:7px;border-radius:7px;"><b>Requested adjustment:</b> '+escapeHtml(row.requested_change)+'</p>':'')+
+            (row.review_note?'<p style="font-size:.73rem;color:var(--muted);"><b>Review note:</b> '+escapeHtml(row.review_note)+'</p>':'')+
+            (chair&&row.status==='pending'?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;"><button class="btn btn-outline-forest" type="button" style="padding:6px 9px;font-size:.68rem;" onclick="reviewClubProjectUpdate(\''+escapeHtml(row.id)+'\',\'approved\')">Approve update</button><button class="btn btn-outline-gold" type="button" style="padding:6px 9px;font-size:.68rem;" onclick="reviewClubProjectUpdate(\''+escapeHtml(row.id)+'\',\'declined\')">Decline</button></div>':'')+
+          '</article>';
+        }).join('');
+      }catch(error){host.textContent='Could not load project updates: '+(error.message||'Please refresh.');}
+    }
+
+    async function submitClubProjectUpdate(event){
+      event.preventDefault();
+      if(!activeExecutiveSession||!executiveAccessToken)return;
+      const form=event.target,button=form.querySelector('button[type="submit"]'),status=document.getElementById('club-project-update-status');
+      const value=id=>form.querySelector('#'+id)?.value.trim()||'';
+      const projectCode=value('club-project-update-code'),entryType=value('club-project-update-type'),title=value('club-project-update-title'),details=value('club-project-update-details'),change=value('club-project-update-change');
+      if(!projectCode||title.length<3||details.length<3){status.textContent='Choose a project and complete the title and update details.';return;}
+      button.disabled=true;button.textContent='Submitting update…';status.textContent='';
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/executive_project_updates',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify({project_code:projectCode,office:activeExecutiveSession.position,entry_type:entryType,title,details,requested_change:change||null,created_by:activeExecutiveSession.authUserId})});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.message||result.details||'Project update could not be submitted.');
+        form.reset();status.textContent='Update submitted to the Chairperson for review.';status.style.color='var(--forest)';
+        await recordExecutiveActivity('Submitted project update',title);await loadClubProjectUpdates();showToast('Project update submitted.');
+      }catch(error){status.textContent=error.message||'Could not submit update.';status.style.color='#b42318';}
+      finally{button.disabled=false;button.textContent='Submit update';}
+    }
+
+    async function reviewClubProjectUpdate(id,decision){
+      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return;
+      const note=window.prompt('Optional Chairperson note:')||null;
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/executive_project_updates?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify({status:decision,reviewed_by:activeExecutiveSession.authUserId,reviewed_at:new Date().toISOString(),review_note:note})});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.message||result.details||'Project update review could not be saved.');
+        await recordExecutiveActivity('Reviewed project update',id+' • '+decision);await loadClubProjectUpdates();showToast('Project update '+decision+'.');
+      }catch(error){showToast(error.message||'Could not review update.');}
+    }
+
     async function loadOutreachProjectUpdates() {
       const host=document.getElementById('outreach-project-updates');
       if(!host||!executiveAccessToken||!activeExecutiveSession)return;
@@ -4784,39 +4977,42 @@ function doPost(e) {
             <div id="executive-task-list" aria-live="polite" style="display:grid;gap:8px;">Loading duties…</div>
           </div>
         </section>`;
-      const outreachProjectCard = (activeExecutiveSession.isChairperson || ['Vice Chairperson','Secretary General','Assistant Secretary','Treasurer','Organising Secretary','Publicity Officer','Projects Coordinator','Welfare Coordinator','Partnership Coordinator','Ordinary Members Representative','Director of Community Outreach','Donations Coordinator','Advisor','Education and Mentorship Officer','Director of Programmes'].includes(activeExecutiveSession.position)) ? `
-        <section id="february-outreach-project" style="background:#fff;border:2px solid var(--forest);border-radius:16px;padding:17px;margin-bottom:16px;box-shadow:var(--shadow-sm);scroll-margin-top:18px;">
-          <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:6px;"><span style="font-size:1.35rem;">🤝</span><span style="font-size:.7rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);">Dedicated project workspace • Pinned</span></div>
-          <h3 style="font-size:1.2rem;font-weight:900;color:var(--forest);margin:0 0 5px;">February 2027 Outreach • Ol Kalou</h3>
-          <p style="font-size:.82rem;color:var(--muted);margin:0 0 12px;">Ability Beyond Disability — proposed visit to Ol-Kalou School for the Disabled. The date, host approval, transport and budget remain subject to confirmation.</p>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-bottom:13px;">
-            <div style="background:var(--cream);padding:10px;border-radius:10px;"><div style="font-size:.65rem;color:var(--muted);font-weight:800;">PROPOSED DATE</div><strong style="color:var(--forest);">6 Feb 2027</strong></div>
-            <div style="background:var(--cream);padding:10px;border-radius:10px;"><div style="font-size:.65rem;color:var(--muted);font-weight:800;">TARGET PARTICIPANTS</div><strong style="color:var(--forest);">60 people</strong></div>
-            <div style="background:var(--cream);padding:10px;border-radius:10px;"><div style="font-size:.65rem;color:var(--muted);font-weight:800;">PROPOSED CONTRIBUTION</div><strong style="color:var(--forest);">KSh 350 each</strong></div>
-            <div style="background:var(--cream);padding:10px;border-radius:10px;"><div style="font-size:.65rem;color:var(--muted);font-weight:800;">POTENTIAL COLLECTION</div><strong style="color:var(--forest);">KSh 21,000</strong></div>
-          </div>
-          <p style="font-size:.76rem;color:var(--muted);margin:0 0 12px;">No contribution collection, purchases or commitments should be treated as approved until the Chairperson confirms the school's needs and the university's bus quotation.</p>
-          <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:8px;">
-            <h4 style="font-size:.92rem;color:var(--forest);margin:0 0 8px;">Project task tracker</h4>
-            <div id="outreach-project-task-list" style="display:grid;gap:7px;">Loading project duties…</div>
-          </div>
-          <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px;">
-            <h4 style="font-size:.92rem;color:var(--forest);margin:0 0 8px;">Submit progress or request an adjustment</h4>
-            <form id="outreach-project-update-form" onsubmit="submitOutreachProjectUpdate(event)" style="display:grid;gap:8px;">
-              <select id="outreach-entry-type" class="field-select" required><option value="progress">Progress update</option><option value="adjustment">Request a project adjustment</option></select>
-              <input id="outreach-entry-title" class="field-input" maxlength="140" required placeholder="Short title (e.g. School needs confirmed)">
-              <textarea id="outreach-entry-details" class="field-input" rows="3" maxlength="4000" required placeholder="What has been done, what was learned, or why an adjustment is needed…"></textarea>
-              <input id="outreach-requested-change" class="field-input" maxlength="1200" placeholder="If requesting an adjustment, specify the proposed change (date, venue, budget, activity, transport, etc.)">
-              <div id="outreach-project-submit-status" role="status" style="font-size:.78rem;"></div>
-              <button class="btn btn-forest" type="submit">Submit to project tracker</button>
+      const outreachProjectCard = activeExecutiveSession ? `
+        <section id="club-project-centre" style="background:#fff;border:2px solid var(--forest);border-radius:16px;padding:17px;margin-bottom:16px;box-shadow:var(--shadow-sm);scroll-margin-top:18px;">
+          <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:6px;"><span style="font-size:1.3rem;">🗂️</span><span style="font-size:.7rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);">Executive workspace</span></div>
+          <h3 style="font-size:1.2rem;font-weight:900;color:var(--forest);margin:0 0 5px;">Activities &amp; Projects Centre</h3>
+          <p style="font-size:.8rem;color:var(--muted);margin:0 0 12px;">Submit project proposals, report progress and request adjustments. Only the Chairperson can approve projects for public publication.</p>
+          <div id="club-project-list" style="display:grid;gap:9px;">Loading club projects…</div>
+          <div style="border-top:1px solid var(--border);padding-top:13px;margin-top:14px;">
+            <h4 style="font-size:.92rem;color:var(--forest);margin:0 0 9px;">Submit a project proposal</h4>
+            <form id="club-project-create-form" onsubmit="submitClubProjectProposal(event)" style="display:grid;gap:8px;">
+              <input id="club-project-title" class="field-input" maxlength="140" required placeholder="Project title">
+              <textarea id="club-project-summary" class="field-input" rows="3" maxlength="2000" required placeholder="Purpose, community need, proposed activities and expected outcomes"></textarea>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
+                <input id="club-project-location" class="field-input" maxlength="180" placeholder="Proposed location">
+                <input id="club-project-start" class="field-input" type="date" aria-label="Proposed start date">
+                <select id="club-project-lead" class="field-select"><option value="">Lead: my office</option>${EXECUTIVE_OFFICERS.map(o=>'<option value="'+escapeHtml(o.position)+'">'+escapeHtml(o.position)+'</option>').join('')}</select>
+              </div>
+              <div id="club-project-create-status" role="status" style="font-size:.78rem;"></div>
+              <button class="btn btn-forest" type="submit">Submit project proposal</button>
             </form>
           </div>
-          <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h4 style="font-size:.92rem;color:var(--forest);margin:0;">${activeExecutiveSession.isChairperson?'All office updates &amp; adjustment requests':'Shared office updates &amp; adjustment requests'}</h4><button type="button" class="btn btn-outline-forest" style="padding:7px 10px;font-size:.75rem;" onclick="loadOutreachProjectUpdates()">Refresh updates</button></div>
-            <div id="outreach-project-updates" style="margin-top:8px;" aria-live="polite">Loading project updates…</div>
+          <div style="border-top:1px solid var(--border);padding-top:13px;margin-top:14px;">
+            <h4 style="font-size:.92rem;color:var(--forest);margin:0 0 9px;">Project progress &amp; adjustment requests</h4>
+            <form id="club-project-update-form" onsubmit="submitClubProjectUpdate(event)" style="display:grid;gap:8px;">
+              <select id="club-project-update-code" class="field-select" required><option value="">Choose a project</option></select>
+              <select id="club-project-update-type" class="field-select"><option value="progress">Progress update</option><option value="adjustment">Request an adjustment</option></select>
+              <input id="club-project-update-title" class="field-input" maxlength="140" required placeholder="Short update title">
+              <textarea id="club-project-update-details" class="field-input" rows="3" maxlength="4000" required placeholder="What has happened, what was learned, or what needs attention?"></textarea>
+              <input id="club-project-update-change" class="field-input" maxlength="1200" placeholder="If requesting an adjustment, describe the proposed change">
+              <div id="club-project-update-status" role="status" style="font-size:.78rem;"></div>
+              <button class="btn btn-outline-forest" type="submit">Submit update</button>
+            </form>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;"><h4 style="font-size:.9rem;color:var(--forest);margin:0;">Shared project updates</h4><button type="button" class="btn btn-outline-forest" style="padding:6px 9px;font-size:.72rem;" onclick="loadClubProjectUpdates()">Refresh updates</button></div>
+            <div id="club-project-updates-list" style="margin-top:8px;" aria-live="polite">Loading updates…</div>
           </div>
         </section>` : '';
-      container.innerHTML=outreachProjectCard + taskCard + calendarCard + retreatNotice + presenceCard + offices.map(off=>{
+      container.innerHTML=outreachProjectCard + calendarCard + retreatNotice + presenceCard + offices.map(off=>{
         const items=String(off.resourceReq||'No resources specified').split(/,|&/).map(x=>x.trim()).filter(Boolean);
         const duties=guides[off.position]||['Perform duties assigned under the Club constitution and approved executive resolutions'];
         const documents=OFFICE_DOCUMENT_KITS[off.position]||[];
@@ -4841,7 +5037,7 @@ function doPost(e) {
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h4 style="font-size:.9rem;color:var(--forest);margin:0;">${activeExecutiveSession.isChairperson?'All office tasks':'Tasks assigned to '+escapeHtml(activeExecutiveSession.position)}</h4><button type="button" class="btn btn-outline-forest" style="padding:7px 10px;font-size:.75rem;" onclick="loadExecutiveTasks()">Refresh tasks</button></div>
           <div id="executive-task-list" style="margin-top:9px;">Loading office tasks…</div>
         </section>`;
-      container.insertAdjacentHTML('beforeend',taskPanel);loadExecutiveTasks();loadOutreachProjectUpdates();
+      container.insertAdjacentHTML('beforeend',taskPanel);loadExecutiveTasks();loadClubProjects();
       container.insertAdjacentHTML('beforeend',reportPanel);loadWeeklyExecutiveReports();
 
       if (['Treasurer','Chairperson'].includes(activeExecutiveSession.position)) {
