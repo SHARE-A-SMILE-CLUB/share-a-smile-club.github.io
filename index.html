@@ -3635,7 +3635,7 @@ function doPost(e) {
       const status=document.getElementById('chair-sms-status');
       if(status)status.textContent='Loading approved members and executive contacts…';
       try {
-        const memberUrl=`${SUPABASE_URL}/rest/v1/members?select=full_name,phone&chair_approved=eq.true&payment_status=eq.approved&order=full_name.asc`;
+        const memberUrl=`${SUPABASE_URL}/rest/v1/members?select=full_name,phone&chair_approved=eq.true&treasurer_approved=eq.true&payment_status=eq.approved&order=full_name.asc`;
         const response=await fetch(memberUrl,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`}});
         const members=await response.json().catch(()=>[]);
         if(!response.ok)throw new Error(members.message||members.details||'Could not load approved member contacts.');
@@ -3737,9 +3737,9 @@ function doPost(e) {
           get('club_activity_attendance?select=id,activity_id,member_id,attendance_status,volunteer_hours,notes,created_at&limit=3000')
         ]);
         const norm=x=>String(x||'').toLowerCase();
-        const approved=members.filter(m=>norm(m.payment_status)==='approved');
-        const pending=members.filter(m=>norm(m.payment_status)==='pending');
+        const approved=members.filter(m=>norm(m.payment_status)==='approved'&&m.chair_approved===true&&m.treasurer_approved===true);
         const rejected=members.filter(m=>norm(m.payment_status)==='rejected');
+        const pending=members.filter(m=>!approved.includes(m)&&!rejected.includes(m));
         const income=ledger.filter(x=>norm(x.entry_type)==='income').reduce((s,x)=>s+Number(x.amount||0),0);
         const expenses=ledger.filter(x=>norm(x.entry_type)==='expense').reduce((s,x)=>s+Number(x.amount||0),0);
         const balance=income-expenses;
@@ -3791,7 +3791,7 @@ function doPost(e) {
       const activity=document.getElementById('chair-attendance-activity');
       const member=document.getElementById('chair-attendance-member');
       if(activity)activity.innerHTML='<option value="">Choose activity</option>'+activities.map(a=>'<option value="'+a.id+'">'+escapeHtml(a.title)+' — '+escapeHtml(new Date(a.starts_at).toLocaleDateString('en-KE'))+'</option>').join('');
-      const approved=members.filter(m=>String(m.payment_status||'').toLowerCase()==='approved');
+      const approved=members.filter(m=>String(m.payment_status||'').toLowerCase()==='approved'&&m.chair_approved===true&&m.treasurer_approved===true);
       if(member)member.innerHTML='<option value="">Choose member</option>'+approved.map(m=>'<option value="'+m.id+'">'+escapeHtml(m.full_name)+' ('+escapeHtml(m.registration_no||('ID '+m.id))+')</option>').join('');
       const summary=document.getElementById('chair-attendance-summary');
       if(summary){
