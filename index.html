@@ -4780,7 +4780,7 @@ function doPost(e) {
         const activityTitle=title;cancelClubContentEdit();status.textContent='Content submitted to the Chairperson for review. Nothing has been posted automatically.';status.style.color='var(--forest)';
         await recordExecutiveActivity(id?'Revised communications draft':'Submitted communications draft',activityTitle+' • '+channel);await loadClubContentCalendar();showToast(id?'Content revised and resubmitted.':'Content submitted for review.');
       }catch(error){status.textContent=error.message||'Could not submit content.';status.style.color='#b42318';}
-      finally{button.disabled=false;if(!document.getElementById('club-content-id')?.value)button.textContent='Submit for Chairperson review';}
+      finally{button.disabled=false;button.textContent=document.getElementById('club-content-id')?.value?'Resubmit for Chairperson review':'Submit for Chairperson review';}
     }
 
     async function reviewClubContentItem(id,decision){
