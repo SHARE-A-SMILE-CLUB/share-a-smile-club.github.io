@@ -3641,87 +3641,6 @@ function doPost(e) {
       const count=document.getElementById('chair-sms-char-count');
       if(count&&message)count.textContent=message.value.length+' / 1000 characters';
     }
-    async function loadChairSmsCentre() {
-      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return;
-      const status=document.getElementById('chair-sms-status');
-      if(status)status.textContent='Loading approved members and executive contacts…';
-      try {
-        const memberUrl=`${SUPABASE_URL}/rest/v1/members?select=full_name,phone&chair_approved=eq.true&treasurer_approved=eq.true&payment_status=eq.approved&order=full_name.asc`;
-        const response=await fetch(memberUrl,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`}});
-        const members=await response.json().catch(()=>[]);
-        if(!response.ok)throw new Error(members.message||members.details||'Could not load approved member contacts.');
-        const byPhone=new Map();
-        let executiveCount=0,memberCount=0;
-        (EXECUTIVE_OFFICERS||[]).filter(o=>!o.isChairperson).forEach(o=>{
-          const phone=normalizeKenyanPhone(o.phone);
-          if(phone.length===10&&!byPhone.has(phone)){byPhone.set(phone,{name:o.name||o.position,phone});executiveCount++;}
-        });
-        (Array.isArray(members)?members:[]).forEach(m=>{
-          const phone=normalizeKenyanPhone(m.phone);
-          if(phone.length===10&&!byPhone.has(phone)){byPhone.set(phone,{name:m.full_name||'Club member',phone});memberCount++;}
-        });
-        chairSmsRecipients=Array.from(byPhone.values()).map(r=>({name:r.name,phone:r.phone}));
-        chairSmsRecipientBreakdown={executives:executiveCount,members:memberCount};
-        const e=document.getElementById('chair-sms-executive-count');
-        const m=document.getElementById('chair-sms-member-count');
-        const t=document.getElementById('chair-sms-total-count');
-        if(e)e.textContent=String(executiveCount);
-        if(m)m.textContent=String(memberCount);
-        if(t)t.textContent=String(chairSmsRecipients.length);
-        if(status)status.textContent=chairSmsRecipients.length?chairSmsRecipients.length+' unique mobile numbers ready. Duplicate numbers are counted once.':'No valid mobile numbers found.';
-        updateChairSmsCharacterCount();
-        await loadChairSmsHistory();
-      } catch(error) {
-        if(status)status.textContent=error.message||'Could not load SMS recipients.';
-        const history=document.getElementById('chair-sms-history');
-        if(history)history.textContent='SMS recipient loading failed.';
-      }
-    }
-    async function loadChairSmsHistory() {
-      const node=document.getElementById('chair-sms-history');
-      if(!node||!executiveAccessToken)return;
-      try{
-        const res=await fetch(`${SUPABASE_URL}/functions/v1/chairperson-sms-broadcast`,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`}});
-        const data=await res.json().catch(()=>({}));
-        if(!res.ok)throw new Error(data.error||'Could not load SMS history.');
-        const rows=Array.isArray(data.broadcasts)?data.broadcasts:[];
-        if(!rows.length){node.innerHTML='<p style="color:var(--muted);">No SMS broadcasts have been sent yet.</p>';return;}
-        node.innerHTML=rows.map(row=>{
-          const date=new Date(row.created_at).toLocaleString('en-KE',{timeZone:'Africa/Nairobi'});
-          return `<div style="border:1px solid var(--border);border-radius:9px;padding:9px;margin:7px 0;"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong style="color:var(--forest);">${chairSmsEscape(row.status.toUpperCase())}</strong><span>${chairSmsEscape(date)}</span></div><div style="margin:5px 0;color:var(--text);white-space:pre-wrap;">${chairSmsEscape(row.message)}</div><div style="font-size:.72rem;color:var(--muted);">${Number(row.sent_count)||0} sent · ${Number(row.failed_count)||0} failed · ${Number(row.recipient_count)||0} recipients</div></div>`;
-        }).join('');
-      }catch(error){node.textContent=error.message||'SMS history is unavailable.';}
-    }
-    async function sendChairSmsBroadcast() {
-      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken){showToast('Only the Chairperson can send club-wide SMS.');return;}
-      const messageNode=document.getElementById('chair-sms-message');
-      const status=document.getElementById('chair-sms-status');
-      const button=document.getElementById('chair-sms-send-btn');
-      const message=String(messageNode?.value||'').trim();
-      if(!message){if(status)status.textContent='Write a message before sending.';return;}
-      if(!chairSmsRecipients.length){if(status)status.textContent='Refresh recipients before sending.';return;}
-      const confirmed=window.confirm('FINAL CONFIRMATION\n\nSend this SMS to ALL '+chairSmsRecipients.length+' unique mobile numbers (executives and approved members)?\n\nMessage:\n'+message+'\n\nSMS charges may apply. Continue?');
-      if(!confirmed)return;
-      if(button)button.disabled=true;
-      if(status)status.textContent='Submitting SMS broadcast to the gateway…';
-      try{
-        const response=await fetch(`${SUPABASE_URL}/functions/v1/chairperson-sms-broadcast`,{
-          method:'POST',
-          headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`},
-          body:JSON.stringify({audience:'everyone',message,recipients:chairSmsRecipients})
-        });
-        const result=await response.json().catch(()=>({}));
-        if(!response.ok)throw new Error(result.error||result.provider_message||'SMS broadcast could not be sent.');
-        if(status)status.textContent='Broadcast completed: '+result.sent_count+' sent, '+result.failed_count+' failed.';
-        showToast('SMS broadcast processed: '+result.sent_count+' sent.');
-        await loadChairSmsHistory();
-        recordExecutiveActivity('SMS broadcast sent',result.sent_count+' sent; '+result.failed_count+' failed; audience everyone').catch(()=>{});
-      }catch(error){
-        if(status)status.textContent=error.message||'SMS gateway error.';
-        showToast(error.message||'SMS broadcast failed.');
-      }finally{if(button)button.disabled=false;}
-    }
-
     async function loadChairCommandCentre() {
       if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return;
       const status=document.getElementById('chair-command-status');
@@ -4147,7 +4066,7 @@ function doPost(e) {
       renderOfficeResources();
       const chairAuditDashboard=document.getElementById('chair-dashboard-audit-card');
       if(chairAuditDashboard)chairAuditDashboard.classList.toggle('hidden',!officer.isChairperson);
-      if(officer.isChairperson){await loadChairCommandCentre();await loadChairExecutiveAudit();await loadChairSmsCentre();}
+      if(officer.isChairperson){await loadChairCommandCentre();await loadChairExecutiveAudit();}
       await refreshExecutivePassportStatus();
       applyRoleBasedPortalVisibility();switchPortalTab(executivePassportUploaded ? 'register' : 'resources');loadExecutiveReminders().catch(error=>console.warn('Reminder feed unavailable:',error));document.getElementById('cloud-url-input').value=localStorage.getItem(KEYS.CLOUD_URL)||'';renderAlertsFeed();
       if(executiveAccessToken){await loadSupabaseRegistrations();startChairRegistrationPolling();}else renderPortalMembersTable();
