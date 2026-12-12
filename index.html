@@ -1711,8 +1711,8 @@
             <div class="stat-label">Closing Deadline</div>
           </div>
           <div class="stat-box">
-            <div class="stat-num" id="hero-member-count">60+</div>
-            <div class="stat-label">Verified Members</div>
+            <div class="stat-num" id="hero-member-count">…</div>
+            <div class="stat-label">Applications Received</div>
           </div>
         </div>
       </div>
@@ -2924,11 +2924,27 @@ function doPost(e) {
       return created;
     }
 
+    async function loadPublicRegistrationCount() {
+      const heroCountEl=document.getElementById('hero-member-count');
+      if(!heroCountEl)return;
+      try {
+        const response=await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_registration_count`,{
+          method:'POST',
+          headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},
+          body:'{}'
+        });
+        const count=await response.json().catch(()=>null);
+        if(!response.ok||!Number.isFinite(Number(count)))throw new Error('Public count unavailable.');
+        heroCountEl.textContent=Number(count).toLocaleString('en-KE');
+      } catch(error) {
+        heroCountEl.textContent='Growing';
+      }
+    }
+
     function refreshRegistryCounters() {
-      const members = getMembers();
-      const studentCount = Math.max(0, members.length - 1);
-      const heroCountEl = document.getElementById('hero-member-count');
-      if (heroCountEl) heroCountEl.textContent = `${studentCount}+`;
+      const heroCountEl=document.getElementById('hero-member-count');
+      if(heroCountEl)heroCountEl.textContent='…';
+      loadPublicRegistrationCount();
 
       // Registration numbers are issued by Supabase, not generated from this browser's local list.
     }
