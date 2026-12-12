@@ -2236,11 +2236,11 @@
     <div style="border:1px solid var(--border);border-radius:11px;padding:12px;"><h4 style="font-size:.88rem;color:var(--forest);margin:0 0 8px;">Latest executive reports</h4><div id="chair-command-reports" style="font-size:.78rem;color:var(--muted);">Loading reports…</div></div>
     <div style="border:1px solid var(--border);border-radius:11px;padding:12px;"><h4 style="font-size:.88rem;color:var(--forest);margin:0 0 8px;">Upcoming club activities</h4><div id="chair-command-activities" style="font-size:.78rem;color:var(--muted);">Loading activities…</div></div>
   </div>
-  <div style="border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:12px;">
+  <details style="border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:10px;"><summary style="cursor:pointer;font-weight:800;color:var(--forest);font-size:.86rem;">Member directory &amp; digital ID cards</summary><div style="padding-top:10px;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div><h4 style="font-size:.9rem;color:var(--forest);margin:0 0 3px;">Member Directory &amp; Digital ID Cards</h4><p style="font-size:.72rem;color:var(--muted);margin:0;">Chairperson-only directory. Digital cards are available only for approved members.</p></div><button type="button" class="btn btn-outline-forest" style="padding:7px 10px;" onclick="exportChairMemberDirectory()">Export member list (CSV)</button></div>
     <input id="chair-member-search" type="search" class="field-input" placeholder="Search name, registration number, student ID or phone…" oninput="filterChairMemberDirectory()" style="margin:10px 0;width:100%;">
     <div id="chair-member-directory" style="font-size:.78rem;color:var(--muted);">Member directory will load with the dashboard.</div>
-  </div><div style="border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:12px;">
+  </div></details><details style="border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:10px;"><summary style="cursor:pointer;font-weight:800;color:var(--forest);font-size:.86rem;">Outreach &amp; volunteer attendance</summary><div style="padding-top:10px;">
     <h4 style="font-size:.9rem;color:var(--forest);margin:0 0 4px;">Outreach &amp; Volunteer Attendance</h4>
     <p style="font-size:.72rem;color:var(--muted);margin:0 0 10px;">Record member participation and volunteer hours against a scheduled club activity.</p>
     <form id="chair-attendance-form" onsubmit="saveChairActivityAttendance(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;">
@@ -2253,7 +2253,7 @@
     </form>
     <div id="chair-attendance-status-message" role="status" style="font-size:.74rem;color:var(--muted);margin-top:8px;">Attendance records will load with the dashboard.</div>
     <div id="chair-attendance-summary" style="font-size:.75rem;margin-top:8px;"></div>
-  </div><div style="border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:12px;"><h4 style="font-size:.9rem;color:var(--forest);margin:0 0 7px;">Budget control &amp; spending</h4><div id="chair-command-budgets" style="font-size:.76rem;color:var(--muted);">Loading approved budgets…</div></div><div id="chair-command-impact-data" class="hidden"></div>
+  </div></details><details style="border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:10px;"><summary style="cursor:pointer;font-weight:800;color:var(--forest);font-size:.86rem;">Budget control &amp; spending</summary><div style="padding-top:10px;"><div id="chair-command-budgets" style="font-size:.76rem;color:var(--muted);">Loading approved budgets…</div></div></details><div id="chair-command-impact-data" class="hidden"></div>
 </section>
 <section id="chair-dashboard-audit-card" class="hidden" style="background:#fff;border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin:0 0 16px;box-shadow:var(--shadow-sm);">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
