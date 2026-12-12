@@ -2976,15 +2976,29 @@ function doPost(e) {
         host.innerHTML=rows.map(item=>'<article style="background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm);"><img src="'+escapeHtml(impactGalleryPublicUrl(item.image_path))+'" alt="'+escapeHtml(item.title)+'" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block;"><div style="padding:12px;"><strong style="color:var(--forest);">'+escapeHtml(item.title)+'</strong>'+(item.activity_date?'<div style="font-size:.7rem;color:var(--muted);margin:3px 0;">'+escapeHtml(new Date(item.activity_date+'T00:00:00').toLocaleDateString('en-KE'))+'</div>':'')+(item.description?'<p style="font-size:.8rem;color:var(--muted);margin-top:6px;">'+escapeHtml(item.description)+'</p>':'')+'</div></article>').join('');
       }catch(error){host.innerHTML='<p style="color:var(--muted);font-size:.85rem;">The impact gallery could not load just now.</p>';}
     }
+
     async function loadImpactGalleryManager() {
       const host=document.getElementById('impact-gallery-manage-list');if(!host||!executiveAccessToken)return;
-      host.textContent='Loading published photos…';
+      host.textContent='Loading gallery submissions…';
       try{
-        const response=await fetch(SUPABASE_URL+'/rest/v1/impact_gallery_items?select=id,title,activity_date,image_path,published&order=created_at.desc&limit=40',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
+        const response=await fetch(SUPABASE_URL+'/rest/v1/impact_gallery_items?select=id,title,activity_date,image_path,published,consent_confirmed&order=created_at.desc&limit=60',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
         const rows=await response.json().catch(()=>[]);
         if(!response.ok)throw new Error(rows.message||'Could not load gallery records.');
-        host.innerHTML=rows.length?'<h4 style="font-size:.85rem;color:var(--forest);margin-bottom:7px;">Uploaded gallery photos</h4>'+rows.map(item=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--border);"><span style="font-size:.8rem;">'+escapeHtml(item.title)+' <small style="color:var(--muted);">'+(item.published?'• Published':'• Draft')+'</small></span><button type="button" class="btn btn-outline-forest" style="padding:6px 9px;font-size:.72rem;" onclick="deleteImpactGalleryItem(\''+escapeHtml(item.id)+'\')">Delete</button></div>').join(''):'<p style="font-size:.78rem;color:var(--muted);">No activity photos uploaded yet.</p>';
+        host.innerHTML=rows.length?'<h4 style="font-size:.85rem;color:var(--forest);margin-bottom:7px;">Gallery submissions</h4>'+rows.map(item=>{
+          const label=item.published&&item.consent_confirmed?'• Published publicly':item.consent_confirmed?'• Awaiting Chairperson approval':'• Consent not confirmed';
+          const review=activeExecutiveSession?.isChairperson&&item.consent_confirmed?(item.published?'<button type="button" class="btn btn-outline-gold" style="padding:6px 9px;font-size:.7rem;" onclick="setImpactGalleryPublished(\''+escapeHtml(item.id)+'\',false)">Unpublish</button>':'<button type="button" class="btn btn-forest" style="padding:6px 9px;font-size:.7rem;" onclick="setImpactGalleryPublished(\''+escapeHtml(item.id)+'\',true)">Approve &amp; publish</button>'):'';
+          return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--border);"><span style="font-size:.8rem;">'+escapeHtml(item.title)+' <small style="color:var(--muted);">'+label+'</small></span><span style="display:flex;gap:6px;flex-wrap:wrap;">'+review+'<button type="button" class="btn btn-outline-forest" style="padding:6px 9px;font-size:.7rem;" onclick="deleteImpactGalleryItem(\''+escapeHtml(item.id)+'\')">Delete</button></span></div>';
+        }).join(''):'<p style="font-size:.78rem;color:var(--muted);">No activity photos uploaded yet.</p>';
       }catch(error){host.textContent='Gallery records could not load: '+error.message;}
+    }
+    async function setImpactGalleryPublished(id,published){
+      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return showToast('Only the Chairperson can approve public gallery photos.');
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/impact_gallery_items?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify({published:!!published,updated_at:new Date().toISOString()})});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.message||result.details||'Gallery approval could not be saved.');
+        await loadImpactGalleryManager();await loadPublicImpactGallery();showToast(published?'Photo approved and published.':'Photo removed from the public gallery.');
+      }catch(error){showToast(error.message||'Could not update gallery publication.');}
     }
     async function deleteImpactGalleryItem(id) {
       if(!activeExecutiveSession?.isChairperson&&!['Publicity Officer','Director of Community Outreach','Projects Coordinator'].includes(activeExecutiveSession?.position))return showToast('You are not authorised to manage gallery photos.');
@@ -3011,10 +3025,10 @@ function doPost(e) {
       try{
         const upload=await fetch(SUPABASE_URL+'/storage/v1/object/club-impact-gallery/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,'Content-Type':file.type,'x-upsert':'false'},body:file});
         const uploadResult=await upload.json().catch(()=>({}));if(!upload.ok)throw new Error(uploadResult.message||uploadResult.error||'Photo upload failed.');
-        const payload={title:document.getElementById('impact-gallery-title').value.trim(),description:document.getElementById('impact-gallery-description').value.trim(),activity_date:document.getElementById('impact-gallery-date').value||null,image_path:path,published:true,consent_confirmed:true,created_by:activeExecutiveSession.authUserId};
+        const payload={title:document.getElementById('impact-gallery-title').value.trim(),description:document.getElementById('impact-gallery-description').value.trim(),activity_date:document.getElementById('impact-gallery-date').value||null,image_path:path,published:false,consent_confirmed:true,created_by:activeExecutiveSession.authUserId};
         const save=await fetch(SUPABASE_URL+'/rest/v1/impact_gallery_items',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify(payload)});
         const saved=await save.json().catch(()=>({}));if(!save.ok){await fetch(SUPABASE_URL+'/storage/v1/object/club-impact-gallery/'+path.split('/').map(encodeURIComponent).join('/'),{method:'DELETE',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});throw new Error(saved.message||saved.details||'Gallery record could not be saved.');}
-        form.reset();status.textContent='Photo uploaded and published after consent confirmation.';await loadImpactGalleryManager();await loadPublicImpactGallery();showToast('Impact photo published.');
+        form.reset();status.textContent='Photo uploaded. It will appear publicly after Chairperson approval.';await loadImpactGalleryManager();await loadPublicImpactGallery();showToast('Photo submitted for Chairperson review.');
       }catch(error){status.textContent=error.message||'Photo upload failed.';}
       finally{button.disabled=false;}
     });
@@ -4987,14 +5001,14 @@ function doPost(e) {
         container.insertAdjacentHTML('beforeend',`
           <section id="office-impact-gallery-manager" style="background:#fff;border:1.5px solid var(--gold-border);border-radius:14px;padding:16px;margin:12px 0;">
             <h3 style="color:var(--forest);font-size:1rem;margin-bottom:5px;">Public Impact Gallery</h3>
-            <p style="font-size:.78rem;color:var(--muted);margin-bottom:12px;">Upload genuine club activity photos. Uploading publishes the image publicly, so confirm permission first. JPEG, PNG or WebP; maximum 5 MB.</p>
+            <p style="font-size:.78rem;color:var(--muted);margin-bottom:12px;">Upload genuine club activity photos and confirm participant permission. New photos remain private until the Chairperson reviews and publishes them. JPEG, PNG or WebP; maximum 5 MB.</p>
             <form id="impact-gallery-upload-form" style="display:grid;gap:9px;">
               <label class="field-label" for="impact-gallery-title">Activity title</label><input class="field-input" id="impact-gallery-title" maxlength="120" required placeholder="e.g. Community clean-up">
               <label class="field-label" for="impact-gallery-date">Activity date</label><input class="field-input" id="impact-gallery-date" type="date">
               <label class="field-label" for="impact-gallery-description">Short description</label><textarea class="field-input" id="impact-gallery-description" rows="2" maxlength="600" placeholder="Briefly describe what the club did."></textarea>
               <label class="field-label" for="impact-gallery-image">Activity photo</label><input class="field-input" id="impact-gallery-image" type="file" accept="image/jpeg,image/png,image/webp" required>
               <label style="display:flex;align-items:flex-start;gap:9px;font-size:.78rem;color:var(--muted);line-height:1.5;"><input id="impact-gallery-consent" type="checkbox" required style="margin-top:3px;"> I confirm that the people shown, or their parent/guardian or host institution where appropriate, have given permission for this image to be published publicly.</label>
-              <button class="btn btn-forest" type="submit">Upload &amp; Publish Photo</button>
+              <button class="btn btn-forest" type="submit">Upload for Chairperson Approval</button>
               <div id="impact-gallery-upload-status" role="status" aria-live="polite" style="font-size:.8rem;color:var(--muted);"></div>
             </form>
             <div id="impact-gallery-manage-list" style="margin-top:14px;"></div>
