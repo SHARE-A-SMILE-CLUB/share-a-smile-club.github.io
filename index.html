@@ -129,39 +129,24 @@
       background-size: 190px 190px;
     }
 
-    /* Decorative festive border accents on the main page canvas. */
-    body {
-      border-top: 8px solid transparent;
-      border-image: linear-gradient(90deg, #123B72 0 34%, #D97706 34% 67%, #be2637 67% 100%) 1;
+    /* Consistent Share A Smile identity: university blue, warm gold and white. */
+    body { border-top: 5px solid #123B72; }
+    :focus-visible { outline: 3px solid #D97706 !important; outline-offset: 3px; }
+    html { scroll-behavior: smooth; }
+    section[id] { scroll-margin-top: 110px; }
+    img { max-width: 100%; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
-
-    /* A lively, decorated Christmas tree (no Santa/doll decoration). */
-    .festive-tree-scene {
-      position: fixed; left: 14px; bottom: 12px; z-index: 8;
-      width: clamp(94px, 11vw, 150px); pointer-events: none;
-      filter: drop-shadow(0 5px 9px rgba(0,0,0,.2));
-      transform-origin: 50% 100%; animation: tree-sway 4s ease-in-out infinite;
-    }
-    .festive-tree-scene svg { display:block; width:100%; height:auto; overflow:visible; }
-    .festive-tree-light { animation: tree-twinkle 1.15s ease-in-out infinite alternate; }
-    .festive-tree-light:nth-of-type(2n) { animation-delay:.45s; }
-    .festive-tree-star { transform-box:fill-box; transform-origin:center; animation: star-glow 1.8s ease-in-out infinite; }
-    @keyframes tree-sway { 0%,100% { transform:rotate(-1deg) translateY(0); } 50% { transform:rotate(1deg) translateY(-5px); } }
-    @keyframes tree-twinkle { from { opacity:.45; filter:brightness(.85); } to { opacity:1; filter:brightness(1.5); } }
-    @keyframes star-glow { 0%,100% { transform:scale(1); } 50% { transform:scale(1.14); } }
-    @media (max-width:700px) { .festive-tree-scene { left:7px; bottom:8px; width:82px; } }
-    @media (prefers-reduced-motion:reduce) { .festive-tree-scene,.festive-tree-light,.festive-tree-star { animation:none; } }
-
     /* A calm, uplifting canvas inspired by compassion, growth and togetherness. */
     @media (max-width: 700px) {
       .site-header { top: 92px; }
       body {
         background-image:
           radial-gradient(ellipse at 0% 5%, rgba(18, 59, 114, 0.27) 0, transparent 23rem),
-          radial-gradient(ellipse at 100% 22%, rgba(190, 38, 55, 0.20) 0, transparent 22rem),
-          radial-gradient(ellipse at 90% 90%, rgba(217, 119, 6, 0.22) 0, transparent 23rem),
-          repeating-linear-gradient(135deg, rgba(217, 119, 6, 0.065) 0, rgba(217, 119, 6, 0.065) 2px, transparent 2px, transparent 22px),
-          linear-gradient(145deg, #fff8ed 0%, #f3eee4 52%, #f8e9e7 100%);
+          radial-gradient(ellipse at 100% 22%, rgba(18, 59, 114, 0.12) 0, transparent 22rem),
+          radial-gradient(ellipse at 90% 90%, rgba(217, 119, 6, 0.12) 0, transparent 23rem),
+          linear-gradient(145deg, #ffffff 0%, #f4f7fb 58%, #fffaf0 100%);
         background-attachment: scroll;
       }
     }
@@ -1447,30 +1432,26 @@
       #executive-portal-modal .portal-tab-btn { font-size:.72rem; padding:9px 11px; }
     }
 
+    /* Public-site refinement: clear status, readable cards and accessible controls. */
+    .registration-status-note { margin:14px 0 0;padding:12px 15px;border-left:4px solid #D97706;border-radius:8px;background:rgba(255,255,255,.9);color:#29415f;font-size:.86rem;line-height:1.55; }
+    .public-impact-card strong { font-size:1.18rem;letter-spacing:-.01em; }
+    .public-impact-card { min-height:142px; }
+    .text-activity-card { min-height:150px;display:flex;align-items:stretch; }
+    .text-activity-card div { display:flex;flex-direction:column;justify-content:center; }
+    .text-activity-card h3 { color:#123B72; }
+    .accountability-note { margin:28px auto 0;max-width:900px;padding:20px 22px;border:1px solid #dbe5f1;border-radius:16px;background:#f6f9fd; }
+    .accountability-note h3 { color:#123B72;margin-bottom:6px; }
+    .accountability-note p { color:#52647a;font-size:.88rem;line-height:1.65; }
+    .faq-section { padding:54px 0;background:#f5f8fc; }
+    .faq-list { max-width:900px;margin:24px auto 0;display:grid;gap:10px; }
+    .faq-list details { background:#fff;border:1px solid #dce5f1;border-radius:13px;padding:15px 18px; }
+    .faq-list summary { cursor:pointer;color:#123B72;font-weight:800; }
+    .faq-list details p { margin:10px 0 0;color:#52647a;font-size:.9rem;line-height:1.6; }
+    @media(max-width:760px) { .registration-status-note{font-size:.8rem}.accountability-note{margin-left:14px;margin-right:14px;padding:16px}.faq-section{padding:40px 0} }
+
 </style>
 </head>
 <body>
-  <div class="festive-tree-scene" aria-hidden="true">
-    <svg viewBox="0 0 140 190" role="presentation">
-      <path d="M70 5 L77 22 L95 22 L81 34 L86 51 L70 41 L54 51 L59 34 L45 22 L63 22 Z" fill="#F5B82E" stroke="#B9780B" stroke-width="2" class="festive-tree-star"/>
-      <path d="M70 35 L34 78 L48 76 L20 112 L43 108 L10 151 L130 151 L97 108 L120 112 L92 76 L106 78 Z" fill="#126B43" stroke="#084D32" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M70 43 L70 146" stroke="#2D8B58" stroke-width="3" opacity=".65"/>
-      <path d="M40 84 Q70 99 100 84 M27 119 Q70 137 113 119" fill="none" stroke="#F4C34E" stroke-width="3" stroke-linecap="round"/>
-      <path d="M64 151 H76 V178 H64 Z" fill="#80502D"/>
-      <g stroke="#F8E6B0" stroke-width="1.5">
-        <circle class="festive-tree-light" cx="53" cy="78" r="4" fill="#F8D34D"/>
-        <circle class="festive-tree-light" cx="84" cy="91" r="4" fill="#F35B52"/>
-        <circle class="festive-tree-light" cx="43" cy="116" r="4" fill="#5CC8F2"/>
-        <circle class="festive-tree-light" cx="94" cy="126" r="4" fill="#F8D34D"/>
-        <circle class="festive-tree-light" cx="70" cy="105" r="4" fill="#F35B52"/>
-        <circle class="festive-tree-light" cx="69" cy="139" r="4" fill="#5CC8F2"/>
-      </g>
-      <g fill="#D92F43" stroke="#FFE7A0" stroke-width="1.5">
-        <circle cx="69" cy="66" r="5"/><circle cx="31" cy="139" r="5"/><circle cx="109" cy="145" r="5"/>
-      </g>
-      <path d="M16 180 Q70 174 124 180" fill="none" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
-    </svg>
-  </div>
   <!-- =========================================================================
        SHARED OFFICIAL EMBLEM & FULL LOCKUP SVG DEFINITIONS
        Golden sun halo with 7 rays, smiling coral-red heart, two green leaves,
@@ -1692,8 +1673,9 @@
         </h1>
 
         <p class="hero-copy">
-          Welcome to <strong>Share a Smile Charity Club</strong> at <strong>Laikipia University</strong>. Complete your membership registration before <strong>31st December 2026</strong> by sending the <strong>KSH 100</strong> registration fee via M-Pesa to Treasurer <strong>Lewis Ogachi (0758712751)</strong>, submitting your student details, and verifying your <code>SAS/2026</code> Digital Membership Pass.
+          Welcome to <strong>Share a Smile Charity Club</strong>, a student-led initiative at Laikipia University focused on kindness, inclusion, mentorship and practical community service.
         </p>
+        <p class="registration-status-note" role="status"><strong>University registration status:</strong> Formal recognition is currently undergoing administrative review. Updates will be shared here when confirmed.</p>
 
         <div class="hero-cta-row">
           <a href="#register" class="btn btn-forest">Complete Registration</a>
@@ -1742,16 +1724,16 @@
       </div>
       <div class="public-impact-grid">
         <article class="public-impact-card">
-          <strong>A growing student community</strong>
-          <p>A growing student community united by compassion and service.</p>
+          <strong id="impact-member-count">…</strong>
+          <p>Membership applications received, updated from the club's public registration counter.</p>
         </article>
         <article class="public-impact-card">
-          <strong>Community outreach</strong>
-          <p>Opportunities to turn kindness into practical action through organised service.</p>
+          <strong>Service with dignity</strong>
+          <p>Community initiatives shaped by listening to people and responding to identified needs.</p>
         </article>
         <article class="public-impact-card">
-          <strong>Early February 2027</strong>
-          <p>Our next outreach is being planned. Confirmed date, venue and programme will be announced here.</p>
+          <strong>February 2027 • In planning</strong>
+          <p>A community outreach is being developed. The host, date and programme will be confirmed after the necessary approvals.</p>
         </article>
       </div>
       <div class="section-head" style="margin-top:48px;">
@@ -1760,18 +1742,9 @@
         <p class="section-sub">Join the club, volunteer your time or help strengthen a community initiative.</p>
       </div>
       <div class="public-activity-grid">
-        <article class="public-activity-card">
-          <img src="https://architecture.uonbi.ac.ke/sites/architecture.uonbi.ac.ke/files/inline-images/DSC_4492.JPG" alt="Volunteers working together on a community initiative" loading="lazy">
-          <div><h3>Volunteer Together</h3><p>Bring your energy, ideas and compassion to meaningful service.</p></div>
-        </article>
-        <article class="public-activity-card">
-          <img src="https://kabarak.ac.ke/images/speasyimagegallery/albums/2/images/-c9a9144_thumb.jpg" alt="Community support and care" loading="lazy">
-          <div><h3>Support the Community</h3><p>Help us respond to needs with dignity, empathy and practical support.</p></div>
-        </article>
-        <article class="public-activity-card">
-          <img src="https://nursing.uonbi.ac.ke/sites/nursing.uonbi.ac.ke/files/2019-10/Sabakia%2C%20Mlolongo%2C%20Machakos%20County%20outreach_0.jpg" alt="People joining hands in a group volunteering activity" loading="lazy">
-          <div><h3>Build Lasting Partnerships</h3><p>Work with us to create opportunities for positive and lasting change.</p></div>
-        </article>
+        <article class="public-activity-card text-activity-card"><div><h3>Community Outreach</h3><p>Work with local communities and host institutions to identify needs before planning practical support.</p></div></article>
+        <article class="public-activity-card text-activity-card"><div><h3>Education &amp; Mentorship</h3><p>Encourage learning, confidence and positive opportunities through student-led mentorship.</p></div></article>
+        <article class="public-activity-card text-activity-card"><div><h3>Inclusion &amp; Welfare</h3><p>Promote dignity, accessibility and respectful participation for people of different abilities and backgrounds.</p></div></article>
       </div>
       <div style="margin-top:34px;">
         <div class="section-head" style="margin-bottom:16px;">
@@ -1782,6 +1755,10 @@
         <div id="public-impact-gallery" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;">
           <p style="color:var(--muted);font-size:.85rem;">Loading club moments…</p>
         </div>
+      </div>
+      <div class="accountability-note">
+        <h3>Accountability matters</h3>
+        <p>Club activities shared here will be documented with dates and descriptions. Photographs and personal stories will only be published with appropriate permission. Proposed activities will be clearly identified until they are approved and completed.</p>
       </div>
       <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:28px;">
         <a href="#register" class="btn btn-forest">Become a Member</a>
@@ -1829,6 +1806,24 @@
           <div class="value-title">Service</div>
           <p class="value-desc">Practicing accountable, selfless charity service as committed student volunteers.</p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PUBLIC FAQ: concise answers for members and visitors -->
+  <section class="faq-section" id="frequently-asked">
+    <div class="container">
+      <div class="section-head">
+        <span class="badge badge-gold">Helpful Information</span>
+        <h2 class="section-title">Frequently Asked Questions</h2>
+        <p class="section-sub">A few quick answers about the club, membership and activities.</p>
+      </div>
+      <div class="faq-list">
+        <details><summary>Is Share A Smile formally registered by Laikipia University?</summary><p>The club's formal university registration is currently undergoing administrative review. We will update this page when the university confirms its decision.</p></details>
+        <details><summary>Who can become a member?</summary><p>Membership is intended for eligible Laikipia University students. Please provide accurate student details through the registration form.</p></details>
+        <details><summary>What does the club focus on?</summary><p>Our proposed focus includes charitable community outreach, inclusion, educational mentorship, welfare support and organised acts of kindness.</p></details>
+        <details><summary>How can I take part in activities?</summary><p>Register your interest and follow official club updates. Specific activities will be shared once their host arrangements and university approvals are confirmed.</p></details>
+        <details><summary>How does the club protect members' privacy?</summary><p>Membership details are not displayed as a public register. Activity photographs and personal stories are shared only with appropriate permission.</p></details>
       </div>
     </div>
   </section>
@@ -2935,8 +2930,8 @@ function doPost(e) {
     }
 
     async function loadPublicRegistrationCount() {
-      const heroCountEl=document.getElementById('hero-member-count');
-      if(!heroCountEl)return;
+      const countEls=[document.getElementById('hero-member-count'),document.getElementById('impact-member-count')].filter(Boolean);
+      if(!countEls.length)return;
       try {
         const response=await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_registration_count`,{
           method:'POST',
@@ -2945,9 +2940,9 @@ function doPost(e) {
         });
         const count=await response.json().catch(()=>null);
         if(!response.ok||!Number.isFinite(Number(count)))throw new Error('Public count unavailable.');
-        heroCountEl.textContent=Number(count).toLocaleString('en-KE');
+        countEls.forEach(el=>el.textContent=Number(count).toLocaleString('en-KE'));
       } catch(error) {
-        heroCountEl.textContent='Growing';
+        countEls.forEach(el=>el.textContent='Growing');
       }
     }
 
