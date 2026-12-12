@@ -4639,7 +4639,7 @@ function doPost(e) {
       if(!host||!executiveAccessToken||!activeExecutiveSession)return;
       host.textContent='Loading club projects…';
       try{
-        const response=await fetch(SUPABASE_URL+'/rest/v1/club_projects?select=id,project_code,title,summary,objectives,location,lead_office,proposed_start_date,proposed_end_date,status,public_visible,created_at,review_note&order=created_at.desc&limit=60',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
+        const response=await fetch(SUPABASE_URL+'/rest/v1/club_projects?select=id,project_code,title,summary,objectives,needs_assessment,expected_outcomes,milestones,risk_register,safeguarding_plan,location,lead_office,proposed_start_date,proposed_end_date,status,public_visible,created_at,review_note&order=created_at.desc&limit=60',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
         const rows=await response.json().catch(()=>[]);
         if(!response.ok)throw new Error(rows.message||rows.details||'Could not load club projects.');
         window.clubProjectRows=rows;
@@ -4653,7 +4653,9 @@ function doPost(e) {
         host.innerHTML=rows.map(p=>{
           const chair=!!activeExecutiveSession.isChairperson;
           const status=clubProjectStatusLabels[p.status]||p.status;
-          const objectives=Array.isArray(p.objectives)&&p.objectives.length?'<ul style="margin:8px 0 0;padding-left:19px;font-size:.76rem;color:var(--muted);">'+p.objectives.map(x=>'<li>'+escapeHtml(x)+'</li>').join('')+'</ul>':'';
+          const objectives=Array.isArray(p.objectives)&&p.objectives.length?'<div style="margin-top:7px;font-size:.75rem;"><b>Objectives</b><ul style="margin:4px 0 0;padding-left:19px;color:var(--muted);">'+p.objectives.map(x=>'<li>'+escapeHtml(x)+'</li>').join('')+'</ul></div>':'';
+          const projectDetails=[['Community needs assessment',p.needs_assessment],['Expected outcomes',p.expected_outcomes],['Milestones',p.milestones],['Risks & mitigation',p.risk_register],['Safeguarding plan',p.safeguarding_plan]].filter(x=>String(x[1]||'').trim()).map(x=>'<div style="margin-top:8px;"><b>'+escapeHtml(x[0])+'</b><p style="font-size:.74rem;color:var(--muted);white-space:pre-wrap;margin:3px 0;">'+escapeHtml(x[1])+'</p></div>').join('');
+          const detailPanel=projectDetails?'<details style="margin-top:9px;border-top:1px solid var(--border);padding-top:8px;"><summary style="cursor:pointer;font-size:.75rem;font-weight:800;color:var(--forest);">Needs assessment, milestones &amp; risk plan</summary>'+projectDetails+'</details>':'';
           const controls=chair?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">'+
             '<button type="button" class="btn btn-outline-forest" style="padding:7px 9px;font-size:.7rem;" onclick="reviewClubProject(\''+escapeHtml(p.id)+'\',\'approved\')">Approve</button>'+
             '<button type="button" class="btn btn-forest" style="padding:7px 9px;font-size:.7rem;" onclick="reviewClubProject(\''+escapeHtml(p.id)+'\',\'in_progress\')">Start project</button>'+
@@ -4663,7 +4665,7 @@ function doPost(e) {
             '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong style="font-size:.9rem;color:var(--forest);">'+escapeHtml(p.title)+'</strong><span style="font-size:.68rem;font-weight:900;text-transform:uppercase;color:var(--muted);">'+escapeHtml(status)+'</span></div>'+
             '<p style="font-size:.8rem;color:var(--muted);margin:7px 0;">'+escapeHtml(p.summary||'No summary supplied.')+'</p>'+
             '<div style="font-size:.72rem;color:var(--muted);">'+escapeHtml(p.location||'Location not set')+' · Lead: '+escapeHtml(p.lead_office||'Not assigned')+' · Proposed start: '+escapeHtml(clubProjectDate(p.proposed_start_date))+'</div>'+
-            objectives+
+            objectives+detailPanel+
             '<div style="font-size:.7rem;margin-top:8px;color:'+(p.public_visible?'#17623b':'#8a5a12')+';">'+(p.public_visible?'Publicly published':'Internal executive workspace only')+'</div>'+
             (p.review_note?'<p style="font-size:.75rem;margin-top:7px;color:var(--muted);"><b>Chairperson note:</b> '+escapeHtml(p.review_note)+'</p>':'')+controls+
           '</article>';
@@ -4678,11 +4680,13 @@ function doPost(e) {
       const form=event.target,button=form.querySelector('button[type="submit"]'),status=document.getElementById('club-project-create-status');
       const value=id=>form.querySelector('#'+id)?.value.trim()||'';
       const title=value('club-project-title'),summary=value('club-project-summary'),location=value('club-project-location'),start=value('club-project-start'),lead=value('club-project-lead');
+      const objectives=value('club-project-objectives').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12);
+      const needs=value('club-project-needs'),outcomes=value('club-project-outcomes'),milestones=value('club-project-milestones'),risks=value('club-project-risks'),safeguarding=value('club-project-safeguarding');
       if(title.length<3||summary.length<10){status.textContent='Add a project title and a useful summary.';return;}
       const code='SAS-'+new Date().getFullYear()+'-'+(window.crypto?.randomUUID?crypto.randomUUID().slice(0,8):Math.random().toString(36).slice(2,10)).toUpperCase();
       button.disabled=true;button.textContent='Submitting proposal…';status.textContent='';
       try{
-        const response=await fetch(SUPABASE_URL+'/rest/v1/club_projects',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify({project_code:code,title,summary,location,lead_office:lead||activeExecutiveSession.position,proposed_start_date:start||null,status:'proposed',public_visible:false,created_by:activeExecutiveSession.authUserId})});
+        const response=await fetch(SUPABASE_URL+'/rest/v1/club_projects',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify({project_code:code,title,summary,objectives,needs_assessment:needs,expected_outcomes:outcomes,milestones,risk_register:risks,safeguarding_plan:safeguarding,location,lead_office:lead||activeExecutiveSession.position,proposed_start_date:start||null,status:'proposed',public_visible:false,created_by:activeExecutiveSession.authUserId})});
         const result=await response.json().catch(()=>({}));
         if(!response.ok)throw new Error(result.message||result.details||'Project proposal could not be submitted.');
         form.reset();status.textContent='Project proposal submitted. It remains internal until reviewed by the Chairperson.';status.style.color='var(--forest)';
@@ -4832,6 +4836,12 @@ function doPost(e) {
             <form id="club-project-create-form" onsubmit="submitClubProjectProposal(event)" style="display:grid;gap:8px;">
               <input id="club-project-title" class="field-input" maxlength="140" required placeholder="Project title">
               <textarea id="club-project-summary" class="field-input" rows="3" maxlength="2000" required placeholder="Purpose, community need, proposed activities and expected outcomes"></textarea>
+              <textarea id="club-project-objectives" class="field-input" rows="2" maxlength="1200" placeholder="Specific objectives — one per line"></textarea>
+              <textarea id="club-project-needs" class="field-input" rows="2" maxlength="1800" placeholder="Community needs assessment / host feedback. Do not include private beneficiary details."></textarea>
+              <textarea id="club-project-outcomes" class="field-input" rows="2" maxlength="1600" placeholder="Expected outcomes and how the project will help"></textarea>
+              <textarea id="club-project-milestones" class="field-input" rows="2" maxlength="1600" placeholder="Milestones and target dates"></textarea>
+              <textarea id="club-project-risks" class="field-input" rows="2" maxlength="1600" placeholder="Risks, constraints and mitigation measures"></textarea>
+              <textarea id="club-project-safeguarding" class="field-input" rows="2" maxlength="1600" placeholder="Safeguarding, consent and accessibility arrangements"></textarea>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
                 <input id="club-project-location" class="field-input" maxlength="180" placeholder="Proposed location">
                 <input id="club-project-start" class="field-input" type="date" aria-label="Proposed start date">
