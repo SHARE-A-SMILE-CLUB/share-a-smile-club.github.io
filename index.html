@@ -4706,7 +4706,30 @@ function doPost(e) {
         </section>`;
       const chairAuditCard = activeExecutiveSession.isChairperson ? `
         ` : '';
-      container.innerHTML=calendarCard + retreatNotice + presenceCard + offices.map(off=>{
+      const taskCard = `
+        <section id="executive-task-board" style="background:#fff;border:2px solid #174B43;border-radius:16px;padding:17px;margin-bottom:16px;box-shadow:0 8px 22px rgba(18,59,114,.08);scroll-margin-top:18px;">
+          <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:6px;">
+            <span aria-hidden="true" style="font-size:1.35rem;">📌</span>
+            <span style="font-size:.72rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#D97706;">Pinned • Executive noticeboard</span>
+          </div>
+          <h3 style="font-size:1.18rem;font-weight:900;color:#174B43;margin:0 0 5px;">Duty Assignment &amp; Task Tracker</h3>
+          <p style="font-size:.8rem;color:#68766F;margin:0 0 12px;">The Chairperson assigns duties here. Each office can track and update the progress of its assigned tasks.</p>
+          ${activeExecutiveSession.isChairperson ? `
+          <form id="executive-task-create-form" onsubmit="createExecutiveTask(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin:0 0 14px;">
+            <div><label class="field-label" for="executive-task-title">Task title</label><input class="field-input" id="executive-task-title" maxlength="140" required placeholder="e.g. Prepare the outreach plan"></div>
+            <div><label class="field-label" for="executive-task-office">Assign to office</label><select class="field-select" id="executive-task-office" required><option value="">Choose an executive office</option>${EXECUTIVE_OFFICERS.map(o=>'<option value="'+escapeHtml(o.position)+'">'+escapeHtml(o.position)+' — '+escapeHtml(o.name)+'</option>').join('')}</select></div>
+            <div><label class="field-label" for="executive-task-due">Due date</label><input class="field-input" type="date" id="executive-task-due"></div>
+            <div><label class="field-label" for="executive-task-priority">Priority</label><select class="field-select" id="executive-task-priority"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="urgent">Urgent</option></select></div>
+            <div style="grid-column:1/-1;"><label class="field-label" for="executive-task-description">Instructions / expected outcome</label><textarea class="field-input" id="executive-task-description" rows="2" maxlength="2000" placeholder="Explain what needs to be done and what should be submitted."></textarea></div>
+            <div id="executive-task-create-status" role="status" style="font-size:.82rem;grid-column:1/-1;"></div>
+            <div style="grid-column:1/-1;"><button class="btn btn-forest" type="submit">＋ Assign duty</button></div>
+          </form>` : ''}
+          <div style="border-top:1px solid #e7ecea;padding-top:12px;">
+            <h4 style="font-size:.92rem;color:#174B43;margin:0 0 8px;">${activeExecutiveSession.isChairperson?'All assigned duties':'Duties assigned to this office'}</h4>
+            <div id="executive-task-list" aria-live="polite" style="display:grid;gap:8px;">Loading duties…</div>
+          </div>
+        </section>`;
+      container.innerHTML=taskCard + calendarCard + retreatNotice + presenceCard + offices.map(off=>{
         const items=String(off.resourceReq||'No resources specified').split(/,|&/).map(x=>x.trim()).filter(Boolean);
         const duties=guides[off.position]||['Perform duties assigned under the Club constitution and approved executive resolutions'];
         const documents=OFFICE_DOCUMENT_KITS[off.position]||[];
