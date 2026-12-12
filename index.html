@@ -2272,26 +2272,6 @@
             <h5 style="font-size:.86rem;color:var(--forest);margin:14px 0 8px;">Attendance and inactivity by office</h5>
             <div id="chair-executive-sessions"><p style="font-size:.8rem;color:var(--muted);">Loading executive attendance…</p></div>
             <div id="chair-executive-activity" style="display:none;" aria-hidden="true"></div>
-            <section id="chair-sms-centre" style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border);">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-                <div><div style="font-size:.72rem;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;">Official club communications</div><h4 style="font-size:1rem;color:var(--forest);margin:4px 0;">Chairperson SMS Centre</h4><p style="font-size:.76rem;color:var(--muted);margin:0;">Send one announcement to active executives and approved registered members by SMS.</p></div>
-                <button type="button" class="btn btn-outline-forest" style="padding:8px 12px;" onclick="loadChairSmsCentre()">↻ Refresh recipients</button>
-              </div>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:14px 0;">
-                <div style="background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:10px;"><div style="font-size:.68rem;color:var(--muted);font-weight:800;text-transform:uppercase;">Audience</div><div style="font-weight:800;color:var(--forest);font-size:.9rem;">Everyone</div></div>
-                <div style="background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:10px;"><div style="font-size:.68rem;color:var(--muted);font-weight:800;text-transform:uppercase;">Executives</div><div id="chair-sms-executive-count" style="font-weight:800;color:var(--forest);font-size:.9rem;">Loading…</div></div>
-                <div style="background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:10px;"><div style="font-size:.68rem;color:var(--muted);font-weight:800;text-transform:uppercase;">Approved members</div><div id="chair-sms-member-count" style="font-weight:800;color:var(--forest);font-size:.9rem;">Loading…</div></div>
-                <div style="background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:10px;"><div style="font-size:.68rem;color:var(--muted);font-weight:800;text-transform:uppercase;">Unique phone numbers</div><div id="chair-sms-total-count" style="font-weight:800;color:var(--forest);font-size:.9rem;">Loading…</div></div>
-              </div>
-              <label for="chair-sms-message" style="display:block;font-size:.78rem;font-weight:800;color:var(--forest);margin-bottom:6px;">Message to send</label>
-              <textarea id="chair-sms-message" maxlength="1000" rows="4" style="width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:10px;padding:11px;font:inherit;resize:vertical;" oninput="updateChairSmsCharacterCount()">Reminder for registration.</textarea>
-              <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 12px;"><span id="chair-sms-char-count" style="font-size:.72rem;color:var(--muted);">27 / 1000 characters</span><span style="font-size:.72rem;color:var(--muted);">Long messages may cost more than one SMS per recipient.</span></div>
-              <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center;">
-                <button id="chair-sms-send-btn" type="button" class="btn btn-forest" onclick="sendChairSmsBroadcast()">Review &amp; Send SMS</button>
-                <span id="chair-sms-status" role="status" aria-live="polite" style="font-size:.78rem;color:var(--muted);">Loading recipient list…</span>
-              </div>
-              <div style="margin-top:18px;"><h5 style="font-size:.86rem;color:var(--forest);margin:0 0 8px;">Recent SMS broadcasts</h5><div id="chair-sms-history" style="font-size:.78rem;color:var(--muted);">Loading SMS history…</div></div>
-            </section>
           </section>
 
           <div class="portal-tabs">
