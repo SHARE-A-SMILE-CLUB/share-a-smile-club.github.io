@@ -1451,6 +1451,43 @@
     .faq-list details p { margin:10px 0 0;color:#52647a;font-size:.9rem;line-height:1.6; }
     @media(max-width:760px) { .registration-status-note{font-size:.8rem}.accountability-note{margin-left:14px;margin-right:14px;padding:16px}.faq-section{padding:40px 0} }
 
+
+    /* Public website refinement — public-facing sections only; portals untouched. */
+    .hero-section { background:linear-gradient(118deg,#edf4ff 0%,#fff 56%,#fff8e9 100%) !important; padding:clamp(38px,5vw,66px) 0 !important; }
+    .hero-heading { max-width:760px; letter-spacing:-.035em; }
+    .hero-copy { max-width:620px; line-height:1.75; }
+    .hero-cta-row { gap:10px; }
+    .hero-stats { margin-top:6px; }
+    .logo-showcase-card { box-shadow:0 18px 44px rgba(18,59,114,.12); }
+    .public-impact-section { padding:clamp(42px,5vw,66px) 0 !important; }
+    .public-impact-grid,.public-activity-grid { gap:18px !important; }
+    .public-impact-card,.public-activity-card { border-radius:18px !important; box-shadow:0 8px 24px rgba(18,59,114,.065); transition:transform .18s ease,box-shadow .18s ease; }
+    .public-impact-card:hover,.public-activity-card:hover { transform:translateY(-3px); box-shadow:0 14px 30px rgba(18,59,114,.11); }
+    .public-activity-card { overflow:hidden; }
+    .public-activity-card img { width:100%; aspect-ratio:16/10; object-fit:cover; display:block; }
+    .public-activity-card>div { padding:18px !important; }
+    .public-activity-card h3 { color:#123B72; margin-bottom:6px; }
+    .photo-note { display:inline-block; margin-top:10px; color:#66758a; font-size:.68rem; font-weight:700; }
+    #club-updates,#club-projects,#about,#values,#frequently-asked,#register,#verify { scroll-margin-top:112px; }
+    #register .panel-card,#verify .verify-box { border-radius:20px; border:1px solid #dce5f1; box-shadow:0 12px 30px rgba(18,59,114,.07); }
+    #register .field-input,#register .field-select,#verify .field-input { min-height:46px; border-radius:11px; }
+    .faq-list details { transition:border-color .15s ease,box-shadow .15s ease; }
+    .faq-list details[open] { border-color:rgba(18,59,114,.34); box-shadow:0 6px 18px rgba(18,59,114,.06); }
+    @media(max-width:760px) {
+      .hero-section { padding:32px 0 38px !important; }
+      .hero-heading { font-size:clamp(2rem,9vw,2.65rem); }
+      .hero-cta-row .btn { width:100%; }
+      .hero-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .public-impact-grid,.public-activity-grid { grid-template-columns:1fr !important; }
+      .public-activity-card img { aspect-ratio:16/9; }
+      #register .two-col-grid { gap:18px; }
+      .deadline-bar { padding-left:10px; padding-right:10px; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .public-impact-card,.public-activity-card,.faq-list details { transition:none !important; }
+      .public-impact-card:hover,.public-activity-card:hover { transform:none; }
+    }
+
 </style>
 </head>
 <body>
@@ -1681,7 +1718,7 @@
         </h1>
 
         <p class="hero-copy">
-          Welcome to <strong>Share a Smile Charity Club</strong>, a student-led initiative at Laikipia University focused on kindness, inclusion, mentorship and practical community service.
+          Welcome to <strong>Share A Smile Charity Club</strong> — a student-led Laikipia University community built around practical kindness, inclusion, mentorship and service. Discover our mission, follow verified updates and take your first step towards membership.
         </p>
         <p class="registration-status-note" role="status"><strong>University registration status:</strong> Formal recognition is currently undergoing administrative review. Updates will be shared here when confirmed.</p>
 
@@ -1747,27 +1784,27 @@
       <div class="section-head" style="margin-top:48px;">
         <span class="badge badge-gold">Get Involved</span>
         <h2 class="section-title">There Is More Than One Way to Make a Difference</h2>
-        <p class="section-sub">Join the club, volunteer your time or help strengthen a community initiative.</p>
+        <p class="section-sub">Become a member, offer your skills or connect with us about a community need. Every activity is planned with dignity, safety and the required approvals.</p>
       </div>
       <div class="public-activity-grid">
         <article class="public-activity-card">
-          <img src="https://architecture.uonbi.ac.ke/sites/architecture.uonbi.ac.ke/files/inline-images/DSC_4492.JPG" alt="Volunteers working together on a community initiative" loading="lazy">
-          <div><h3>Volunteer Together</h3><p>Bring your energy, ideas and compassion to meaningful service.</p></div>
+          <img src="https://architecture.uonbi.ac.ke/sites/architecture.uonbi.ac.ke/files/inline-images/DSC_4492.JPG" alt="Illustrative photograph of volunteers working together; not a Share A Smile event" loading="lazy">
+          <div><h3>Volunteer Together</h3><p>Bring your energy, ideas and compassion to meaningful service.</p><small class="photo-note">Illustrative photo · not a club event record</small></div>
         </article>
         <article class="public-activity-card">
-          <img src="https://kabarak.ac.ke/images/speasyimagegallery/albums/2/images/-c9a9144_thumb.jpg" alt="Community support and care" loading="lazy">
-          <div><h3>Support the Community</h3><p>Help us respond to needs with dignity, empathy and practical support.</p></div>
+          <img src="https://kabarak.ac.ke/images/speasyimagegallery/albums/2/images/-c9a9144_thumb.jpg" alt="Illustrative photograph of community support; not a Share A Smile event" loading="lazy">
+          <div><h3>Support the Community</h3><p>Help us respond to needs with dignity, empathy and practical support.</p><small class="photo-note">Illustrative photo · not a club event record</small></div>
         </article>
         <article class="public-activity-card">
-          <img src="https://nursing.uonbi.ac.ke/sites/nursing.uonbi.ac.ke/files/2019-10/Sabakia%2C%20Mlolongo%2C%20Machakos%20County%20outreach_0.jpg" alt="People joining hands in a group volunteering activity" loading="lazy">
-          <div><h3>Build Lasting Partnerships</h3><p>Work with us to create opportunities for positive and lasting change.</p></div>
+          <img src="https://nursing.uonbi.ac.ke/sites/nursing.uonbi.ac.ke/files/2019-10/Sabakia%2C%20Mlolongo%2C%20Machakos%20County%20outreach_0.jpg" alt="Illustrative photograph of a community outreach; not a Share A Smile event" loading="lazy">
+          <div><h3>Build Lasting Partnerships</h3><p>Work with us to create opportunities for positive and lasting change.</p><small class="photo-note">Illustrative photo · not a club event record</small></div>
         </article>
       </div>
       <div style="margin-top:34px;">
         <div class="section-head" style="margin-bottom:16px;">
           <span class="badge badge-forest">Club Moments</span>
           <h2 class="section-title">Our Impact Gallery</h2>
-          <p class="section-sub">Real moments from Share A Smile activities, shared by authorised club officers.</p>
+          <p class="section-sub">Only consent-confirmed photographs from published Share A Smile activities appear here. Illustrative images elsewhere on this page are not records of club events.</p>
         </div>
         <div id="public-impact-gallery" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;">
           <p style="color:var(--muted);font-size:.85rem;">Loading club moments…</p>
@@ -1882,6 +1919,7 @@
         <details><summary>Who can become a member?</summary><p>Membership is intended for eligible Laikipia University students. Please provide accurate student details through the registration form.</p></details>
         <details><summary>What does the club focus on?</summary><p>Our proposed focus includes charitable community outreach, inclusion, educational mentorship, welfare support and organised acts of kindness.</p></details>
         <details><summary>How can I take part in activities?</summary><p>Register your interest and follow official club updates. Specific activities will be shared once their host arrangements and university approvals are confirmed.</p></details>
+        <details><summary>Are the photographs on this page all from Share A Smile events?</summary><p>No. Photos in the Get Involved section are illustrative and are labelled as such. The Club Moments gallery is reserved for consent-confirmed photographs from published club activities.</p></details>
         <details><summary>How does the club protect members' privacy?</summary><p>Membership details are not displayed as a public register. Activity photographs and personal stories are shared only with appropriate permission.</p></details>
       </div>
     </div>
@@ -1903,7 +1941,7 @@
         </div>
 
         <p class="section-sub" style="margin-bottom: 20px;">
-          Fill out the registration form below after sending your <strong>KSH 100</strong> registration fee via M-Pesa to Treasurer <strong>Lewis Ogachi (0758712751)</strong>. Your membership is saved immediately for verification, logged in the Executive Portal alert feed, and emailed to the Chairperson.
+          First review the payment instructions, then enter your details exactly as they appear in your university records and submit the form. Your request is sent to the Chairperson for review; it is not public until it meets the membership verification requirements. Keep your M-Pesa confirmation message for your records.
         </p>
 
         <form id="student-registration-form">
