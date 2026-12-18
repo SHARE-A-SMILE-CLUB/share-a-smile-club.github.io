@@ -2558,7 +2558,7 @@
               </form>
             </div>
 
-            <div id="chair-pending-summary" style="background:var(--cream);border:1px solid var(--gold-border);border-radius:12px;padding:12px;margin-bottom:12px;"><strong>Website Registration Requests</strong><div id="chair-pending-count" style="font-size:.8rem;color:var(--muted);">Pending requests will appear here.</div><button type="button" onclick="loadSupabaseRegistrations()" class="btn btn-outline-forest" style="margin-top:8px;padding:7px 12px;font-size:.78rem;">Refresh Requests</button></div>
+            <div id="chair-pending-summary" style="background:var(--cream);border:1px solid var(--gold-border);border-radius:12px;padding:12px;margin-bottom:12px;"><strong>Membership Approval Queue</strong><div id="chair-pending-count" style="font-size:.8rem;color:var(--muted);">Pending requests will appear here.</div><button type="button" onclick="loadSupabaseRegistrations()" class="btn btn-outline-forest" style="margin-top:8px;padding:7px 12px;font-size:.78rem;">Refresh Requests</button></div>
             <div class="portal-table-wrap">
               <table class="portal-table">
                 <thead>
@@ -3713,6 +3713,9 @@ function doPost(e) {
 
     function applyRoleBasedPortalVisibility() {
       const isChair = Boolean(activeExecutiveSession && activeExecutiveSession.isChairperson);
+      const isTreasurer = activeExecutiveSession?.position === 'Treasurer';
+      const approvalQueue = document.getElementById('chair-pending-summary');
+      if (approvalQueue) approvalQueue.classList.toggle('hidden', !(isChair || isTreasurer));
       const brandTabBtn = document.getElementById('chairperson-branding-tab-btn');
       if (brandTabBtn) brandTabBtn.classList.toggle('hidden', !isChair);
       const passportTabBtn = document.getElementById('chairperson-passports-tab-btn');
