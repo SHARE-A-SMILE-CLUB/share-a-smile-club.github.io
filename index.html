@@ -5450,6 +5450,7 @@ function doPost(e) {
     let financeLedgerRows = [];
     let financeBudgetRows = [];
     let membershipReceiptRows = [];
+    let membershipReceiptEmailRows = [];
     function financeMoney(value) { return 'KSh ' + Number(value || 0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2}); }
     async function financeApi(table,method='GET',body=null,query='') {
       if(!executiveAccessToken) throw new Error('Please sign in again to access finance records.');
@@ -5465,12 +5466,15 @@ function doPost(e) {
       const status=document.getElementById('finance-status');if(!status)return;
       const dateField=document.getElementById('finance-date');if(dateField&&!dateField.value)dateField.value=new Date().toLocaleDateString('en-CA');
       try {
-        const [ledger,budgets,receipts]=await Promise.all([
+        const [ledger,budgets,receipts,emailResponse]=await Promise.all([
           financeApi('finance_ledger_entries','GET',null,'?select=*&order=transaction_date.desc,created_at.desc'),
           financeApi('finance_budgets','GET',null,'?select=*&order=period_start.desc,created_at.desc'),
-          financeApi('membership_payment_receipts','GET',null,'?select=*&order=issued_at.desc,receipt_number.asc')
+          financeApi('membership_payment_receipts','GET',null,'?select=*&order=issued_at.desc,receipt_number.asc'),
+          fetch(SUPABASE_URL+'/functions/v1/send-membership-receipt',{method:'GET',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}})
         ]);
-        financeLedgerRows=Array.isArray(ledger)?ledger:[];financeBudgetRows=Array.isArray(budgets)?budgets:[];membershipReceiptRows=Array.isArray(receipts)?receipts:[];
+        const emailData=await emailResponse.json().catch(()=>({}));
+        if(!emailResponse.ok)throw new Error(emailData.error||'Could not load receipt email delivery statuses.');
+        financeLedgerRows=Array.isArray(ledger)?ledger:[];financeBudgetRows=Array.isArray(budgets)?budgets:[];membershipReceiptRows=Array.isArray(receipts)?receipts:[];membershipReceiptEmailRows=Array.isArray(emailData.emails)?emailData.emails:[];
         renderTreasuryFinance();status.textContent='Finance records loaded securely.';
       } catch(error) { status.textContent='Could not load finance records: '+error.message; }
     }
@@ -5482,7 +5486,13 @@ function doPost(e) {
       el('finance-total-income').textContent=financeMoney(income);el('finance-total-expense').textContent=financeMoney(expense);el('finance-net-balance').textContent=financeMoney(income-expense);
       el('finance-ledger-rows').innerHTML=financeLedgerRows.length?financeLedgerRows.map(row=>'<tr style="border-top:1px solid #e7e7e7;"><td>'+escapeHtml(row.transaction_date)+'</td><td>'+escapeHtml(row.entry_type)+'</td><td>'+escapeHtml(row.category)+'</td><td>'+escapeHtml(row.description)+(row.reference?'<br><small>'+escapeHtml(row.reference)+'</small>':'')+'</td><td style="text-align:right;font-weight:800;">'+Number(row.amount).toLocaleString('en-KE',{minimumFractionDigits:2})+'</td><td><button type="button" onclick="deleteFinanceLedgerEntry(\''+row.id+'\')" style="color:#a22;">Delete</button></td></tr>').join(''):'<tr><td colspan="6" style="padding:12px;">No transactions recorded yet.</td></tr>';
       const receiptNode=el('membership-receipt-rows');
-      if(receiptNode)receiptNode.innerHTML=membershipReceiptRows.length?membershipReceiptRows.map(r=>'<tr style="border-top:1px solid #e7e7e7;"><td>'+escapeHtml(r.receipt_number)+'</td><td>'+escapeHtml(r.full_name)+'</td><td>'+escapeHtml(r.registration_no)+'</td><td>'+escapeHtml(r.mpesa_code)+'</td><td>'+financeMoney(r.amount)+'</td><td><button type="button" class="btn btn-outline-forest" style="padding:6px 9px;font-size:.75rem;" onclick="printMembershipReceipt(\''+r.id+'\')">Print</button></td></tr>').join(''):'<tr><td colspan="6" style="padding:12px;">No issued membership receipts found.</td></tr>';
+      if(receiptNode)receiptNode.innerHTML=membershipReceiptRows.length?membershipReceiptRows.map(r=>{
+        const delivery=membershipReceiptEmailRows.find(x=>x.receipt_id===r.id);
+        const state=delivery?.status||'not queued';
+        const statusLabel=state==='sent'?'Sent':state==='failed'?'Failed':state==='sending'?'Sending…':state==='pending'?'Pending':'Not queued';
+        const retry=(state==='failed'||state==='pending'||state==='not queued')&&r.email?'<button type="button" class="btn btn-outline-forest" style="padding:5px 8px;font-size:.7rem;margin-top:4px;" onclick="retryMembershipReceiptEmail(\\''+escapeHtml(r.registration_no)+'\\')">Send / retry</button>':'';
+        return '<tr style="border-top:1px solid #e7e7e7;"><td>'+escapeHtml(r.receipt_number)+'</td><td>'+escapeHtml(r.full_name)+'</td><td>'+escapeHtml(r.registration_no)+'</td><td>'+escapeHtml(r.mpesa_code)+'</td><td>'+financeMoney(r.amount)+'</td><td><span style="font-weight:700;color:'+(state==='sent'?'#16734b':state==='failed'?'#b42318':'#805b12')+';">'+statusLabel+'</span>'+(delivery?.last_error?'<div style="font-size:.68rem;color:#a33;max-width:190px;">'+escapeHtml(delivery.last_error)+'</div>':'')+retry+'<div><button type="button" class="btn btn-outline-forest" style="padding:5px 8px;font-size:.7rem;margin-top:4px;" onclick="printMembershipReceipt(\\''+r.id+'\\')">Print</button></div></td></tr>';
+      }).join(''):'<tr><td colspan="6" style="padding:12px;">No issued membership receipts found.</td></tr>';
       const receiptCount=el('membership-receipt-count');if(receiptCount)receiptCount.textContent=membershipReceiptRows.length+' approved member receipt(s) on file.';
       el('finance-budget-list').innerHTML=financeBudgetRows.length?financeBudgetRows.map(b=>{
         const actual=financeLedgerRows.filter(t=>t.entry_type==='expense'&&t.category.toLowerCase()===b.category.toLowerCase()&&t.transaction_date>=b.period_start&&t.transaction_date<=b.period_end).reduce((a,t)=>a+Number(t.amount),0);
@@ -5533,6 +5543,17 @@ function doPost(e) {
       }catch(error){if(status)status.textContent='Could not generate receipts: '+error.message;showToast('Receipt generation failed.');}
       finally{if(button){button.disabled=false;button.textContent='Generate Receipts';}}
     }
+    async function retryMembershipReceiptEmail(registrationNo){
+      if(!executiveAccessToken||!activeExecutiveSession||!['Chairperson','Treasurer'].includes(activeExecutiveSession.position)){showToast('Chairperson or Treasurer access is required.');return;}
+      try{
+        const response=await fetch(SUPABASE_URL+'/functions/v1/send-membership-receipt',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,'Content-Type':'application/json'},body:JSON.stringify({registration_no:registrationNo})});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.error||result.message||'Email delivery failed.');
+        showToast(result.already_sent?'This receipt was already emailed.':'Receipt email accepted for delivery.');
+        await loadTreasuryFinance();
+      }catch(error){showToast('Receipt email not sent: '+error.message);await loadTreasuryFinance().catch(()=>{});}
+    }
+    window.retryMembershipReceiptEmail=retryMembershipReceiptEmail;
     function printMembershipReceipt(id){
       const r=membershipReceiptRows.find(x=>x.id===id);if(!r){showToast('Receipt not found. Refresh the finance records.');return;}
       const win=window.open('','_blank','width=760,height=650');if(!win){showToast('Allow pop-ups to print this receipt.');return;}
