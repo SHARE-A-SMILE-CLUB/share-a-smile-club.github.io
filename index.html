@@ -4175,6 +4175,28 @@ function doPost(e) {
       const canReview=activeExecutiveSession?.isChairperson||activeExecutiveSession?.position==='Treasurer';
       if(canReview)chairRegistrationRefreshTimer=setInterval(()=>{if((activeExecutiveSession?.isChairperson||activeExecutiveSession?.position==='Treasurer')&&executiveAccessToken)loadSupabaseRegistrations().catch(()=>{});},30000);
     }
+    async function sendMembershipReceiptAutomatically(registrationNo) {
+      if (!executiveAccessToken || !activeExecutiveSession || !['Chairperson','Treasurer'].includes(activeExecutiveSession.position)) return;
+      try {
+        const response = await fetch(`${SUPABASE_URL}/functions/v1/send-membership-receipt`, {
+          method: 'POST',
+          headers: { 'Content-Type':'application/json', apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${executiveAccessToken}` },
+          body: JSON.stringify({ registration_no: registrationNo })
+        });
+        const result = await response.json().catch(()=>({}));
+        if (response.ok && result.sent) {
+          showToast(`Receipt ${result.receipt_number} emailed to the member.`);
+        } else if (response.status === 409) {
+          // The other office has not completed its approval yet, or the receipt is still being issued.
+        } else {
+          console.warn('Membership receipt email is pending:', result.error || result.message || response.status);
+          showToast('Approval saved. Receipt email is pending email-service setup or a retry.');
+        }
+      } catch (error) {
+        console.warn('Automatic receipt email could not be sent:', error);
+        showToast('Approval saved. Receipt email is queued for retry.');
+      }
+    }
     async function chairpersonApproveRegistration(registrationNo) {
       if (!activeExecutiveSession?.isChairperson || !executiveAccessToken) {
         showToast('Chairperson access is required to review membership applications.');
@@ -4195,6 +4217,7 @@ function doPost(e) {
           throw new Error(detail);
         }
         await loadSupabaseRegistrations();
+        await sendMembershipReceiptAutomatically(registrationNo);
         await recordExecutiveActivity('Reviewed membership application',registrationNo);
         showToast(`Chairperson approval saved for ${registrationNo}. The Treasurer must confirm payment before it is publicly verified.`);
       } catch (error) {
@@ -4224,6 +4247,7 @@ function doPost(e) {
           throw new Error(detail);
         }
         await loadSupabaseRegistrations();
+        await sendMembershipReceiptAutomatically(registrationNo);
         await recordExecutiveActivity('Confirmed membership payment',registrationNo);
         showToast(`Treasurer payment confirmation saved for ${registrationNo}. Public verification activates after Chairperson approval too.`);
       } catch (error) {
