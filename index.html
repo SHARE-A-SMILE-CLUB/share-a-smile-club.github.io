@@ -1483,6 +1483,88 @@
       #register .two-col-grid { gap:18px; }
       .deadline-bar { padding-left:10px; padding-right:10px; }
     }
+
+    /* 2026 refinement pass: calmer surfaces, clearer hierarchy and accessible controls. */
+    :root {
+      --sas-blue: #123B72;
+      --sas-blue-deep: #08264D;
+      --sas-gold: #D97706;
+      --sas-ink: #172B45;
+      --sas-muted: #64748b;
+      --sas-line: #dbe4ef;
+      --sas-surface: #ffffff;
+      --sas-page: #f5f8fc;
+    }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body { color: var(--sas-ink); }
+    a { text-underline-offset: .18em; }
+    a:focus-visible, button:focus-visible, input:focus-visible,
+    select:focus-visible, textarea:focus-visible, summary:focus-visible {
+      outline: 3px solid #f2b84b !important;
+      outline-offset: 3px !important;
+    }
+    button, .btn { min-height: 42px; }
+    .btn { border-radius: 10px; font-weight: 750; letter-spacing: .01em; }
+    .btn:disabled, button:disabled { opacity: .62; cursor: not-allowed; }
+    input, select, textarea { max-width: 100%; }
+    input:not([type="checkbox"]):not([type="radio"]),
+    select, textarea {
+      border-color: var(--sas-line);
+      border-radius: 10px;
+    }
+    input:not([type="checkbox"]):not([type="radio"]):focus,
+    select:focus, textarea:focus {
+      border-color: var(--sas-blue);
+      box-shadow: 0 0 0 3px rgba(18,59,114,.11);
+    }
+    img { max-width: 100%; }
+    .hero-section { isolation: isolate; }
+    .hero-heading { text-wrap: balance; }
+    .hero-cta-row { gap: 12px; }
+    .hero-stats > * {
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 14px;
+      backdrop-filter: blur(8px);
+    }
+    .public-impact-card, .public-activity-card,
+    .faq-list details, .member-card, .portal-card {
+      border-color: var(--sas-line);
+      box-shadow: 0 8px 24px rgba(15, 39, 71, .055);
+    }
+    .public-impact-card, .public-activity-card, .faq-list details {
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .public-impact-card:hover, .public-activity-card:hover {
+      box-shadow: 0 14px 34px rgba(15, 39, 71, .10);
+    }
+    .section-heading, .hero-heading { text-wrap: balance; }
+    section[id], [id].portal-section { scroll-margin-top: 92px; }
+    table { border-collapse: collapse; }
+    th { letter-spacing: .02em; }
+    td, th { overflow-wrap: anywhere; }
+    .toast, [role="status"], [aria-live] { overflow-wrap: anywhere; }
+    @media (max-width: 760px) {
+      html { scroll-padding-top: 72px; }
+      .hero-section { padding-inline: 16px; }
+      .hero-cta-row { display: flex; flex-direction: column; align-items: stretch; }
+      .hero-cta-row .btn { width: 100%; justify-content: center; }
+      .hero-stats { gap: 10px; }
+      input, select, textarea { font-size: 16px; }
+      .table-responsive table, .table-wrap table, .portal-table-wrap table { min-width: 620px; }
+      .table-responsive, .table-wrap, .overflow-x-auto {
+        max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+
     @media(prefers-reduced-motion:reduce) {
       .public-impact-card,.public-activity-card,.faq-list details { transition:none !important; }
       .public-impact-card:hover,.public-activity-card:hover { transform:none; }
@@ -2476,7 +2558,7 @@
               </form>
             </div>
 
-            <div id="chair-pending-summary" style="background:var(--cream);border:1px solid var(--gold-border);border-radius:12px;padding:12px;margin-bottom:12px;"><strong>Website Registration Requests</strong><div id="chair-pending-count" style="font-size:.8rem;color:var(--muted);">Pending requests will appear here.</div><button type="button" onclick="loadSupabaseRegistrations()" class="btn btn-outline-forest" style="margin-top:8px;padding:7px 12px;font-size:.78rem;">Refresh Requests</button></div>
+            <div id="chair-pending-summary" style="background:var(--cream);border:1px solid var(--gold-border);border-radius:12px;padding:12px;margin-bottom:12px;"><strong>Membership Approval Queue</strong><div id="chair-pending-count" style="font-size:.8rem;color:var(--muted);">Pending requests will appear here.</div><button type="button" onclick="loadSupabaseRegistrations()" class="btn btn-outline-forest" style="margin-top:8px;padding:7px 12px;font-size:.78rem;">Refresh Requests</button></div>
             <div class="portal-table-wrap">
               <table class="portal-table">
                 <thead>
@@ -3215,7 +3297,7 @@ function doPost(e) {
         }));
         if (!publicPaidSearchRows.length) {
           document.getElementById('prompt-notfound-msg').innerHTML =
-            `No paid and approved member matching <strong>"${escapeHtml(rawQuery)}"</strong> was found. Only members whose payment has been confirmed and approved by the Chairperson appear as verified.`;
+            `No paid and approved member matching <strong>"${escapeHtml(rawQuery)}"</strong> was found. Only members with both Chairperson approval and Treasurer payment confirmation appear as verified.`;
         }
         showVerificationModal(publicPaidSearchRows);
       } catch (error) {
@@ -3631,6 +3713,9 @@ function doPost(e) {
 
     function applyRoleBasedPortalVisibility() {
       const isChair = Boolean(activeExecutiveSession && activeExecutiveSession.isChairperson);
+      const isTreasurer = activeExecutiveSession?.position === 'Treasurer';
+      const approvalQueue = document.getElementById('chair-pending-summary');
+      if (approvalQueue) approvalQueue.classList.toggle('hidden', !(isChair || isTreasurer));
       const brandTabBtn = document.getElementById('chairperson-branding-tab-btn');
       if (brandTabBtn) brandTabBtn.classList.toggle('hidden', !isChair);
       const passportTabBtn = document.getElementById('chairperson-passports-tab-btn');
@@ -4077,22 +4162,26 @@ function doPost(e) {
       const rows = await res.json().catch(()=>[]);
       if (!res.ok) throw new Error(rows.message || rows.details || rows.hint || 'Could not load registrations. Check the members SELECT policy.');
       supabaseRegistrationRows = Array.isArray(rows) ? rows : []; renderPortalMembersTable();
-      const pendingCount=supabaseRegistrationRows.filter(m=>String(m.payment_status||'').toLowerCase()==='pending').length;
+      const office=activeExecutiveSession?.position;
+      const pendingCount=supabaseRegistrationRows.filter(m=>String(m.payment_status||'').toLowerCase()==='pending'&&(office==='Treasurer'?!m.treasurer_approved:!m.chair_approved)).length;
       const countNode=document.getElementById('chair-pending-count');
-      if(countNode)countNode.textContent=pendingCount+' registration request(s) awaiting review.';
+      if(countNode)countNode.textContent=office==='Treasurer'
+        ? pendingCount+' application(s) awaiting Treasurer payment confirmation.'
+        : pendingCount+' application(s) awaiting Chairperson review.';
     }
     function startChairRegistrationPolling(){
       if(chairRegistrationRefreshTimer)clearInterval(chairRegistrationRefreshTimer);
-      if(activeExecutiveSession?.isChairperson)chairRegistrationRefreshTimer=setInterval(()=>{if(activeExecutiveSession?.isChairperson&&executiveAccessToken)loadSupabaseRegistrations().catch(()=>{});},30000);
+      const canReview=activeExecutiveSession?.isChairperson||activeExecutiveSession?.position==='Treasurer';
+      if(canReview)chairRegistrationRefreshTimer=setInterval(()=>{if((activeExecutiveSession?.isChairperson||activeExecutiveSession?.position==='Treasurer')&&executiveAccessToken)loadSupabaseRegistrations().catch(()=>{});},30000);
     }
     async function chairpersonApproveRegistration(registrationNo) {
       if (!activeExecutiveSession?.isChairperson || !executiveAccessToken) {
-        showToast('The Chairperson must sign in again before approving registrations.');
+        showToast('Chairperson access is required to review membership applications.');
         return;
       }
-      if (!confirm(`Confirm that you have checked the M-Pesa payment and approve membership ${registrationNo}?`)) return;
+      if (!confirm(`Approve the membership application ${registrationNo}? Payment confirmation remains the Treasurer’s responsibility.`)) return;
       const button = Array.from(document.querySelectorAll('#portal-members-tbody button')).find(b => (b.getAttribute('onclick') || '').includes(registrationNo));
-      if (button) { button.disabled = true; button.textContent = 'Approving…'; }
+      if (button) { button.disabled = true; button.textContent = 'Saving…'; }
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/chairperson_approve_registration`, {
           method: 'POST',
@@ -4105,14 +4194,43 @@ function doPost(e) {
           throw new Error(detail);
         }
         await loadSupabaseRegistrations();
-        await recordExecutiveActivity('Approved member registration',registrationNo);
-        showToast(`Approved ${registrationNo}. It should now appear in public paid-member verification.`);
+        await recordExecutiveActivity('Reviewed membership application',registrationNo);
+        showToast(`Chairperson approval saved for ${registrationNo}. The Treasurer must confirm payment before it is publicly verified.`);
       } catch (error) {
-        if (button) { button.disabled = false; button.textContent = 'Approve'; }
+        if (button) { button.disabled = false; button.textContent = 'Review & approve'; }
         showToast(`Approval failed: ${error.message || 'Please try again.'}`);
       }
     }
     window.chairpersonApproveRegistration = chairpersonApproveRegistration;
+
+    async function treasurerApproveRegistration(registrationNo) {
+      if (activeExecutiveSession?.position!=='Treasurer' || !executiveAccessToken) {
+        showToast('Treasurer access is required to confirm membership payments.');
+        return;
+      }
+      if (!confirm(`Confirm that the KSh 100 M-Pesa payment for ${registrationNo} has been received and reconciled?`)) return;
+      const button = Array.from(document.querySelectorAll('#portal-members-tbody button')).find(b => (b.getAttribute('onclick') || '').includes(registrationNo));
+      if (button) { button.disabled = true; button.textContent = 'Confirming…'; }
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/treasurer_approve_registration`, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json', apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${executiveAccessToken}`},
+          body: JSON.stringify({p_registration_no:registrationNo})
+        });
+        const result = await res.json().catch(()=>({}));
+        if (!res.ok) {
+          const detail = result.message || result.details || result.hint || result.error || `HTTP ${res.status}`;
+          throw new Error(detail);
+        }
+        await loadSupabaseRegistrations();
+        await recordExecutiveActivity('Confirmed membership payment',registrationNo);
+        showToast(`Treasurer payment confirmation saved for ${registrationNo}. Public verification activates after Chairperson approval too.`);
+      } catch (error) {
+        if (button) { button.disabled = false; button.textContent = 'Confirm payment'; }
+        showToast(`Payment confirmation failed: ${error.message || 'Please try again.'}`);
+      }
+    }
+    window.treasurerApproveRegistration = treasurerApproveRegistration;
     async function completeExecutivePortalLogin(auth, officer) {
       const authToken=auth.access_token;
       const pr=await fetch(`${SUPABASE_URL}/rest/v1/executive_profiles?select=office,active&user_id=eq.${encodeURIComponent(auth.user.id)}&limit=1`,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${authToken}`}});
@@ -5634,21 +5752,32 @@ function doPost(e) {
       const tbody=document.getElementById('portal-members-tbody');if(!tbody)return;
       const q=(document.getElementById('portal-member-search')?.value||'').trim().toLowerCase();
       const isChair=Boolean(activeExecutiveSession?.isChairperson);
+      const isTreasurer=activeExecutiveSession?.position==='Treasurer';
+      const canReview=isChair||isTreasurer;
       const uniqueRows=new Map();
       supabaseRegistrationRows.forEach(m=>{
         const key=String(m.registration_no||'').trim().toUpperCase()||String(m.email||'').trim().toLowerCase()||[m.full_name,m.student_id].join('|').toLowerCase();
         if(key&&!uniqueRows.has(key))uniqueRows.set(key,m);
       });
       const rows=Array.from(uniqueRows.values()).filter(m=>{
-        const paid=String(m.payment_status||'').toLowerCase()==='approved'&&m.chair_approved===true&&m.treasurer_approved===true;
-        if(!isChair&&!paid)return false;
+        const status=String(m.payment_status||'pending').toLowerCase();
+        const paid=status==='approved'&&m.chair_approved===true&&m.treasurer_approved===true;
+        if(!canReview&&!paid)return false;
+        if(isTreasurer&&status==='rejected')return false;
         return !q||[m.registration_no,m.full_name,m.student_id,m.email,m.phone,m.mpesa_code,m.payment_status].some(v=>String(v||'').toLowerCase().includes(q));
       });
       tbody.innerHTML=rows.map(m=>{
         const status=String(m.payment_status||'pending').toLowerCase();
-        const decision=status==='approved'?'<span class="badge badge-forest">Paid & approved</span>':status==='rejected'?'<span class="badge badge-gold">Rejected</span>':`<button type="button" onclick="chairpersonApproveRegistration('${escapeHtml(m.registration_no)}')" class="btn btn-forest" style="padding:7px 10px;font-size:.76rem;">Approve</button>`;
-        return `<tr><td style="font-family:monospace;font-weight:800;color:var(--forest);">${escapeHtml(m.registration_no||'')}</td><td style="font-weight:700;">${escapeHtml(m.full_name||'')}<br><small>${escapeHtml(m.email||'')}</small></td><td>${escapeHtml(m.phone||'')}</td><td>${escapeHtml(m.student_id||'—')}</td><td>${decision}</td><td><span class="badge badge-gold">${escapeHtml(status)}</span><br><small>M-Pesa: ${escapeHtml(m.mpesa_code||'—')}</small></td></tr>`;
-      }).join('')||'<tr><td colspan="6">No paid member registrations found.</td></tr>';
+        const paid=status==='approved'&&m.chair_approved===true&&m.treasurer_approved===true;
+        const chairDecision=paid?'<span class="badge badge-forest">Approved</span>':
+          status==='rejected'?'<span class="badge badge-gold">Rejected</span>':
+          m.chair_approved===true?'<span class="badge badge-forest">Approved</span>':
+          isChair?`<button type="button" onclick="chairpersonApproveRegistration('${escapeHtml(m.registration_no)}')" class="btn btn-forest" style="padding:7px 10px;font-size:.76rem;">Review &amp; approve</button>`:'<span class="badge badge-gold">Awaiting Chairperson</span>';
+        const treasurerDecision=paid?'<span class="badge badge-forest">Confirmed</span>':
+          m.treasurer_approved===true?'<span class="badge badge-forest">Confirmed</span>':
+          isTreasurer&&status!=='rejected'?`<button type="button" onclick="treasurerApproveRegistration('${escapeHtml(m.registration_no)}')" class="btn btn-forest" style="padding:7px 10px;font-size:.76rem;">Confirm payment</button>`:'<span class="badge badge-gold">Awaiting Treasurer</span>';
+        return `<tr><td style="font-family:monospace;font-weight:800;color:var(--forest);">${escapeHtml(m.registration_no||'')}</td><td style="font-weight:700;">${escapeHtml(m.full_name||'')}<br><small>${escapeHtml(m.email||'')}</small></td><td>${escapeHtml(m.phone||'')}</td><td>${escapeHtml(m.student_id||'—')}</td><td>${chairDecision}</td><td>${treasurerDecision}<br><small>M-Pesa: ${escapeHtml(m.mpesa_code||'—')}</small></td></tr>`;
+      }).join('')||'<tr><td colspan="6">No membership applications are available for this office.</td></tr>';
     }
 
     function togglePortalAddMemberForm(forceState) {
