@@ -1570,7 +1570,25 @@
       .public-impact-card:hover,.public-activity-card:hover { transform:none; }
     }
 
-</style>
+
+    /* Public community engagement */
+    .public-engagement-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin-bottom:28px}
+    .public-engagement-card,.public-enquiry-card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:var(--shadow-sm)}
+    .public-engagement-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+    .public-engagement-card h3,.public-enquiry-card h3{color:var(--forest);font-size:1.08rem;font-weight:800}
+    .public-engagement-card p,.public-enquiry-card p{color:var(--muted);font-size:.86rem;flex:1}
+    .public-enquiry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+    .public-enquiry-card{display:flex;flex-direction:column;gap:9px}
+    .public-enquiry-card label{font-size:.78rem;font-weight:800;color:var(--forest);margin-top:4px}
+    .public-enquiry-card input,.public-enquiry-card select,.public-enquiry-card textarea{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:.88rem}
+    .public-enquiry-card input:focus,.public-enquiry-card select:focus,.public-enquiry-card textarea:focus{outline:3px solid rgba(217,119,6,.2);border-color:var(--gold)}
+    .public-enquiry-card small{font-size:.72rem;color:var(--muted);line-height:1.5}
+    .public-resource-strip{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:18px;padding:20px;border:1px solid var(--forest-border);border-radius:16px;background:#f4f7fb}
+    .public-resource-strip strong{color:var(--forest)}
+    .public-resource-strip p{font-size:.83rem;color:var(--muted);margin-top:4px}
+    @media(max-width:600px){.public-enquiry-card,.public-engagement-card{padding:17px}.public-resource-strip{align-items:flex-start}}
+
+  </style>
 </head>
 <body>
   <!-- =========================================================================
@@ -1915,6 +1933,36 @@
           <div id="public-club-project-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;" aria-live="polite">
             <p style="color:var(--muted);font-size:.85rem;">Loading approved club projects…</p>
           </div>
+        </div>
+      </section>
+
+
+      <!-- PUBLIC COMMUNITY ENGAGEMENT -->
+      <section id="get-involved" class="section white-bg" style="padding:56px 0;">
+        <div class="container">
+          <div class="section-head"><span class="badge badge-gold">Take Part</span><h2 class="section-title">Be Part of the Difference</h2><p class="section-sub">Whether you are a student, organisation or community supporter, there is a meaningful way to stand with Share A Smile.</p></div>
+          <div class="public-engagement-grid">
+            <article class="public-engagement-card"><div aria-hidden="true">🤝</div><h3>Volunteer with us</h3><p>Share your skills, time or ideas in approved community activities.</p><a class="btn btn-forest" href="#volunteer-interest">Register your interest</a></article>
+            <article class="public-engagement-card"><div aria-hidden="true">🌱</div><h3>Partner or sponsor</h3><p>Explore responsible sponsorship, in-kind support and community collaboration.</p><a class="btn btn-outline-forest" href="#partnership-enquiry">Discuss a partnership</a></article>
+            <article class="public-engagement-card"><div aria-hidden="true">💛</div><h3>Celebrate service</h3><p>Nominate a volunteer. Stories are shared only after review and consent.</p><a class="btn btn-outline-gold" href="mailto:shareasmilecharityclublu@gmail.com?subject=Volunteer%20recognition%20nomination">Nominate a volunteer</a></article>
+          </div>
+          <div class="public-enquiry-grid">
+            <form id="volunteer-interest" class="public-enquiry-card"><h3>Volunteer interest</h3><p>Tell the club how you would like to contribute.</p>
+              <label for="public-volunteer-name">Your name</label><input id="public-volunteer-name" name="name" required maxlength="100" autocomplete="name" placeholder="Full name">
+              <label for="public-volunteer-email">Email address</label><input id="public-volunteer-email" name="email" type="email" required maxlength="160" autocomplete="email" placeholder="you@example.com">
+              <label for="public-volunteer-interest">How would you like to help?</label><select id="public-volunteer-interest" name="interest" required><option value="">Choose an area</option><option>Community outreach</option><option>Education and mentorship</option><option>Environment and sanitation</option><option>Health and welfare</option><option>Fundraising and partnerships</option><option>Photography, media or design</option><option>Other skills or support</option></select>
+              <label for="public-volunteer-message">A short message</label><textarea id="public-volunteer-message" name="message" rows="3" maxlength="1000" placeholder="Your availability or skills"></textarea>
+              <button class="btn btn-forest" type="submit">Prepare volunteer email</button><small>Opens your email app. Details are not stored by this website.</small>
+            </form>
+            <form id="partnership-enquiry" class="public-enquiry-card"><h3>Partnership enquiry</h3><p>Start a conversation about sponsorship or collaboration.</p>
+              <label for="public-partner-name">Organisation / contact name</label><input id="public-partner-name" name="name" required maxlength="140" placeholder="Organisation or your name">
+              <label for="public-partner-email">Email address</label><input id="public-partner-email" name="email" type="email" required maxlength="160" placeholder="you@example.com">
+              <label for="public-partner-type">How would you like to support?</label><select id="public-partner-type" name="support" required><option value="">Choose a support type</option><option>Financial sponsorship</option><option>Donations in kind</option><option>Community project collaboration</option><option>Professional skills or mentorship</option><option>Venue, transport or logistical support</option><option>Other</option></select>
+              <label for="public-partner-message">Tell us about your proposal</label><textarea id="public-partner-message" name="message" rows="3" maxlength="1200" required placeholder="Briefly describe your proposal"></textarea>
+              <button class="btn btn-forest" type="submit">Prepare partnership email</button><small>Opens your email app. The club will review enquiries after you send them.</small>
+            </form>
+          </div>
+          <div class="public-resource-strip"><div><strong>Need official information?</strong><p>Contact the club for membership, activities and approved information.</p></div><a class="btn btn-outline-forest" href="mailto:shareasmilecharityclublu@gmail.com?subject=Share%20A%20Smile%20information%20request">Request club information</a></div>
         </div>
       </section>
 
@@ -6471,5 +6519,30 @@ function doPost(e) {
   });
 })();
 </script>
+
+<script>
+/* Public enquiries open a pre-addressed email; no form data is stored by the site. */
+(function(){
+  function connectMailForm(id, subject, fields){
+    const form=document.getElementById(id); if(!form)return;
+    form.addEventListener('submit',function(event){
+      event.preventDefault();
+      if(!form.reportValidity())return;
+      const lines=fields.map(function(field){
+        const input=form.querySelector('[name="'+field.name+'"]');
+        return field.label+': '+(input ? input.value.trim() : '');
+      });
+      window.location.href='mailto:shareasmilecharityclublu@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(lines.join('\n'));
+    });
+  }
+  connectMailForm('volunteer-interest','Volunteer interest — Share A Smile Charity Club',[
+    {name:'name',label:'Name'},{name:'email',label:'Email'},{name:'interest',label:'Area of interest'},{name:'message',label:'Message'}
+  ]);
+  connectMailForm('partnership-enquiry','Partnership enquiry — Share A Smile Charity Club',[
+    {name:'name',label:'Organisation / contact'},{name:'email',label:'Email'},{name:'support',label:'Support type'},{name:'message',label:'Proposal'}
+  ]);
+})();
+</script>
+
 </body>
 </html>
