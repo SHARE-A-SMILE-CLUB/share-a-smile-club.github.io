@@ -2782,6 +2782,29 @@ function doPost(e) {
             <div><strong>Membership Status</strong><br><span id="member-dash-status">—</span></div>
             <div><strong>Registered On</strong><br><span id="member-dash-date">—</span></div>
           </div>
+          <form id="member-profile-form" style="margin-top:16px;padding:16px;border:1px solid var(--border);border-radius:12px;background:#fff;">
+            <h4 style="font-size:.95rem;color:var(--forest);margin:0 0 4px;">My profile</h4>
+            <p style="font-size:.75rem;color:var(--muted);margin-bottom:12px;">Keep your contact and academic details up to date. Your verified login email and membership identity are protected.</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
+              <div><label class="field-label" for="member-profile-phone">Phone number</label><input id="member-profile-phone" class="field-input" type="tel" minlength="7" maxlength="25" required></div>
+              <div><label class="field-label" for="member-profile-year">Year of study</label><input id="member-profile-year" class="field-input" type="text" maxlength="30" placeholder="e.g. Year 2"></div>
+              <div><label class="field-label" for="member-profile-faculty">School / Faculty</label><input id="member-profile-faculty" class="field-input" type="text" maxlength="120" placeholder="Your school or faculty"></div>
+            </div>
+            <p style="font-size:.72rem;color:var(--muted);margin:9px 0 12px;">To change your registered email, contact the club office so your account identity can be checked safely.</p>
+            <button type="submit" id="member-profile-save" class="btn btn-forest">Save profile changes</button>
+          </form>
+          <div style="margin-top:16px;padding:15px;border:1px solid var(--border);border-radius:12px;background:#fff;">
+            <h4 style="font-size:.95rem;color:var(--forest);margin-bottom:8px;">Application history</h4>
+            <ol id="member-application-history" style="padding-left:20px;font-size:.8rem;color:var(--muted);display:grid;gap:7px;"></ol>
+          </div>
+          <div style="margin-top:16px;padding:15px;border:1px solid var(--border);border-radius:12px;background:#fff;">
+            <h4 style="font-size:.95rem;color:var(--forest);margin-bottom:8px;">My official receipts</h4>
+            <div id="member-receipts-list" style="display:grid;gap:9px;"><p style="font-size:.8rem;color:var(--muted);">Loading receipts…</p></div>
+          </div>
+          <div style="margin-top:16px;padding:15px;border:1px solid var(--border);border-radius:12px;background:#fff;">
+            <h4 style="font-size:.95rem;color:var(--forest);margin-bottom:8px;">Club announcements &amp; updates</h4>
+            <div id="member-announcements-list" style="display:grid;gap:10px;"><p style="font-size:.8rem;color:var(--muted);">Loading club updates…</p></div>
+          </div>
           <div style="margin-top:18px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface,#f8fafc);">
             <h4 style="font-size:.95rem;color:var(--forest);margin:0 0 10px;">Approval progress</h4>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;font-size:.82rem;">
@@ -3635,9 +3658,71 @@ function doPost(e) {
       w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Share A Smile Membership Card</title><style>@page{size:A4 landscape;margin:16mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#123B72;padding:20px}.sheet{display:flex;gap:14mm;justify-content:center;margin:25mm auto 0}.face{width:85.6mm;height:54mm;border:1px solid #cbd5e1;border-radius:4mm;overflow:hidden;position:relative;print-color-adjust:exact;-webkit-print-color-adjust:exact}.front{background:linear-gradient(135deg,#08264D,#123B72 65%,#1f5a94);color:white;padding:5mm}.gold{height:2mm;background:#D97706;margin:-5mm -5mm 4mm}.brand{display:flex;align-items:center;gap:3mm}.brand img{width:12mm;height:12mm;object-fit:contain;background:white;border-radius:2mm;padding:1mm}.brand strong{font-size:8pt}.brand small{display:block;font-size:6pt;color:#f6d99b;margin-top:1mm}.member{margin-top:7mm}.label{font-size:5.5pt;text-transform:uppercase;color:#f6d99b}.name{font-size:12pt;font-weight:800;margin-top:1mm}.reg{font-family:monospace;font-size:8pt;margin-top:3mm;background:#ffffff20;padding:2mm;border-radius:2mm;display:inline-block}.foot{position:absolute;bottom:4mm;left:5mm;right:5mm;font-size:5.5pt;display:flex;justify-content:space-between}.back{background:white;padding:5mm}.back-title{font-size:8pt;font-weight:900;border-bottom:1mm solid #D97706;padding-bottom:2mm}.values{font-size:7pt;line-height:1.8;margin-top:4mm;font-weight:700}.disclaimer{position:absolute;bottom:5mm;left:5mm;right:5mm;font-size:5.5pt;line-height:1.35;color:#52647a;border-top:1px solid #dce5f1;padding-top:2mm}.no-print{display:block;margin:14px auto;padding:10px 18px;background:#123B72;color:white;border:0;border-radius:8px}@media print{.no-print{display:none}}</style></head><body><div class="sheet"><section class="face front"><div class="gold"></div><div class="brand"><img src="https://share-a-smile-club.github.io/logo%20scc.jpeg" alt="Club logo"><div><strong>SHARE A SMILE CHARITY CLUB</strong><small>LAIKIPIA UNIVERSITY CHAPTER</small></div></div><div class="member"><div class="label">Approved Club Member</div><div class="name">'+esc(m.full_name)+'</div><div class="reg">'+esc(reg)+'</div></div><div class="foot"><span>MEMBERSHIP CARD</span><span>Issued '+esc(issued)+'</span></div></section><section class="face back"><div class="back-title">OUR VALUES</div><div class="values">KINDNESS<br>HOPE<br>UNITY<br>COMPASSION<br>SERVICE</div><div class="disclaimer">This is a Share A Smile Charity Club membership card only. It is not a university or government identity document. Membership remains subject to club rules.</div></section></div><button class="no-print" onclick="window.print()">Print / Save as PDF</button></body></html>');
       w.document.close();w.focus();
     }
+    function memberEscapeHtml(value){
+      return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+    function printMyOfficialReceipt(receipt){
+      const w=window.open('','_blank','width=760,height=650');
+      if(!w){memberMessage('Please allow pop-ups to print your receipt.',true);return;}
+      const esc=memberEscapeHtml;
+      w.document.open();
+      w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Membership Receipt '+esc(receipt.receipt_number)+'</title><style>body{font-family:Arial,sans-serif;color:#123B72;margin:40px}.receipt{max-width:680px;margin:auto;border:2px solid #123B72;border-radius:16px;padding:30px}.top{border-bottom:4px solid #D97706;padding-bottom:16px;margin-bottom:22px}h1{font-size:22px;margin:0 0 6px}.muted{color:#64748b;font-size:13px}.line{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px solid #e2e8f0}.amount{font-size:24px;font-weight:800}.foot{margin-top:28px;font-size:12px;color:#64748b}.print{display:block;margin:22px auto;padding:10px 18px;background:#123B72;color:white;border:0;border-radius:8px}@media print{.print{display:none}}</style></head><body><main class="receipt"><div class="top"><h1>SHARE A SMILE CHARITY CLUB</h1><strong>LAIKIPIA UNIVERSITY CHAPTER</strong><p class="muted">OFFICIAL MEMBERSHIP PAYMENT RECEIPT</p></div><div class="line"><span>Receipt number</span><strong>'+esc(receipt.receipt_number)+'</strong></div><div class="line"><span>Member</span><strong>'+esc(receipt.full_name||'Member')+'</strong></div><div class="line"><span>Registration number</span><strong>'+esc(receipt.registration_no||'')+'</strong></div><div class="line"><span>Payment reference</span><strong>'+esc(receipt.mpesa_code||'')+'</strong></div><div class="line"><span>Date issued</span><strong>'+esc(receipt.issued_at?new Date(receipt.issued_at).toLocaleString('en-KE',{timeZone:'Africa/Nairobi'}):'')+'</strong></div><div class="line"><span>Amount received</span><strong class="amount">'+esc(receipt.currency||'KSh')+' '+esc(Number(receipt.amount||0).toLocaleString('en-KE'))+'</strong></div><p class="foot">This receipt confirms the club membership payment recorded by Share A Smile Charity Club. Keep it for your records.</p></main><button class="print" onclick="window.print()">Print / Save as PDF</button></body></html>');
+      w.document.close();w.focus();
+    }
+    async function loadMemberReceipts(memberId){
+      const host=document.getElementById('member-receipts-list');if(!host)return;
+      host.replaceChildren();
+      try{
+        const url=SUPABASE_URL+'/rest/v1/membership_payment_receipts?select=receipt_number,registration_no,full_name,amount,currency,mpesa_code,issued_at&member_id=eq.'+encodeURIComponent(memberId)+'&order=issued_at.desc';
+        const res=await fetch(url,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+memberAccessToken}});
+        const rows=await res.json().catch(()=>[]);
+        if(!res.ok)throw new Error(rows.message||'Receipts could not be loaded.');
+        if(!Array.isArray(rows)||!rows.length){host.textContent='No official receipt has been issued yet. A receipt appears here after the Treasurer confirms your payment.';return;}
+        rows.forEach(receipt=>{
+          const item=document.createElement('div');item.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:11px;border:1px solid var(--border);border-radius:10px;';
+          const info=document.createElement('div');
+          const title=document.createElement('strong');title.textContent=receipt.receipt_number||'Membership receipt';
+          const meta=document.createElement('p');meta.style.cssText='font-size:.74rem;color:var(--muted);margin-top:3px;';meta.textContent=(receipt.currency||'KSh')+' '+Number(receipt.amount||0).toLocaleString('en-KE')+' · '+(receipt.issued_at?new Date(receipt.issued_at).toLocaleDateString('en-KE',{timeZone:'Africa/Nairobi'}):'Date unavailable');
+          info.append(title,meta);const btn=document.createElement('button');btn.type='button';btn.className='btn btn-outline-forest';btn.style.cssText='padding:7px 10px;font-size:.76rem;';btn.textContent='Print / Save PDF';btn.addEventListener('click',()=>printMyOfficialReceipt(receipt));item.append(info,btn);host.appendChild(item);
+        });
+      }catch(error){host.textContent=error.message||'Could not load receipts.';}
+    }
+    async function loadMemberAnnouncements(){
+      const host=document.getElementById('member-announcements-list');if(!host)return;
+      host.replaceChildren();
+      try{
+        const url=SUPABASE_URL+'/rest/v1/club_content_items?select=id,title,body,content_type,created_at,scheduled_for&channel=eq.Website&status=eq.published&public_visible=eq.true&order=created_at.desc&limit=6';
+        const res=await fetch(url,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+(memberAccessToken||SUPABASE_ANON_KEY)}});
+        const rows=await res.json().catch(()=>[]);
+        if(!res.ok)throw new Error(rows.message||'Club updates could not be loaded.');
+        if(!Array.isArray(rows)||!rows.length){host.textContent='There are no published announcements yet. Please check again for club news and activity updates.';return;}
+        rows.forEach(post=>{
+          const card=document.createElement('article');card.style.cssText='padding:11px;border-left:3px solid var(--gold);background:var(--cream);border-radius:8px;';
+          const heading=document.createElement('strong');heading.textContent=post.title||'Club update';
+          const meta=document.createElement('p');meta.style.cssText='font-size:.7rem;color:var(--muted);margin:2px 0 5px;';meta.textContent=(post.content_type||'Announcement')+' · '+(post.created_at?new Date(post.created_at).toLocaleDateString('en-KE',{timeZone:'Africa/Nairobi'}):'');
+          const body=document.createElement('p');body.style.cssText='font-size:.8rem;white-space:pre-wrap;';body.textContent=post.body||'';
+          card.append(heading,meta,body);host.appendChild(card);
+        });
+      }catch(error){host.textContent=error.message||'Could not load club updates.';}
+    }
+    document.getElementById('member-profile-form')?.addEventListener('submit',async function(e){
+      e.preventDefault();
+      if(!memberAccessToken)return memberMessage('Please sign in again to update your profile.',true);
+      const btn=document.getElementById('member-profile-save');btn.disabled=true;btn.textContent='Saving changes…';
+      try{
+        await memberAuthFetch('/rest/v1/rpc/update_member_self_service_profile',{
+          p_phone:document.getElementById('member-profile-phone').value.trim(),
+          p_year_of_study:document.getElementById('member-profile-year').value.trim(),
+          p_school_faculty:document.getElementById('member-profile-faculty').value.trim()
+        },memberAccessToken);
+        await loadMyMemberRecord();
+        memberMessage('Your profile details have been updated.');
+      }catch(error){memberMessage(error.message||'Profile update failed.',true);}
+      finally{btn.disabled=false;btn.textContent='Save profile changes';}
+    });
     async function loadMyMemberRecord() {
       if(!memberAccessToken||!memberAuthUser)return;
-      const url=`${SUPABASE_URL}/rest/v1/members?select=registration_no,full_name,student_id,email,phone,year_of_study,school_faculty,payment_status,created_at,chair_approved,treasurer_approved&member_user_id=eq.${encodeURIComponent(memberAuthUser.id)}&limit=1`;
+      const url=`${SUPABASE_URL}/rest/v1/members?select=id,registration_no,full_name,student_id,email,phone,year_of_study,school_faculty,payment_status,created_at,chair_approved,treasurer_approved&member_user_id=eq.${encodeURIComponent(memberAuthUser.id)}&limit=1`;
       const res=await fetch(url,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${memberAccessToken}`}});
       const rows=await res.json().catch(()=>[]);
       if(!res.ok)throw new Error(rows.message||rows.details||'Could not load your membership. Please try again.');
@@ -3670,6 +3755,22 @@ function doPost(e) {
       document.getElementById('member-dash-phone').textContent=m.phone||'—';
       document.getElementById('member-dash-year').textContent=m.year_of_study||'—';
       document.getElementById('member-dash-faculty').textContent=m.school_faculty||'—';
+      document.getElementById('member-profile-phone').value=m.phone||'';
+      document.getElementById('member-profile-year').value=m.year_of_study||'';
+      document.getElementById('member-profile-faculty').value=m.school_faculty||'';
+      const history=document.getElementById('member-application-history');
+      if(history){
+        history.replaceChildren();
+        const dateLabel=m.created_at?new Date(m.created_at).toLocaleDateString('en-KE',{timeZone:'Africa/Nairobi'}):'Date unavailable';
+        const historyItems=[
+          ['Registration submitted','Received on '+dateLabel],
+          ['Chairperson review',m.payment_status==='rejected'?'Application rejected':m.chair_approved===true?'Approved by the Chairperson':'Awaiting Chairperson review'],
+          ['Treasurer payment confirmation',m.payment_status==='rejected'?'Not applicable':m.treasurer_approved===true?'Payment confirmed by the Treasurer':'Awaiting Treasurer confirmation']
+        ];
+        historyItems.forEach(([label,detail])=>{const li=document.createElement('li');const strong=document.createElement('strong');strong.textContent=label+' — ';li.append(strong,document.createTextNode(detail));history.appendChild(li);});
+      }
+      loadMemberReceipts(m.id);
+      loadMemberAnnouncements();
       const status=(m.payment_status||'pending').toLowerCase();
       const chairApproved=m.chair_approved===true;
       const treasurerApproved=m.treasurer_approved===true;
