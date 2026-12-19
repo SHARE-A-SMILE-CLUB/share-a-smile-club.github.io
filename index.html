@@ -5025,35 +5025,17 @@ function doPost(e) {
     });
     function weeklyReportWeekStart(){const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.toLocaleDateString('en-CA');}
 
-    async function loadExecutiveTasks() {
-      const host=document.getElementById('executive-task-list');
-      if(!host||!executiveAccessToken||!activeExecutiveSession)return;
-      host.textContent='Loading office tasks…';
-      try {
-        const response=await fetch(`${SUPABASE_URL}/rest/v1/executive_tasks?select=id,title,description,assigned_office,due_date,priority,status,created_at&order=due_date.asc.nullslast,created_at.desc`,{
-          headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${executiveAccessToken}`}
-        });
-        const rows=await response.json().catch(()=>[]);
-        if(!response.ok)throw new Error(rows.message||rows.details||rows.hint||'Could not load office tasks.');
-        if(!rows.length){host.innerHTML='<p style="font-size:.82rem;color:var(--muted);">No tasks have been assigned yet.</p>';return;}
-        const today=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Nairobi'});
-        const statusLabel={pending:'Not started',in_progress:'In progress',completed:'Completed'};
-        host.innerHTML=rows.map(task=>{
-          const due=task.due_date?String(task.due_date).slice(0,10):'No deadline';
-          const overdue=task.due_date&&due<today&&task.status!=='completed';
-          const statusOptions=['pending','in_progress','completed'].map(value=>'<option value="'+value+'" '+(task.status===value?'selected':'')+'>'+statusLabel[value]+'</option>').join('');
-          return '<article style="border:1px solid var(--border);border-left:4px solid '+(overdue?'#b45309':'var(--forest)')+';border-radius:11px;padding:12px;background:#fff;margin:8px 0;">'+
-            '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong style="color:var(--forest);">'+escapeHtml(task.title)+'</strong><span style="font-size:.7rem;font-weight:800;text-transform:uppercase;color:var(--muted);">'+escapeHtml(task.priority||'normal')+' priority</span></div>'+
-            '<div style="font-size:.72rem;color:var(--muted);margin-top:4px;">Assigned to '+escapeHtml(task.assigned_office)+' · '+(overdue?'<strong style="color:#b45309;">Overdue</strong>':escapeHtml(due))+'</div>'+
-            (task.description?'<p style="font-size:.82rem;white-space:pre-wrap;margin:8px 0;">'+escapeHtml(task.description)+'</p>':'')+
-            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;"><label style="font-size:.72rem;font-weight:800;color:var(--muted);" for="task-status-'+escapeHtml(task.id)+'">Progress</label><select id="task-status-'+escapeHtml(task.id)+'" class="field-select" style="max-width:180px;padding:7px 9px;" onchange="updateExecutiveTaskStatus(&quot;'+escapeHtml(task.id)+'&quot;,this.value)">'+statusOptions+'</select><span style="font-size:.7rem;color:var(--muted);">'+escapeHtml(statusLabel[task.status]||task.status)+'</span></div>'+
-          '</article>';
-        }).join('');
-      } catch(error) {
-        host.textContent='Could not load tasks: '+(error.message||'Please refresh and try again.');
-      }
+    async function loadExecutiveTasks(){
+      const host=document.getElementById('executive-task-list');if(!host||!executiveAccessToken||!activeExecutiveSession)return;host.textContent='Loading office tasks…';
+      try{const r=await fetch(SUPABASE_URL+'/rest/v1/executive_tasks?select=id,title,description,assigned_office,due_date,priority,status,submission_note,evidence_path,submitted_at,review_note&order=due_date.asc.nullslast,created_at.desc',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});const rows=await r.json().catch(()=>[]);if(!r.ok)throw new Error(rows.message||'Could not load tasks.');
+      const c={pending:0,in_progress:0,submitted:0,needs_revision:0,completed:0};rows.forEach(x=>{if(c[x.status]!==undefined)c[x.status]++;});const m=document.getElementById('executive-task-metrics');if(m)m.innerHTML=[['Assigned',rows.length],['In progress',c.in_progress],['Awaiting review',c.submitted],['Returned',c.needs_revision],['Completed',c.completed]].map(([a,b])=>'<div style="background:#f5f8fc;border:1px solid #e1e9f3;border-radius:10px;padding:10px;"><strong style="display:block;color:var(--forest);font-size:1.2rem;">'+b+'</strong><span style="font-size:.68rem;color:var(--muted);">'+a+'</span></div>').join('');
+      if(!rows.length){host.innerHTML='<p style="font-size:.82rem;color:var(--muted);">No tasks have been assigned yet.</p>';return;}const labels={pending:'Not started',in_progress:'In progress',submitted:'Submitted · awaiting review',needs_revision:'Returned for revision',completed:'Completed · approved'};const today=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Nairobi'});
+      host.innerHTML=rows.map(t=>{const due=t.due_date?String(t.due_date).slice(0,10):'No deadline',late=t.due_date&&due<today&&t.status!=='completed';const submit=!activeExecutiveSession.isChairperson&&t.assigned_office===activeExecutiveSession.position&&!['submitted','completed'].includes(t.status),review=activeExecutiveSession.isChairperson&&t.status==='submitted';const opts=['pending','in_progress'].map(v=>'<option value="'+v+'" '+(t.status===v?'selected':'')+'>'+(v==='pending'?'Not started':'In progress')+'</option>').join('');
+      const form=submit?'<form onsubmit="submitExecutiveTask(event,&quot;'+t.id+'&quot;)" style="display:grid;gap:8px;margin-top:12px;padding:11px;background:#f5f8fc;border-radius:10px;"><label class="field-label">Completion summary<textarea class="field-input" id="task-note-'+t.id+'" required minlength="5" maxlength="4000" rows="2"></textarea></label><label class="field-label">Evidence file (PDF, DOCX, JPG or PNG · max 10 MB)<input class="field-input" id="task-file-'+t.id+'" type="file" accept=".pdf,.docx,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label><button class="btn btn-forest" type="submit">Submit for Chairperson review</button><div id="task-submit-status-'+t.id+'" role="status"></div></form>':'';
+      const reviewBox=review?'<div style="margin-top:12px;padding:11px;background:#fff8ed;border-radius:10px;"><label class="field-label">Review note<textarea class="field-input" id="task-review-note-'+t.id+'" rows="2" maxlength="2000" placeholder="Required when returning work…"></textarea></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"><button class="btn btn-forest" type="button" onclick="reviewExecutiveTask(&quot;'+t.id+'&quot;,&quot;approve&quot;)">Approve completion</button><button class="btn btn-outline-forest" type="button" onclick="reviewExecutiveTask(&quot;'+t.id+'&quot;,&quot;return&quot;)">Return for revision</button></div></div>':'';
+      return '<article style="border:1px solid var(--border);border-left:4px solid '+(late?'#b45309':t.status==='completed'?'#15803d':t.status==='submitted'?'#2563eb':'var(--forest)')+';border-radius:11px;padding:12px;background:#fff;margin:8px 0;"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong style="color:var(--forest);">'+escapeHtml(t.title)+'</strong><span style="font-size:.7rem;font-weight:800;">'+escapeHtml(t.priority)+' priority</span></div><div style="font-size:.72rem;color:var(--muted);margin-top:4px;">'+escapeHtml(t.assigned_office)+' · Due '+(late?'<b style="color:#b45309;">Overdue · '+escapeHtml(due)+'</b>':escapeHtml(due))+' · <b>'+escapeHtml(labels[t.status]||t.status)+'</b></div>'+(t.description?'<p style="font-size:.82rem;white-space:pre-wrap;margin:8px 0;">'+escapeHtml(t.description)+'</p>':'')+(t.submission_note?'<div style="padding:9px;background:#f5f8fc;border-radius:8px;margin-top:8px;"><b style="font-size:.72rem;">Work submitted</b><p style="white-space:pre-wrap;font-size:.8rem;margin:4px 0;">'+escapeHtml(t.submission_note)+'</p></div>':'')+(t.review_note?'<p style="font-size:.78rem;color:#9a5800;"><b>Chairperson feedback:</b> '+escapeHtml(t.review_note)+'</p>':'')+(t.evidence_path?'<button class="btn btn-outline-forest" type="button" style="margin-top:8px;padding:7px 10px;font-size:.75rem;" onclick="openExecutiveTaskEvidence(&quot;'+escapeHtml(t.evidence_path)+'&quot;)">View evidence</button>':'')+(!activeExecutiveSession.isChairperson&&t.status!=='completed'?'<div style="display:flex;align-items:center;gap:8px;margin-top:9px;"><label for="task-status-'+t.id+'" style="font-size:.72rem;">Progress</label><select id="task-status-'+t.id+'" class="field-select" style="max-width:180px;" onchange="updateExecutiveTaskStatus(&quot;'+t.id+'&quot;,this.value)">'+opts+'</select></div>':'')+form+reviewBox+'</article>';}).join('');
+      }catch(err){host.textContent='Could not load tasks: '+(err.message||'Please refresh and try again.');}
     }
-
     async function createExecutiveTask(event) {
       event.preventDefault();
       const form=event.target;
@@ -5106,6 +5088,23 @@ function doPost(e) {
     }
 
 
+
+    async function submitExecutiveTask(event,id){
+      event.preventDefault();const note=document.getElementById('task-note-'+id)?.value.trim()||'',file=document.getElementById('task-file-'+id)?.files?.[0]||null,status=document.getElementById('task-submit-status-'+id),button=event.target.querySelector('button[type="submit"]');if(note.length<5){if(status)status.textContent='Please add a completion summary.';return;}if(file&&file.size>10485760){if(status)status.textContent='File exceeds 10 MB.';return;}button.disabled=true;button.textContent='Submitting…';
+      try{let path=null;if(file){const name=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100)||'evidence';path=id+'/'+activeExecutiveSession.authUserId+'/'+Date.now()+'-'+name;const up=await fetch(SUPABASE_URL+'/storage/v1/object/executive-task-evidence/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,'Content-Type':file.type,'x-upsert':'false'},body:file});const u=await up.json().catch(()=>({}));if(!up.ok)throw new Error(u.message||u.error||'Evidence upload failed.');}
+      const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/submit_executive_task',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken},body:JSON.stringify({p_task_id:id,p_note:note,p_evidence_path:path})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||d.details||'Submission failed.');await recordExecutiveActivity('Submitted task for review',id);showToast('Work submitted to the Chairperson.');await loadExecutiveTasks();
+      }catch(err){if(status)status.textContent=err.message||'Submission failed.';showToast(err.message||'Submission failed.');}finally{button.disabled=false;button.textContent='Submit for Chairperson review';}
+    }
+    async function reviewExecutiveTask(id,decision){
+      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return;const note=document.getElementById('task-review-note-'+id)?.value.trim()||'';if(decision==='return'&&note.length<5){showToast('Add a reason before returning the work.');return;}
+      try{const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/review_executive_task',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken},body:JSON.stringify({p_task_id:id,p_decision:decision,p_note:note})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||d.details||'Review failed.');await recordExecutiveActivity(decision==='approve'?'Approved executive task':'Returned executive task',id+' • '+note);showToast(decision==='approve'?'Completion approved.':'Work returned for revision.');await loadExecutiveTasks();}catch(err){showToast(err.message||'Review failed.');}
+    }
+    async function openExecutiveTaskEvidence(path){
+      if(!executiveAccessToken||!path)return;try{const r=await fetch(SUPABASE_URL+'/storage/v1/object/sign/executive-task-evidence/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken},body:JSON.stringify({expiresIn:900})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||d.error||'Could not open evidence.');const u=d.signedURL||d.signedUrl;if(!u)throw new Error('No secure link returned.');window.open(u.startsWith('http')?u:SUPABASE_URL+'/storage/v1'+u,'_blank','noopener');}catch(err){showToast(err.message||'Could not open evidence.');}
+    }
+    function generateExecutivePerformancePdf(){
+      const rows=Array.from(document.querySelectorAll('#executive-task-list article'));const office=activeExecutiveSession?.isChairperson?'All offices':activeExecutiveSession?.position||'Office';const body=rows.map(x=>'<article>'+x.innerHTML.replace(/<button[\s\S]*?<\/button>/g,'').replace(/<form[\s\S]*?<\/form>/g,'').replace(/<select[\s\S]*?<\/select>/g,'')+'</article>').join('')||'<p>No tasks recorded.</p>';const w=window.open('','_blank');if(!w){showToast('Allow pop-ups to create the PDF.');return;}w.document.write('<!doctype html><html><head><title>Executive Performance Report</title><style>body{font:14px Arial;color:#172b45;padding:28px}h1{color:#123b72}article{border:1px solid #ccd6e3;border-radius:10px;padding:12px;margin:10px 0;break-inside:avoid}button,select,input,textarea{display:none!important}</style></head><body><h1>Share A Smile Charity Club</h1><h2>Executive Performance &amp; Accountability Report</h2><p>'+escapeHtml(office)+' · '+new Date().toLocaleString('en-KE')+'</p>'+body+'<script>window.onload=()=>window.print()<\\/script></body></html>');w.document.close();
+    }
 
     window.clubProjectRows=[];
     const clubProjectStatusLabels={proposed:'Proposed',under_review:'Under review',approved:'Approved',in_progress:'In progress',completed:'Completed',on_hold:'On hold',cancelled:'Cancelled'};
@@ -5474,7 +5473,8 @@ function doPost(e) {
             <div id="executive-task-create-status" role="status" style="grid-column:1/-1;font-size:.78rem;"></div>
             <div><button class="btn btn-forest" type="submit">Assign task</button></div>
           </form>` : ''}
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h4 style="font-size:.9rem;color:var(--forest);margin:0;">${activeExecutiveSession.isChairperson?'All office tasks':'Tasks assigned to '+escapeHtml(activeExecutiveSession.position)}</h4><button type="button" class="btn btn-outline-forest" style="padding:7px 10px;font-size:.75rem;" onclick="loadExecutiveTasks()">Refresh tasks</button></div>
+          <div id="executive-task-metrics" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin:10px 0 14px;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h4 style="font-size:.9rem;color:var(--forest);margin:0;">\${activeExecutiveSession.isChairperson?'All office tasks':'Tasks assigned to '+escapeHtml(activeExecutiveSession.position)}</h4><div style="display:flex;gap:7px;flex-wrap:wrap;"><button type="button" class="btn btn-outline-forest" style="padding:7px 10px;font-size:.75rem;" onclick="generateExecutivePerformancePdf()">Performance PDF</button><button type="button" class="btn btn-outline-forest" style="padding:7px 10px;font-size:.75rem;" onclick="loadExecutiveTasks()">Refresh tasks</button></div></div>
           <div id="executive-task-list" style="margin-top:9px;">Loading office tasks…</div>
         </section>`;
       container.insertAdjacentHTML('beforeend',taskPanel);loadExecutiveTasks();loadClubProjects();loadClubContentCalendar();
