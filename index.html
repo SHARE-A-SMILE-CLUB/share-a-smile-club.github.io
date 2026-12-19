@@ -2782,6 +2782,18 @@ function doPost(e) {
             <div><strong>Membership Status</strong><br><span id="member-dash-status">—</span></div>
             <div><strong>Registered On</strong><br><span id="member-dash-date">—</span></div>
           </div>
+          <div style="margin-top:18px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface,#f8fafc);">
+            <h4 style="font-size:.95rem;color:var(--forest);margin:0 0 10px;">Approval progress</h4>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;font-size:.82rem;">
+              <div><strong>Chairperson review</strong><br><span id="member-dash-chair-stage">Awaiting review</span></div>
+              <div><strong>Treasurer payment confirmation</strong><br><span id="member-dash-treasurer-stage">Awaiting confirmation</span></div>
+              <div><strong>Final membership verification</strong><br><span id="member-dash-final-stage">Not yet verified</span></div>
+            </div>
+            <p style="font-size:.74rem;color:var(--muted);margin:10px 0 0;">Your status updates when the club officers complete their reviews.</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+            <button type="button" id="member-download-card" class="btn btn-forest" disabled title="Available after both approvals are complete">Download / Print Membership Card</button>
+          </div>
         </div>
         <p id="member-auth-message" role="status" aria-live="polite" style="font-size:.84rem;font-weight:700;margin-top:14px;"></p>
         <p style="font-size:.72rem;color:var(--muted);margin-top:12px;">Member accounts are separate from Executive Portal accounts. Never share your password with anyone.</p>
@@ -3612,6 +3624,17 @@ function doPost(e) {
       document.getElementById('member-claim-panel').classList.remove('hidden');
       document.getElementById('member-dashboard').classList.add('hidden');
     }
+    function printMyMemberCard(m){
+      if(!m||String(m.payment_status||'').toLowerCase()!=='approved'||m.chair_approved!==true||m.treasurer_approved!==true){memberMessage('Your membership card becomes available after Chairperson and Treasurer approval.',true);return;}
+      const esc=value=>String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      const reg=m.registration_no||'Share A Smile Member';
+      const issued=m.created_at?new Date(m.created_at).toLocaleDateString('en-KE',{month:'short',year:'numeric',timeZone:'Africa/Nairobi'}):'';
+      const w=window.open('','_blank','width=900,height=650');
+      if(!w){memberMessage('Please allow pop-ups to print your membership card.',true);return;}
+      w.document.open();
+      w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Share A Smile Membership Card</title><style>@page{size:A4 landscape;margin:16mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#123B72;padding:20px}.sheet{display:flex;gap:14mm;justify-content:center;margin:25mm auto 0}.face{width:85.6mm;height:54mm;border:1px solid #cbd5e1;border-radius:4mm;overflow:hidden;position:relative;print-color-adjust:exact;-webkit-print-color-adjust:exact}.front{background:linear-gradient(135deg,#08264D,#123B72 65%,#1f5a94);color:white;padding:5mm}.gold{height:2mm;background:#D97706;margin:-5mm -5mm 4mm}.brand{display:flex;align-items:center;gap:3mm}.brand img{width:12mm;height:12mm;object-fit:contain;background:white;border-radius:2mm;padding:1mm}.brand strong{font-size:8pt}.brand small{display:block;font-size:6pt;color:#f6d99b;margin-top:1mm}.member{margin-top:7mm}.label{font-size:5.5pt;text-transform:uppercase;color:#f6d99b}.name{font-size:12pt;font-weight:800;margin-top:1mm}.reg{font-family:monospace;font-size:8pt;margin-top:3mm;background:#ffffff20;padding:2mm;border-radius:2mm;display:inline-block}.foot{position:absolute;bottom:4mm;left:5mm;right:5mm;font-size:5.5pt;display:flex;justify-content:space-between}.back{background:white;padding:5mm}.back-title{font-size:8pt;font-weight:900;border-bottom:1mm solid #D97706;padding-bottom:2mm}.values{font-size:7pt;line-height:1.8;margin-top:4mm;font-weight:700}.disclaimer{position:absolute;bottom:5mm;left:5mm;right:5mm;font-size:5.5pt;line-height:1.35;color:#52647a;border-top:1px solid #dce5f1;padding-top:2mm}.no-print{display:block;margin:14px auto;padding:10px 18px;background:#123B72;color:white;border:0;border-radius:8px}@media print{.no-print{display:none}}</style></head><body><div class="sheet"><section class="face front"><div class="gold"></div><div class="brand"><img src="https://share-a-smile-club.github.io/logo%20scc.jpeg" alt="Club logo"><div><strong>SHARE A SMILE CHARITY CLUB</strong><small>LAIKIPIA UNIVERSITY CHAPTER</small></div></div><div class="member"><div class="label">Approved Club Member</div><div class="name">'+esc(m.full_name)+'</div><div class="reg">'+esc(reg)+'</div></div><div class="foot"><span>MEMBERSHIP CARD</span><span>Issued '+esc(issued)+'</span></div></section><section class="face back"><div class="back-title">OUR VALUES</div><div class="values">KINDNESS<br>HOPE<br>UNITY<br>COMPASSION<br>SERVICE</div><div class="disclaimer">This is a Share A Smile Charity Club membership card only. It is not a university or government identity document. Membership remains subject to club rules.</div></section></div><button class="no-print" onclick="window.print()">Print / Save as PDF</button></body></html>');
+      w.document.close();w.focus();
+    }
     async function loadMyMemberRecord() {
       if(!memberAccessToken||!memberAuthUser)return;
       const url=`${SUPABASE_URL}/rest/v1/members?select=registration_no,full_name,student_id,email,phone,year_of_study,school_faculty,payment_status,created_at,chair_approved,treasurer_approved&member_user_id=eq.${encodeURIComponent(memberAuthUser.id)}&limit=1`;
@@ -3652,6 +3675,14 @@ function doPost(e) {
       const treasurerApproved=m.treasurer_approved===true;
       const memberStatus=status==='rejected'?'Rejected':status==='approved'&&chairApproved&&treasurerApproved?'Approved':chairApproved?'Chairperson approved · awaiting Treasurer confirmation':'Pending approval';
       document.getElementById('member-dash-status').textContent=memberStatus;
+      document.getElementById('member-dash-chair-stage').textContent=status==='rejected'?'Application rejected':chairApproved?'Approved':'Awaiting Chairperson review';
+      document.getElementById('member-dash-treasurer-stage').textContent=status==='rejected'?'Not applicable':treasurerApproved?'Payment confirmed':'Awaiting Treasurer confirmation';
+      const fullyVerified=status==='approved'&&chairApproved&&treasurerApproved;
+      document.getElementById('member-dash-final-stage').textContent=status==='rejected'?'Not verified':fullyVerified?'Fully verified':'Pending both approvals';
+      const cardButton=document.getElementById('member-download-card');
+      cardButton.disabled=!fullyVerified;
+      cardButton.title=fullyVerified?'Print or save your official club membership card':'Available after both approvals and payment confirmation';
+      cardButton.onclick=()=>printMyMemberCard(m);
       document.getElementById('member-dash-date').textContent=m.created_at?new Date(m.created_at).toLocaleDateString():'—';
       memberMessage(status==='rejected'?'Your registration was rejected. Please contact the club office.':status==='approved'&&chairApproved&&treasurerApproved?'Your membership is fully approved. Welcome to your member account.':chairApproved?'Your application has been approved by the Chairperson. It is now awaiting Treasurer payment confirmation before your membership can be fully verified.':'Your registration is received and awaiting approval.');
     }
