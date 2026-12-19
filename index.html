@@ -1952,14 +1952,14 @@
               <label for="public-volunteer-email">Email address</label><input id="public-volunteer-email" name="email" type="email" required maxlength="160" autocomplete="email" placeholder="you@example.com">
               <label for="public-volunteer-interest">How would you like to help?</label><select id="public-volunteer-interest" name="interest" required><option value="">Choose an area</option><option>Community outreach</option><option>Education and mentorship</option><option>Environment and sanitation</option><option>Health and welfare</option><option>Fundraising and partnerships</option><option>Photography, media or design</option><option>Other skills or support</option></select>
               <label for="public-volunteer-message">A short message</label><textarea id="public-volunteer-message" name="message" rows="3" maxlength="1000" placeholder="Your availability or skills"></textarea>
-              <button class="btn btn-forest" type="submit">Prepare volunteer email</button><small>Opens your email app. Details are not stored by this website.</small>
+              <button class="btn btn-forest" type="submit">Submit volunteer interest</button><small>Your details will be sent securely to the club for review.</small><p id="public-volunteer-status" role="status" aria-live="polite" style="font-size:.78rem;color:var(--muted);"></p>
             </form>
             <form id="partnership-enquiry" class="public-enquiry-card"><h3>Partnership enquiry</h3><p>Start a conversation about sponsorship or collaboration.</p>
               <label for="public-partner-name">Organisation / contact name</label><input id="public-partner-name" name="name" required maxlength="140" placeholder="Organisation or your name">
               <label for="public-partner-email">Email address</label><input id="public-partner-email" name="email" type="email" required maxlength="160" placeholder="you@example.com">
               <label for="public-partner-type">How would you like to support?</label><select id="public-partner-type" name="support" required><option value="">Choose a support type</option><option>Financial sponsorship</option><option>Donations in kind</option><option>Community project collaboration</option><option>Professional skills or mentorship</option><option>Venue, transport or logistical support</option><option>Other</option></select>
               <label for="public-partner-message">Tell us about your proposal</label><textarea id="public-partner-message" name="message" rows="3" maxlength="1200" required placeholder="Briefly describe your proposal"></textarea>
-              <button class="btn btn-forest" type="submit">Prepare partnership email</button><small>Opens your email app. The club will review enquiries after you send them.</small>
+              <button class="btn btn-forest" type="submit">Submit partnership enquiry</button><small>Your proposal will be sent securely to the club for review.</small><p id="public-partner-status" role="status" aria-live="polite" style="font-size:.78rem;color:var(--muted);"></p>
             </form>
           </div>
           <div class="public-resource-strip"><div><strong>Need official information?</strong><p>Contact the club for membership, activities and approved information.</p></div><a class="btn btn-outline-forest" href="mailto:shareasmilecharityclublu@gmail.com?subject=Share%20A%20Smile%20information%20request">Request club information</a></div>
@@ -2472,6 +2472,7 @@
               <span>New Registration Alerts</span>
               <span id="tab-alert-badge" class="alert-pill">0</span>
             </button>
+            <button type="button" id="chair-community-enquiries-tab" class="portal-tab-btn hidden" data-tab="community" onclick="switchPortalTab('community')">Volunteer &amp; Partner Enquiries</button>
             <button type="button" class="portal-tab-btn" data-tab="reminders" onclick="switchPortalTab('reminders')"><span>Executive Reminders</span><span id="executive-reminder-badge" class="alert-pill hidden">0</span></button>
             <button type="button" class="portal-tab-btn" data-tab="register" onclick="switchPortalTab('register')">
               <span>Private Register Lookup &amp; Management</span>
@@ -2578,6 +2579,18 @@
             </div>
 
             <div id="alerts-feed-container"></div>
+          </div>
+
+          <!-- CHAIRPERSON-ONLY COMMUNITY ENQUIRY INBOX -->
+          <div id="portal-pane-community" class="hidden">
+            <section style="background:#fff;border:1px solid #dce5f1;border-radius:14px;padding:16px;margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div><h3 style="color:var(--forest);font-size:1.05rem;">Volunteer &amp; Partnership Enquiries</h3><p style="color:var(--muted);font-size:.8rem;">Submissions from the public website. Only the Chairperson can view and manage this inbox.</p></div>
+                <button type="button" class="btn btn-outline-forest" onclick="loadCommunityEnquiries()">Refresh inbox</button>
+              </div>
+              <div id="community-enquiry-summary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:14px 0;"></div>
+              <div id="community-enquiry-list" aria-live="polite"><p style="color:var(--muted);font-size:.84rem;">Loading enquiries…</p></div>
+            </section>
           </div>
 
           <!-- TAB 2: PRIVATE REGISTER LOOKUP & MANAGEMENT -->
@@ -3786,6 +3799,8 @@ function doPost(e) {
       if (passportTabBtn) passportTabBtn.classList.toggle('hidden', !isChair);
       const biometricTabBtn = document.getElementById('chairperson-biometrics-tab-btn');
       if (biometricTabBtn) biometricTabBtn.classList.toggle('hidden', !isChair);
+      const communityTabBtn = document.getElementById('chair-community-enquiries-tab');
+      if (communityTabBtn) communityTabBtn.classList.toggle('hidden', !isChair);
       const credentialPanel=document.getElementById('chair-office-credentials');
       if(credentialPanel) credentialPanel.classList.toggle('hidden',!isChair);
       const pinTab=document.getElementById('change-office-pin-tab');
@@ -5713,15 +5728,68 @@ function doPost(e) {
       const csv='\\uFEFF'+rows.map(row=>row.map(financeCsvCell).join(',')).join('\\r\\n');
       const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
     }
+
+    async function submitCommunityEnquiry(form, type) {
+      const button=form.querySelector('button[type="submit"]');
+      const status=document.getElementById(type==='volunteer'?'public-volunteer-status':'public-partner-status');
+      const values=Object.fromEntries(new FormData(form).entries());
+      const payload={enquiry_type:type,contact_name:String(values.name||'').trim(),email:String(values.email||'').trim(),message:String(values.message||'').trim(),interest_area:type==='volunteer'?String(values.interest||''):null,support_type:type==='partnership'?String(values.support||''):null};
+      if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='Submitting securely…';}
+      if(status)status.textContent='Sending your enquiry…';
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/community_enquiries',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,Prefer:'return=minimal'},body:JSON.stringify(payload)});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.message||result.details||'Submission failed. Please try again.');
+        form.reset();
+        if(status)status.textContent='Thank you. Your enquiry has been received by Share A Smile and is awaiting review.';
+      }catch(error){if(status)status.textContent='We could not submit your enquiry. Please try again or email shareasmilecharityclublu@gmail.com.';}
+      finally{if(button){button.disabled=false;button.textContent=button.dataset.originalText||'Submit';}}
+    }
+    document.getElementById('volunteer-interest')?.addEventListener('submit',function(event){event.preventDefault();if(this.reportValidity())submitCommunityEnquiry(this,'volunteer');});
+    document.getElementById('partnership-enquiry')?.addEventListener('submit',function(event){event.preventDefault();if(this.reportValidity())submitCommunityEnquiry(this,'partnership');});
+
+    async function loadCommunityEnquiries(){
+      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)throw new Error('Chairperson access is required.');
+      const host=document.getElementById('community-enquiry-list'),summary=document.getElementById('community-enquiry-summary');
+      if(host)host.innerHTML='<p style="color:var(--muted);font-size:.84rem;">Loading enquiries…</p>';
+      const response=await fetch(SUPABASE_URL+'/rest/v1/community_enquiries?select=id,enquiry_type,contact_name,email,interest_area,support_type,message,status,review_note,created_at&order=created_at.desc&limit=200',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
+      const rows=await response.json().catch(()=>[]);
+      if(!response.ok)throw new Error(rows.message||'Could not load community enquiries.');
+      const counts={pending:0,reviewed:0,accepted:0,declined:0};rows.forEach(row=>{if(counts[row.status]!==undefined)counts[row.status]++;});
+      if(summary)summary.innerHTML=Object.entries(counts).map(([label,count])=>'<div style="background:#f4f7fb;border:1px solid #dce5f1;border-radius:10px;padding:10px;"><strong style="display:block;color:#123B72;font-size:1.2rem;">'+count+'</strong><span style="font-size:.7rem;color:#52647a;text-transform:capitalize;">'+label+'</span></div>').join('');
+      if(!rows.length){if(host)host.innerHTML='<p style="padding:16px;background:#f7f9fc;border-radius:10px;color:var(--muted);font-size:.84rem;">No volunteer or partnership enquiries have been submitted yet.</p>';return;}
+      const esc=value=>escapeHtml(value||'');
+      if(host)host.innerHTML=rows.map(row=>{
+        const date=row.created_at?new Date(row.created_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Nairobi'}):'';
+        return '<article style="border:1px solid #dce5f1;border-radius:12px;padding:14px;margin:10px 0;background:#fff;">'+
+          '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong style="color:#123B72;">'+(row.enquiry_type==='volunteer'?'Volunteer interest':'Partnership enquiry')+'</strong><span style="font-size:.72rem;color:#64748b;">'+esc(date)+'</span></div>'+
+          '<p style="font-size:.86rem;margin:8px 0 2px;"><strong>'+esc(row.contact_name)+'</strong> · <a href="mailto:'+encodeURIComponent(row.email)+'" style="color:#1d4f91;">'+esc(row.email)+'</a></p>'+
+          '<p style="font-size:.78rem;color:#52647a;margin:4px 0;">'+(row.enquiry_type==='volunteer'?'Area: '+esc(row.interest_area):'Support: '+esc(row.support_type))+'</p>'+
+          '<p style="font-size:.83rem;white-space:pre-wrap;margin:8px 0;">'+esc(row.message)+'</p>'+
+          '<label style="display:block;font-size:.74rem;font-weight:800;color:#24466f;margin:8px 0 4px;">Review status</label>'+
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><select class="field-select" data-community-status="'+esc(row.id)+'" style="min-width:150px;"><option value="pending" '+(row.status==='pending'?'selected':'')+'>Pending</option><option value="reviewed" '+(row.status==='reviewed'?'selected':'')+'>Reviewed</option><option value="accepted" '+(row.status==='accepted'?'selected':'')+'>Accepted</option><option value="declined" '+(row.status==='declined'?'selected':'')+'>Declined</option></select><input class="field-input" data-community-note="'+esc(row.id)+'" maxlength="500" placeholder="Internal review note (optional)" value="'+esc(row.review_note)+'" style="flex:1;min-width:180px;"><button type="button" class="btn btn-forest" data-community-save="'+esc(row.id)+'">Save review</button></div></article>';
+      }).join('');
+      host.querySelectorAll('[data-community-save]').forEach(button=>button.addEventListener('click',async()=>{
+        const id=button.getAttribute('data-community-save'),statusValue=host.querySelector('[data-community-status="'+id+'"]').value,note=host.querySelector('[data-community-note="'+id+'"]').value.trim();
+        button.disabled=true;button.textContent='Saving…';
+        try{
+          const update=await fetch(SUPABASE_URL+'/rest/v1/community_enquiries?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify({status:statusValue,review_note:note,reviewed_by:activeExecutiveSession.authUserId,reviewed_at:new Date().toISOString()})});
+          if(!update.ok){const error=await update.json().catch(()=>({}));throw new Error(error.message||'Could not save review.');}
+          await recordExecutiveActivity('Reviewed community enquiry',id+' • '+statusValue);await loadCommunityEnquiries();showToast('Community enquiry review saved.');
+        }catch(error){button.disabled=false;button.textContent='Save review';showToast(error.message||'Could not save review.');}
+      }));
+    }
+
     function switchPortalTab(tabKey) {
       if (tabKey === 'resources') renderOfficeResources();
+      if (tabKey === 'community' && activeExecutiveSession?.isChairperson) loadCommunityEnquiries().catch(error => showToast(error.message));
       if (tabKey === 'reminders') loadExecutiveReminders().catch(error => showToast(error.message));
       if (!executivePassportUploaded && tabKey !== 'resources') { showToast('Upload your compulsory passport photo before opening other office sections.'); tabKey = 'resources'; }
       if (['branding','passports','biometrics'].includes(tabKey) && (!activeExecutiveSession || !activeExecutiveSession.isChairperson)) {
         showToast('Restricted to The Chairperson only.');
         return;
       }
-      const panes = ['alerts', 'register', 'resources', 'pin', 'cloud', 'branding', 'reminders', 'passports', 'biometrics'];
+      const panes = ['alerts', 'community', 'register', 'resources', 'pin', 'cloud', 'branding', 'reminders', 'passports', 'biometrics'];
       panes.forEach(key => {
         const paneEl = document.getElementById(`portal-pane-${key}`);
         if (paneEl) paneEl.classList.toggle('hidden', key !== tabKey);
