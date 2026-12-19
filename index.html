@@ -4384,6 +4384,29 @@ function doPost(e) {
         showToast('Approval saved. Receipt email is queued for retry.');
       }
     }
+    async function sendMembershipApprovalAutomatically(registrationNo) {
+      if (!executiveAccessToken || !activeExecutiveSession?.isChairperson) return;
+      try {
+        const response = await fetch(`${SUPABASE_URL}/functions/v1/send-membership-approval`, {
+          method: 'POST',
+          headers: { 'Content-Type':'application/json', apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${executiveAccessToken}` },
+          body: JSON.stringify({ registration_no: registrationNo })
+        });
+        const result = await response.json().catch(()=>({}));
+        if (response.ok && result.sent) {
+          showToast(`Approval notification emailed to ${result.email}.`);
+        } else if (result.already_sent) {
+          showToast('The approval notification was already emailed.');
+        } else {
+          console.warn('Membership approval email is pending:', result.error || result.message || response.status);
+          showToast('Approval saved. The member email could not be sent; check the email service settings.');
+        }
+      } catch (error) {
+        console.warn('Membership approval email could not be sent:', error);
+        showToast('Approval saved. The approval email needs a retry.');
+      }
+    }
+
     async function chairpersonApproveRegistration(registrationNo) {
       if (!activeExecutiveSession?.isChairperson || !executiveAccessToken) {
         showToast('Chairperson access is required to review membership applications.');
@@ -4404,7 +4427,7 @@ function doPost(e) {
           throw new Error(detail);
         }
         await loadSupabaseRegistrations();
-        await sendMembershipReceiptAutomatically(registrationNo);
+        await sendMembershipApprovalAutomatically(registrationNo);
         await recordExecutiveActivity('Reviewed membership application',registrationNo);
         showToast(`Chairperson approval saved for ${registrationNo}. The Treasurer must confirm payment before it is publicly verified.`);
       } catch (error) {
