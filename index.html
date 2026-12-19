@@ -2401,6 +2401,21 @@
             </div>
             <h5 style="font-size:.86rem;color:var(--forest);margin:14px 0 8px;">Attendance and inactivity by office</h5>
             <div id="chair-executive-sessions"><p style="font-size:.8rem;color:var(--muted);">Loading executive attendance…</p></div>
+            <div style="margin:16px 0;padding:14px;border:1.5px solid var(--gold-border);border-radius:12px;background:var(--cream);">
+              <div style="font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:900;">Official office reporting</div>
+              <h5 style="font-size:.92rem;color:var(--forest);margin:4px 0 6px;">Generate Office Activity Reports (PDF)</h5>
+              <p style="font-size:.75rem;color:var(--muted);margin:0 0 12px;">Create an office-specific or consolidated report using recorded logins, activity updates, weekly reports and project updates.</p>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;">
+                <label class="field-label">Office<select id="office-report-office" class="field-input" style="margin-top:5px;"><option value="ALL">All offices</option></select></label>
+                <label class="field-label">From date<input id="office-report-from" class="field-input" type="date" style="margin-top:5px;"></label>
+                <label class="field-label">To date<input id="office-report-to" class="field-input" type="date" style="margin-top:5px;"></label>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                <button type="button" class="btn btn-forest" onclick="generateOfficeActivityPdf(false)">Generate Selected Office PDF</button>
+                <button type="button" class="btn btn-outline-forest" onclick="generateOfficeActivityPdf(true)">Generate All-Offices PDF</button>
+              </div>
+              <p id="office-report-status" role="status" style="font-size:.72rem;color:var(--muted);margin:8px 0 0;">Reports include only records saved on the website. Use the print window's “Save as PDF” option to download.</p>
+            </div>
             <div id="chair-executive-activity" style="display:none;" aria-hidden="true"></div>
           </section>
 
@@ -3963,6 +3978,75 @@ function doPost(e) {
     window.loadChairCommandCentre=loadChairCommandCentre;
     window.printChairImpactReport=printChairImpactReport;
 
+    function officeReportDateValue(date){
+      if(!date)return '';
+      const d=new Date(date);
+      return Number.isNaN(d.getTime())?'':d.toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Nairobi'});
+    }
+    function officeReportWithinRange(value,from,to){
+      if(!value)return false;
+      const d=new Date(value);if(Number.isNaN(d.getTime()))return false;
+      const start=from?new Date(from+'T00:00:00+03:00'):null;
+      const end=to?new Date(to+'T23:59:59.999+03:00'):null;
+      return (!start||d>=start)&&(!end||d<=end);
+    }
+    function officeReportParseWeeklyReport(value){
+      try{const parsed=JSON.parse(value||'{}');return typeof parsed==='object'&&parsed?parsed:{completed:String(value||'')};}
+      catch(e){return {completed:String(value||'')};}
+    }
+    window.generateOfficeActivityPdf=async function(allOffices=false){
+      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken){showToast('Chairperson access is required to generate office reports.');return;}
+      const status=document.getElementById('office-report-status');
+      const selected=document.getElementById('office-report-office')?.value||'ALL';
+      const from=document.getElementById('office-report-from')?.value||'';
+      const to=document.getElementById('office-report-to')?.value||'';
+      if(from&&to&&from>to){showToast('The start date must be before the end date.');return;}
+      const chosen=allOffices?'ALL':selected;
+      if(!allOffices&&chosen==='ALL'){showToast('Select one office, or use the all-offices report button.');return;}
+      if(status)status.textContent='Preparing office records…';
+      try{
+        const headers={apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken};
+        const endpoints=[
+          'executive_office_sessions?select=id,user_id,office,started_at,last_seen,ended_at&order=started_at.desc&limit=2000',
+          'executive_activity_log?select=id,user_id,office,activity,details,occurred_at&order=occurred_at.desc&limit=3000',
+          'executive_reports?select=id,office,week_start,report,created_at&order=created_at.desc&limit=1000',
+          'executive_project_updates?select=id,project_code,office,entry_type,title,details,requested_change,status,created_at,review_note&order=created_at.desc&limit=1000'
+        ];
+        const responses=await Promise.all(endpoints.map(path=>fetch(SUPABASE_URL+'/rest/v1/'+path,{headers})));
+        const payloads=await Promise.all(responses.map(r=>r.json().catch(()=>[])));
+        const failed=responses.findIndex(r=>!r.ok);
+        if(failed>=0)throw new Error(payloads[failed]?.message||payloads[failed]?.details||'Could not retrieve all office records.');
+        let [sessions,activities,reports,updates]=payloads;
+        const filterOffice=rows=>rows.filter(row=>(chosen==='ALL'||row.office===chosen));
+        sessions=filterOffice(sessions).filter(row=>officeReportWithinRange(row.started_at,from,to));
+        activities=filterOffice(activities).filter(row=>officeReportWithinRange(row.occurred_at,from,to));
+        reports=filterOffice(reports).filter(row=>officeReportWithinRange(row.created_at,from,to));
+        updates=filterOffice(updates).filter(row=>officeReportWithinRange(row.created_at,from,to));
+        const officerList=(EXECUTIVE_OFFICERS||[]);
+        const names={};officerList.forEach(o=>{names[o.position]=o.name;});
+        const officeNames=chosen==='ALL'?Array.from(new Set([...officerList.map(o=>o.position),...sessions.map(x=>x.office),...activities.map(x=>x.office),...reports.map(x=>x.office),...updates.map(x=>x.office)].filter(Boolean))):[chosen];
+        const esc=v=>escapeHtml(String(v??'—'));
+        const fmt=officeReportDateValue;
+        const duration=(start,end)=>{const ms=Math.max(0,new Date(end||Date.now())-new Date(start));const mins=Math.floor(ms/60000),hrs=Math.floor(mins/60),days=Math.floor(hrs/24);return days?days+'d '+(hrs%24)+'h':hrs?hrs+'h '+(mins%60)+'m':mins+'m';};
+        const table=(headers,rows,empty)=>'<div class="table-wrap"><table><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.join(''):'<tr><td colspan="'+headers.length+'" class="empty">'+esc(empty)+'</td></tr>')+'</tbody></table></div>';
+        const sections=officeNames.map(office=>{
+          const ss=sessions.filter(x=>x.office===office),aa=activities.filter(x=>x.office===office),rr=reports.filter(x=>x.office===office),uu=updates.filter(x=>x.office===office);
+          const loginRows=ss.map(s=>'<tr><td>'+esc(fmt(s.started_at))+'</td><td>'+esc(fmt(s.last_seen))+'</td><td>'+esc(fmt(s.ended_at))+'</td><td>'+esc(duration(s.started_at,s.ended_at))+'</td></tr>');
+          const activityRows=aa.map(a=>'<tr><td>'+esc(fmt(a.occurred_at))+'</td><td>'+esc(a.activity)+'</td><td>'+esc(a.details||'—')+'</td></tr>');
+          const reportRows=rr.map(r=>{const x=officeReportParseWeeklyReport(r.report);return '<tr><td>'+esc(fmt(r.created_at))+'</td><td>'+esc(r.week_start||'—')+'</td><td>'+esc(x.completed||r.report||'—')+'</td><td>'+esc(x.evidence||'—')+'</td><td>'+esc(x.pending||'—')+'</td><td>'+esc(x.challenges||'—')+'</td><td>'+esc(x.next||'—')+'</td></tr>';});
+          const updateRows=uu.map(u=>'<tr><td>'+esc(fmt(u.created_at))+'</td><td>'+esc(u.entry_type==='adjustment'?'Adjustment request':'Progress update')+'</td><td>'+esc(u.project_code)+'</td><td>'+esc(u.title)+'</td><td>'+esc(u.details)+'</td><td>'+esc(u.status)+'</td></tr>');
+          return '<section class="office-section"><h2>'+esc(names[office]||office)+'</h2><p class="sub">'+esc(office)+' • '+ss.length+' login session(s) • '+aa.length+' activity record(s) • '+rr.length+' weekly report(s) • '+uu.length+' project update(s)</p><h3>Website logins and sessions</h3>'+table(['Login started (EAT)','Last seen (EAT)','Session ended (EAT)','Duration'],loginRows,'No login sessions recorded in this period.')+'<h3>Office activity and updates</h3>'+table(['Date & time (EAT)','Activity','Details'],activityRows,'No office activity was recorded in this period.')+'<h3>Weekly office reports</h3>'+table(['Submitted','Week starting','Work completed','Evidence / outcomes','Pending duties','Challenges','Next steps'],reportRows,'No weekly reports submitted in this period.')+'<h3>Project progress updates</h3>'+table(['Submitted','Type','Project','Title','Details','Status'],updateRows,'No project updates recorded in this period.')+'</section>';
+        }).join('');
+        const generated=new Date().toLocaleString('en-KE',{dateStyle:'full',timeStyle:'short',timeZone:'Africa/Nairobi'});
+        const range=(from||'Beginning of records')+' to '+(to||'Today');
+        const title=chosen==='ALL'?'All Executive Offices':(names[chosen]||chosen);
+        const w=window.open('','_blank');if(!w)throw new Error('Allow pop-ups for this site to open the PDF report.');
+        w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Share A Smile • Office Activity Report</title><style>@page{size:A4 landscape;margin:14mm}body{font:11px Arial,sans-serif;color:#172b24;margin:0}header{text-align:center;border-bottom:3px solid #123B72;padding:0 0 12px}header img{width:64px;height:64px;object-fit:contain}h1{color:#123B72;font-size:22px;margin:5px}h2{color:#123B72;font-size:17px;margin:20px 0 4px;border-bottom:1px solid #d7a44b;padding-bottom:5px}h3{color:#123B72;font-size:12px;margin:14px 0 6px}.sub{color:#555;font-size:10px}.summary{background:#f3f6fa;padding:10px;margin:12px 0}.table-wrap{overflow:visible}table{width:100%;border-collapse:collapse;font-size:9px;table-layout:auto}th{background:#123B72;color:#fff;text-align:left}th,td{border:1px solid #d9dfe7;padding:5px;vertical-align:top;overflow-wrap:anywhere}tr{break-inside:avoid}.empty{text-align:center;color:#777;font-style:italic}.office-section{break-before:page}.office-section:first-of-type{break-before:auto}footer{margin-top:20px;border-top:1px solid #ccc;padding-top:8px;color:#666;font-size:9px}@media print{button{display:none}}</style></head><body><header><img src="https://share-a-smile-club.github.io/logo%20scc.jpeg"><h1>Share A Smile Charity Club</h1><div>Laikipia University Chapter • Office Activity Report</div></header><div class="summary"><strong>Report:</strong> '+esc(title)+'<br><strong>Reporting period:</strong> '+esc(range)+'<br><strong>Generated:</strong> '+esc(generated)+' EAT<br><strong>Recorded totals:</strong> '+sessions.length+' sessions • '+activities.length+' activities • '+reports.length+' weekly reports • '+updates.length+' project updates</div>'+sections+'<footer>Confidential internal governance record • Generated from records stored on the Share A Smile Charity Club website. Login sessions show recorded portal access, not proof of physical attendance or work completion. Missing records are not evidence that an office did no work.</footer></body></html>');
+        w.document.close();w.onload=()=>{w.focus();w.print();};
+        if(status)status.textContent='Report opened. Choose “Save as PDF” in the print destination to download it.';
+        await recordExecutiveActivity('Generated office activity PDF',title+' • '+range);
+      }catch(error){if(status)status.textContent='Report could not be generated: '+(error.message||'Please retry.');showToast(error.message||'Could not generate office report.');}
+    };
     async function loadChairExecutiveAudit() {
       if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return;
       const sessionsNode=document.getElementById('chair-executive-sessions');
