@@ -4063,6 +4063,14 @@ function doPost(e) {
         if(!sr.ok)throw new Error(sessions.message||'Could not load office sessions');
         if(!ar.ok)throw new Error(activities.message||'Could not load activity history');
         const names={};(EXECUTIVE_OFFICERS||[]).forEach(o=>{names[o.position]=o.name;});
+        const reportOfficeSelect=document.getElementById('office-report-office');
+        if(reportOfficeSelect&&reportOfficeSelect.options.length<=1){
+          (EXECUTIVE_OFFICERS||[]).forEach(o=>{const option=document.createElement('option');option.value=o.position;option.textContent=o.position;reportOfficeSelect.appendChild(option);});
+        }
+        const reportFrom=document.getElementById('office-report-from'),reportTo=document.getElementById('office-report-to');
+        const defaultFrom=new Date(Date.now()-30*24*60*60*1000).toLocaleDateString('en-CA');
+        if(reportFrom&&!reportFrom.value)reportFrom.value=defaultFrom;
+        if(reportTo&&!reportTo.value)reportTo.value=new Date().toLocaleDateString('en-CA');
         const fmt=d=>d?new Date(d).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Nairobi'}):'—';
         const duration=(start,end)=>{
           const ms=Math.max(0,new Date(end||Date.now()).getTime()-new Date(start).getTime());
