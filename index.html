@@ -3640,9 +3640,12 @@ function doPost(e) {
       document.getElementById('member-dash-year').textContent=m.year_of_study||'—';
       document.getElementById('member-dash-faculty').textContent=m.school_faculty||'—';
       const status=(m.payment_status||'pending').toLowerCase();
-      document.getElementById('member-dash-status').textContent=status==='approved'?'Approved':status==='rejected'?'Rejected':'Pending approval';
+      const chairApproved=m.chair_approved===true;
+      const treasurerApproved=m.treasurer_approved===true;
+      const memberStatus=status==='rejected'?'Rejected':status==='approved'&&chairApproved&&treasurerApproved?'Approved':chairApproved?'Chairperson approved · awaiting Treasurer confirmation':'Pending approval';
+      document.getElementById('member-dash-status').textContent=memberStatus;
       document.getElementById('member-dash-date').textContent=m.created_at?new Date(m.created_at).toLocaleDateString():'—';
-      memberMessage(status==='approved'?'Your membership is approved. Welcome to your member account.':status==='rejected'?'Your registration was rejected. Please contact the club office.':'Your registration is received and awaiting approval.');
+      memberMessage(status==='rejected'?'Your registration was rejected. Please contact the club office.':status==='approved'&&chairApproved&&treasurerApproved?'Your membership is fully approved. Welcome to your member account.':chairApproved?'Your application has been approved by the Chairperson. It is now awaiting Treasurer payment confirmation before your membership can be fully verified.':'Your registration is received and awaiting approval.');
     }
     document.getElementById('member-signup-form')?.addEventListener('submit',async function(e){
       e.preventDefault();const btn=this.querySelector('button[type="submit"]');btn.disabled=true;memberMessage('Creating your secure account…');
