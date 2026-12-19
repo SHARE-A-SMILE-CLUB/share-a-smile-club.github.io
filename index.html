@@ -2418,6 +2418,14 @@
   <div id="chair-command-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0;">
     <div style="background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:12px;">Loading membership and finance totals…</div>
   </div>
+  <section id="chair-membership-analytics" style="margin:14px 0;padding:14px;border:1px solid #dce5f1;border-radius:13px;background:#f7faff;">
+    <h4 style="font-size:.98rem;color:#123B72;margin:2px 0 10px;">Membership intelligence · Registration &amp; approval pipeline</h4>
+    <div id="chair-membership-stage-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;"></div>
+    <div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr);gap:12px;margin-top:12px;">
+      <div style="border:1px solid #e2e8f0;background:#fff;border-radius:11px;padding:12px;min-width:0;"><h5 style="font-size:.82rem;color:#123B72;margin:0 0 10px;">Monthly registrations · last 12 months</h5><div id="chair-membership-monthly-chart" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:end;gap:5px;min-height:150px;"></div></div>
+      <div style="border:1px solid #e2e8f0;background:#fff;border-radius:11px;padding:12px;"><h5 style="font-size:.82rem;color:#123B72;margin:0 0 8px;">Applications needing attention</h5><div id="chair-membership-attention" style="font-size:.74rem;color:#475569;">Loading approval queue…</div></div>
+    </div><p style="font-size:.66rem;color:#64748b;margin:9px 0 0;">Counts are based on member records currently accessible to the Chairperson.</p>
+  </section>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px;">
     <div style="border:1px solid var(--border);border-radius:11px;padding:12px;"><h4 style="font-size:.88rem;color:var(--forest);margin:0 0 8px;">Latest executive reports</h4><div id="chair-command-reports" style="font-size:.78rem;color:var(--muted);">Loading reports…</div></div>
     <div style="border:1px solid var(--border);border-radius:11px;padding:12px;"><h4 style="font-size:.88rem;color:var(--forest);margin:0 0 8px;">Upcoming club activities</h4><div id="chair-command-activities" style="font-size:.78rem;color:var(--muted);">Loading activities…</div></div>
@@ -3889,8 +3897,12 @@ function doPost(e) {
           get('club_content_items?select=id,title,channel,status,scheduled_for,created_at&status=eq.submitted&order=created_at.desc&limit=20')
         ]);
         const norm=x=>String(x||'').toLowerCase();
-        const approved=members.filter(m=>norm(m.payment_status)==='approved'&&m.chair_approved===true&&m.treasurer_approved===true);
         const rejected=members.filter(m=>norm(m.payment_status)==='rejected');
+        const chairApproved=members.filter(m=>m.chair_approved===true&&norm(m.payment_status)!=='rejected');
+        const treasurerApproved=members.filter(m=>m.treasurer_approved===true&&norm(m.payment_status)!=='rejected');
+        const approved=members.filter(m=>norm(m.payment_status)==='approved'&&m.chair_approved===true&&m.treasurer_approved===true);
+        const awaitingChair=members.filter(m=>!m.chair_approved&&norm(m.payment_status)!=='rejected');
+        const chairAwaitingTreasurer=members.filter(m=>m.chair_approved&&!m.treasurer_approved&&norm(m.payment_status)!=='rejected');
         const pending=members.filter(m=>!approved.includes(m)&&!rejected.includes(m));
         const income=ledger.filter(x=>norm(x.entry_type)==='income').reduce((s,x)=>s+Number(x.amount||0),0);
         const expenses=ledger.filter(x=>norm(x.entry_type)==='expense').reduce((s,x)=>s+Number(x.amount||0),0);
@@ -3901,9 +3913,11 @@ function doPost(e) {
         const money=n=>'KSh '+Number(n||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
         const cards=[
           ['Total registrations',members.length,'All submitted applications'],
-          ['Approved members',approved.length,'Payment and both approvals confirmed'],
-          ['Pending applications',pending.length,'Awaiting a decision'],
-          ['Rejected applications',rejected.length,'Not included in approved totals'],
+          ['Chairperson approved',chairApproved.length,'Chairperson review recorded'],
+          ['Treasurer confirmed',treasurerApproved.length,'Treasurer confirmation recorded'],
+          ['Fully verified members',approved.length,'Both approvals and payment status confirmed'],
+          ['Pending applications',pending.length,'Not yet fully verified'],
+          ['Rejected applications',rejected.length,'Not included in verified totals'],
           ['Project proposals to review',projects.length,'Awaiting Chairperson review'],
           ['Content drafts to review',contentItems.length,'Awaiting publication review'],
           ['Total income',money(income),'Recorded ledger income'],
@@ -3912,6 +3926,21 @@ function doPost(e) {
           ['Income this month',money(monthIncome),'From the first day of this month']
         ];
         if(kpis)kpis.innerHTML=cards.map(([label,value,desc])=>'<article style="background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:12px;"><div style="font-size:.68rem;color:var(--muted);font-weight:800;text-transform:uppercase;">'+escapeHtml(label)+'</div><div style="font-size:1.18rem;font-weight:900;color:var(--forest);margin:4px 0;">'+escapeHtml(String(value))+'</div><div style="font-size:.68rem;color:var(--muted);">'+escapeHtml(desc)+'</div></article>').join('');
+        const stageNode=document.getElementById('chair-membership-stage-cards');
+        const stages=[['Chairperson approved',chairApproved.length],['Awaiting Treasurer',chairAwaitingTreasurer.length],['Awaiting Chairperson',awaitingChair.length],['Treasurer confirmed',treasurerApproved.length],['Fully verified',approved.length],['Rejected',rejected.length]];
+        if(stageNode)stageNode.innerHTML=stages.map(x=>'<article style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;background:#fff;"><div style="font-size:.65rem;color:#64748b;font-weight:800;text-transform:uppercase;">'+escapeHtml(x[0])+'</div><div style="font-size:1.35rem;font-weight:900;color:#123B72;margin-top:3px;">'+x[1]+'</div></article>').join('');
+        const chart=document.getElementById('chair-membership-monthly-chart');
+        if(chart){
+          const months=Array.from({length:12},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-11+i,1);return {key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('en-KE',{month:'short'})};});
+          const counts=months.map(m=>members.filter(x=>String(x.created_at||'').slice(0,7)===m.key).length);
+          const max=Math.max(1,...counts);
+          chart.innerHTML=months.map((m,i)=>'<div title="'+m.label+': '+counts[i]+' registrations" style="height:145px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;"><span style="font-size:.61rem;font-weight:800;">'+counts[i]+'</span><div style="width:100%;max-width:24px;height:'+Math.max(3,Math.round(counts[i]/max*102))+'px;background:#2563eb;border-radius:5px 5px 2px 2px;"></div><span style="font-size:.58rem;color:#64748b;">'+m.label+'</span></div>').join('');
+        }
+        const attention=document.getElementById('chair-membership-attention');
+        if(attention){
+          const q=[...chairAwaitingTreasurer.map(m=>({m,t:'Chair approved · Treasurer pending'})),...awaitingChair.map(m=>({m,t:'Awaiting Chairperson review'})),...rejected.map(m=>({m,t:'Rejected'}))].sort((x,y)=>new Date(y.m.created_at)-new Date(x.m.created_at)).slice(0,8);
+          attention.innerHTML=q.length?q.map(x=>'<div style="padding:7px 0;border-top:1px solid #e2e8f0;"><strong style="color:#123B72;">'+escapeHtml(x.m.full_name||'Applicant')+'</strong><div style="font-size:.66rem;color:#64748b;">'+escapeHtml(x.m.registration_no||'Registration pending')+' · '+escapeHtml(x.t)+'</div></div>').join(''):'<p>No applications currently need attention.</p>';
+        }
         if(reportsNode)reportsNode.innerHTML=reports.length?reports.slice(0,8).map(r=>'<article style="padding:8px 0;border-top:1px solid var(--border);"><strong style="color:var(--forest);">'+escapeHtml(r.office)+'</strong><div style="font-size:.7rem;color:var(--muted);">Week of '+escapeHtml(r.week_start)+' · '+escapeHtml(new Date(r.created_at).toLocaleDateString('en-KE'))+'</div><p style="margin:5px 0 0;white-space:pre-wrap;">'+escapeHtml(String(r.report||'').slice(0,260))+(String(r.report||'').length>260?'…':'')+'</p></article>').join(''):'<p>No executive reports have been submitted yet.</p>';
         if(activitiesNode)activitiesNode.innerHTML=activities.length?activities.map(a=>'<article style="padding:8px 0;border-top:1px solid var(--border);"><strong style="color:var(--forest);">'+escapeHtml(a.title)+'</strong><div style="font-size:.7rem;color:var(--muted);">'+escapeHtml(new Date(a.starts_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Nairobi'}))+' · '+escapeHtml(a.location||'Location to be confirmed')+'</div><p style="margin:4px 0 0;">'+escapeHtml(a.description||a.category||'Club activity')+'</p></article>').join(''):'<p>No upcoming activities are currently scheduled in the executive calendar.</p>';
         const approvalNode=document.getElementById('chair-command-approvals');
