@@ -24,6 +24,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate inline JavaScript before publishing
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)];
+          let checked = 0;
+          for (const [index, match] of scripts.entries()) {
+            if (/application\\/ld\\+json/i.test(match[1])) continue;
+            const source = match[2];
+            const file = `/tmp/share-a-smile-inline-${index + 1}.js`;
+            fs.writeFileSync(file, source);
+            require('child_process').execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
+            checked++;
+          }
+          console.log(`Validated ${checked} inline JavaScript blocks.`);
+          NODE
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload website
