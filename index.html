@@ -3951,7 +3951,7 @@ function doPost(e) {
       const isChair = Boolean(activeExecutiveSession && activeExecutiveSession.isChairperson);
       const isTreasurer = activeExecutiveSession?.position === 'Treasurer';
       const approvalQueue = document.getElementById('chair-pending-summary');
-      if (approvalQueue) approvalQueue.classList.toggle('hidden', !(isChair || isTreasurer));
+      if (approvalQueue) approvalQueue.classList.toggle('hidden', !isChair);
       const brandTabBtn = document.getElementById('chairperson-branding-tab-btn');
       if (brandTabBtn) brandTabBtn.classList.toggle('hidden', !isChair);
       const passportTabBtn = document.getElementById('chairperson-passports-tab-btn');
@@ -4086,7 +4086,7 @@ function doPost(e) {
         }
         const attention=document.getElementById('chair-membership-attention');
         if(attention){
-          const q=[...chairAwaitingTreasurer.map(m=>({m,t:'Chair approved · Treasurer pending'})),...awaitingChair.map(m=>({m,t:'Awaiting Chairperson review'})),...rejected.map(m=>({m,t:'Rejected'}))].sort((x,y)=>new Date(y.m.created_at)-new Date(x.m.created_at)).slice(0,8);
+          const q=[...awaitingChair.map(m=>({m,t:'Awaiting Chairperson review'})),...rejected.map(m=>({m,t:'Rejected'}))].sort((x,y)=>new Date(y.m.created_at)-new Date(x.m.created_at)).slice(0,8);
           attention.innerHTML=q.length?q.map(x=>'<div style="padding:7px 0;border-top:1px solid #e2e8f0;"><strong style="color:#123B72;">'+escapeHtml(x.m.full_name||'Applicant')+'</strong><div style="font-size:.66rem;color:#64748b;">'+escapeHtml(x.m.registration_no||'Registration pending')+' · '+escapeHtml(x.t)+'</div></div>').join(''):'<p>No applications currently need attention.</p>';
         }
         if(reportsNode)reportsNode.innerHTML=reports.length?reports.slice(0,8).map(r=>'<article style="padding:8px 0;border-top:1px solid var(--border);"><strong style="color:var(--forest);">'+escapeHtml(r.office)+'</strong><div style="font-size:.7rem;color:var(--muted);">Week of '+escapeHtml(r.week_start)+' · '+escapeHtml(new Date(r.created_at).toLocaleDateString('en-KE'))+'</div><p style="margin:5px 0 0;white-space:pre-wrap;">'+escapeHtml(String(r.report||'').slice(0,260))+(String(r.report||'').length>260?'…':'')+'</p></article>').join(''):'<p>No executive reports have been submitted yet.</p>';
