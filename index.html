@@ -6857,14 +6857,65 @@ function doPost(e) {
         status.textContent='Updated '+new Date().toLocaleString('en-KE',{timeZone:'Africa/Nairobi'})+'. This is a live summary of records available to your Chairperson account.';
       }catch(error){status.textContent='Some dashboard records could not be loaded: '+(error.message||'Please try again.');}
     }
-    function printChairOperationsImpactReport(){
+    async function printChairOperationsImpactReport(){
       if(!activeExecutiveSession?.isChairperson)return showToast('Chairperson access is required.');
-      const s=window.chairOperationsImpactSnapshot;if(!s)return showToast('Refresh the overview before generating the report.');
-      const esc=escapeHtml;
-      const w=window.open('','_blank','width=900,height=700');if(!w)return showToast('Please allow pop-ups to print the report.');
-      const rows=(items,render)=>items.map(render).join('')||'<tr><td colspan="4">No records</td></tr>';
-      w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Share A Smile Operations & Impact Report</title><style>body{font:13px Arial,sans-serif;color:#18324f;margin:32px}h1{color:#123B72}h2{color:#123B72;margin-top:24px}table{width:100%;border-collapse:collapse;margin:8px 0 18px}td,th{border:1px solid #dbe5f1;padding:7px;text-align:left}th{background:#edf4fc}.muted{color:#64748b}@media print{button{display:none}}</style></head><body><h1>SHARE A SMILE CHARITY CLUB</h1><p>Laikipia University Chapter · Operations & Community Impact Report</p><p class="muted">Generated '+new Date(s.generatedAt).toLocaleString('en-KE',{timeZone:'Africa/Nairobi'})+'</p><h2>Executive activity history</h2><table><tr><th>Office</th><th>Activity</th><th>Details</th><th>Date</th></tr>'+rows(s.audit,x=>'<tr><td>'+esc(x.office)+'</td><td>'+esc(x.activity)+'</td><td>'+esc(x.details||'')+'</td><td>'+esc(x.occurred_at||'')+'</td></tr>')+'</table><h2>Upcoming activities</h2><table><tr><th>Activity</th><th>Category</th><th>Location</th><th>Start</th></tr>'+rows(s.events,x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.category||'')+'</td><td>'+esc(x.location||'')+'</td><td>'+esc(x.starts_at||'')+'</td></tr>')+'</table><h2>Volunteer enquiries</h2><table><tr><th>Name</th><th>Email</th><th>Interest area</th><th>Status</th></tr>'+rows(s.volunteers,x=>'<tr><td>'+esc(x.contact_name)+'</td><td>'+esc(x.email)+'</td><td>'+esc(x.interest_area||'')+'</td><td>'+esc(x.status)+'</td></tr>')+'</table><h2>Project & impact records</h2><p>Projects recorded: '+s.projects.length+' · Published impact items: '+s.gallery.filter(x=>x.published&&x.consent_confirmed).length+' · Attendance entries: '+s.attendance.length+' · Volunteer hours: '+s.attendance.reduce((n,x)=>n+(Number(x.volunteer_hours)||0),0).toFixed(1)+'</p><button onclick="window.print()">Print / Save PDF</button></body></html>');
-      w.document.close();w.focus();
+      // Load a fresh snapshot automatically so users do not have to refresh first.
+      if(!window.chairOperationsImpactSnapshot){
+        await loadChairOperationsImpactHub();
+      }
+      const s=window.chairOperationsImpactSnapshot;
+      if(!s)return showToast('The report could not be prepared. Check the overview status and try again.');
+      const esc=value=>escapeHtml(value??'');
+      const date=value=>value?new Date(value).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Nairobi'}):'—';
+      const table=(headers,items,render)=>'<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
+        (items.length?items.map(item=>'<tr>'+render(item)+'</tr>').join(''):'<tr><td colspan="'+headers.length+'" class="empty">No records available</td></tr>')+
+        '</tbody></table>';
+      const published=s.gallery.filter(x=>x.published&&x.consent_confirmed).length;
+      const hours=s.attendance.reduce((n,x)=>n+(Number(x.volunteer_hours)||0),0);
+      const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Share A Smile — Operations & Impact Report</title>
+      <style>
+        *{box-sizing:border-box}body{font:13px/1.5 Arial,Helvetica,sans-serif;color:#18324f;margin:0;background:#fff}
+        main{max-width:1050px;margin:0 auto;padding:30px}header{border-bottom:3px solid #d97706;padding-bottom:16px;margin-bottom:20px}
+        h1{font-size:22px;color:#123B72;margin:0 0 4px}h2{font-size:16px;color:#123B72;margin:24px 0 8px}
+        p{margin:4px 0}.muted{color:#64748b}.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}
+        .metric{border:1px solid #dbe5f1;border-radius:8px;padding:10px}.metric b{display:block;font-size:18px;color:#123B72}
+        table{width:100%;border-collapse:collapse;margin:8px 0 18px;table-layout:auto}
+        td,th{border:1px solid #dbe5f1;padding:7px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+        th{background:#edf4fc;color:#123B72;font-weight:700}.empty{color:#64748b;text-align:center}
+        .actions{display:flex;gap:10px;margin:18px 0}.actions button{border:0;border-radius:7px;padding:10px 16px;background:#123B72;color:#fff;font-weight:700;cursor:pointer}
+        .actions button.secondary{background:#eef3f9;color:#123B72;border:1px solid #cbd8e8}
+        footer{margin-top:28px;padding-top:10px;border-top:1px solid #dbe5f1;color:#64748b;font-size:11px}
+        tr{break-inside:avoid;page-break-inside:avoid}
+        @media(max-width:650px){main{padding:14px}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:11px}td,th{padding:5px}}
+        @page{size:auto;margin:14mm}
+        @media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}.actions{display:none}main{max-width:none;padding:0}h2{break-after:avoid}}
+      </style></head><body><main>
+      <header><h1>SHARE A SMILE CHARITY CLUB</h1><p><b>Laikipia University Chapter</b> · Club Operations & Community Impact Report</p><p class="muted">Generated: ${date(s.generatedAt)}</p></header>
+      <div class="summary">
+        <div class="metric"><b>${s.audit.length}</b>Executive activity entries</div>
+        <div class="metric"><b>${s.events.length}</b>Upcoming activities</div>
+        <div class="metric"><b>${s.volunteers.length}</b>Volunteer enquiries</div>
+        <div class="metric"><b>${s.projects.length}</b>Projects recorded</div>
+        <div class="metric"><b>${s.attendance.length}</b>Attendance entries</div>
+        <div class="metric"><b>${hours.toFixed(1)}</b>Volunteer hours</div>
+        <div class="metric"><b>${published}</b>Published impact items</div>
+      </div>
+      <h2>Executive accountability history</h2>
+      ${table(['Office','Activity','Details','Date'],s.audit,x=>'<td>'+esc(x.office)+'</td><td>'+esc(x.activity)+'</td><td>'+esc(x.details||'')+'</td><td>'+esc(date(x.occurred_at))+'</td>')}
+      <h2>Upcoming events and activities</h2>
+      ${table(['Activity','Category','Location','Start'],s.events,x=>'<td>'+esc(x.title)+'</td><td>'+esc(x.category||'')+'</td><td>'+esc(x.location||'')+'</td><td>'+esc(date(x.starts_at))+'</td>')}
+      <h2>Volunteer enquiries</h2>
+      ${table(['Name','Email','Interest area','Status'],s.volunteers,x=>'<td>'+esc(x.contact_name)+'</td><td>'+esc(x.email)+'</td><td>'+esc(x.interest_area||'')+'</td><td>'+esc(x.status)+'</td>')}
+      <h2>Project and community impact</h2><p>Projects recorded: <b>${s.projects.length}</b> · Published impact items with consent confirmed: <b>${published}</b> · Attendance entries: <b>${s.attendance.length}</b> · Volunteer hours: <b>${hours.toFixed(1)}</b>.</p>
+      <div class="actions"><button type="button" onclick="window.print()">Print / Save PDF</button><button class="secondary" type="button" onclick="window.close()">Close report</button></div>
+      <footer>Share A Smile Charity Club · One Smile, One Heart, One Community · Confidential executive report</footer>
+      </main><script>window.addEventListener('load',function(){setTimeout(function(){window.focus();window.print();},450);});window.addEventListener('afterprint',function(){document.title='Share A Smile — Operations & Impact Report';});<\/script></body></html>`;
+      const reportWindow=window.open('','_blank','noopener=false,width=1050,height=800');
+      if(!reportWindow){showToast('Your browser blocked the report window. Allow pop-ups for share-a-smile-club.github.io, then click Print / Save PDF again.');return;}
+      reportWindow.document.open();
+      reportWindow.document.write(html);
+      reportWindow.document.close();
+      showToast('Report prepared. Choose “Save as PDF” or your printer in the print window.');
     }
     window.loadChairOperationsImpactHub=loadChairOperationsImpactHub;
     window.printChairOperationsImpactReport=printChairOperationsImpactReport;
