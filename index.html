@@ -4088,6 +4088,54 @@ function doPost(e) {
     }
 
     let executiveAccessToken = null;
+    let executiveRefreshToken = null;
+    let executiveTokenRefreshPromise = null;
+    async function refreshExecutiveSessionToken(force = false) {
+      if (!executiveRefreshToken) return false;
+      try {
+        if (!force && executiveAccessToken) {
+          const parts = executiveAccessToken.split('.');
+          if (parts.length === 3) {
+            const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+            if (Number(payload.exp || 0) > Math.floor(Date.now() / 1000) + 120) return true;
+          }
+        }
+      } catch (error) {}
+      if (executiveTokenRefreshPromise) return executiveTokenRefreshPromise;
+      executiveTokenRefreshPromise = (async () => {
+        const response = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY },
+          body: JSON.stringify({ refresh_token: executiveRefreshToken })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.access_token) {
+          executiveAccessToken = null;
+          executiveRefreshToken = null;
+          throw new Error('Your secure office session has expired. Please sign out and sign in again.');
+        }
+        executiveAccessToken = result.access_token;
+        executiveRefreshToken = result.refresh_token || executiveRefreshToken;
+        return true;
+      })();
+      try { return await executiveTokenRefreshPromise; }
+      finally { executiveTokenRefreshPromise = null; }
+    }
+    async function fetchWithExecutiveSession(url, options = {}, retry = true) {
+      await refreshExecutiveSessionToken(false);
+      const send = () => {
+        const headers = new Headers(options.headers || {});
+        headers.set('apikey', SUPABASE_ANON_KEY);
+        headers.set('Authorization', 'Bearer ' + executiveAccessToken);
+        return fetch(url, { ...options, headers });
+      };
+      let response = await send();
+      if (retry && executiveRefreshToken && (response.status === 401 || /exp.{0,40}claim|claim.{0,40}timestamp|jwt.{0,20}expired/i.test(await response.clone().text().catch(() => '')))) {
+        await refreshExecutiveSessionToken(true);
+        response = await send();
+      }
+      return response;
+    }
     let supabaseRegistrationRows = [];
     let executivePresenceTimer = null;
     let executiveSessionId = null;
@@ -4711,7 +4759,7 @@ function doPost(e) {
       const pr=await fetch(`${SUPABASE_URL}/rest/v1/executive_profiles?select=office,active&user_id=eq.${encodeURIComponent(auth.user.id)}&limit=1`,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${authToken}`}});
       const profiles=await pr.json().catch(()=>[]);
       if(!pr.ok||!profiles.some(p=>p.office===officer.position&&p.active===true))throw new Error('Your account is not active for the selected office. Contact the Chairperson.');
-      executiveAccessToken=authToken;activeExecutiveSession=officer;
+      executiveAccessToken=authToken;executiveRefreshToken=auth.refresh_token||null;activeExecutiveSession=officer;
       await startExecutivePresence(auth.user.id);
       document.getElementById('portal-auth-password').value='';
       if(document.getElementById('portal-office-pin'))document.getElementById('portal-office-pin').value='';
@@ -4839,7 +4887,7 @@ function doPost(e) {
           const pr=await fetch(SUPABASE_URL+'/functions/v1/login-office-pin',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({office:officer.position,pin})});
           const pinResult=await pr.json().catch(()=>({}));
           if(!pr.ok||!pinResult.success||!pinResult.access_token)throw new Error(pinResult.error||'Office PIN verification failed.');
-          auth={access_token:pinResult.access_token,user:pinResult.user};
+          auth={access_token:pinResult.access_token,refresh_token:pinResult.refresh_token,user:pinResult.user};
         }
         authToken=auth.access_token;
         await completeExecutivePortalLogin(auth,officer);
@@ -4850,7 +4898,7 @@ function doPost(e) {
     });
 
     async function logoutExecutivePortal() {
-      const token=executiveAccessToken;if(chairRegistrationRefreshTimer){clearInterval(chairRegistrationRefreshTimer);chairRegistrationRefreshTimer=null;}await stopExecutivePresence(token);executiveAccessToken=null;executivePassportUploaded=false;supabaseRegistrationRows=[];activeExecutiveSession=null;
+      const token=executiveAccessToken;if(chairRegistrationRefreshTimer){clearInterval(chairRegistrationRefreshTimer);chairRegistrationRefreshTimer=null;}await stopExecutivePresence(token);executiveAccessToken=null;executiveRefreshToken=null;executivePassportUploaded=false;supabaseRegistrationRows=[];activeExecutiveSession=null;
       if(token)await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${token}`}}).catch(()=>{});
       document.getElementById('executive-portal-modal').classList.remove('executive-fullscreen');
       document.getElementById('portal-dashboard-screen').classList.add('hidden');document.getElementById('portal-login-screen').classList.remove('hidden');document.getElementById('portal-login-form').reset();
@@ -5805,7 +5853,7 @@ function doPost(e) {
         const officers=Array.isArray(EXECUTIVE_OFFICERS)?EXECUTIVE_OFFICERS:[];
         const results=await Promise.all(officers.map(async officer=>{
           const prefix=String(officer.position||'').replace(/\/$/,'');
-          const listResponse=await fetch(SUPABASE_URL+'/storage/v1/object/list/executive-passport-photos',{
+          const listResponse=await fetchWithExecutiveSession(SUPABASE_URL+'/storage/v1/object/list/executive-passport-photos',{
             method:'POST',
             headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken},
             body:JSON.stringify({prefix,limit:30,offset:0,sortBy:{column:'name',order:'asc'}})
@@ -5815,7 +5863,7 @@ function doPost(e) {
           const photo=Array.isArray(files)?files.find(file=>file.name==='passport'):null;
           if(!photo)return {officer,uploaded:false};
           const objectPath=prefix+'/passport';
-          const signedResponse=await fetch(SUPABASE_URL+'/storage/v1/object/sign/executive-passport-photos/'+passportStoragePath(objectPath),{
+          const signedResponse=await fetchWithExecutiveSession(SUPABASE_URL+'/storage/v1/object/sign/executive-passport-photos/'+passportStoragePath(objectPath),{
             method:'POST',
             headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken},
             body:JSON.stringify({expiresIn:900})
@@ -5856,7 +5904,7 @@ function doPost(e) {
       if (!officer || !executiveAccessToken) return;
       const status = document.getElementById('passport-photo-current-status');
       try {
-        const response = await fetch(SUPABASE_URL + '/storage/v1/object/list/executive-passport-photos', {method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer ' + executiveAccessToken},body:JSON.stringify({prefix:officer.position,limit:20,offset:0})});
+        const response = await fetchWithExecutiveSession(SUPABASE_URL + '/storage/v1/object/list/executive-passport-photos', {method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer ' + executiveAccessToken},body:JSON.stringify({prefix:officer.position,limit:20,offset:0})});
         const files = await response.json().catch(() => []);
         if (!response.ok) throw new Error(files.message || files.error || 'Could not check photo status.');
         const photo = Array.isArray(files) ? files.find(file => file.name === 'passport') : null;
@@ -5864,7 +5912,7 @@ function doPost(e) {
         if (status) status.textContent = photo ? 'Passport photograph received. You may now access the other office sections.' : 'REQUIRED: Your passport photograph has not been uploaded.';
         const preview = document.getElementById('passport-photo-preview');
         if (photo && preview) {
-          const signedResponse = await fetch(SUPABASE_URL + '/storage/v1/object/sign/executive-passport-photos/' + passportStoragePath(officer.position + '/passport'), {method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer ' + executiveAccessToken},body:JSON.stringify({expiresIn:3600})});
+          const signedResponse = await fetchWithExecutiveSession(SUPABASE_URL + '/storage/v1/object/sign/executive-passport-photos/' + passportStoragePath(officer.position + '/passport'), {method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer ' + executiveAccessToken},body:JSON.stringify({expiresIn:3600})});
           const signed = await signedResponse.json().catch(() => ({}));
           const path = signed.signedURL || signed.signedUrl;
           if (signedResponse.ok && path) { preview.src = path.startsWith('http') ? path : SUPABASE_URL + (path.startsWith('/storage/v1') ? path : '/storage/v1' + path); preview.style.display = 'block'; }
