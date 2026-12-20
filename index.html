@@ -1589,6 +1589,7 @@
     @media(max-width:600px){.public-enquiry-card,.public-engagement-card{padding:17px}.public-resource-strip{align-items:flex-start}}
 
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 </head>
 <body>
   <!-- =========================================================================
@@ -2399,6 +2400,13 @@
               <section style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;"><h4 style="color:#123B72;font-size:.88rem;">Volunteer pipeline</h4><div id="chair-ops-volunteers" style="font-size:.76rem;color:#475569;margin-top:8px;">Volunteer enquiries will appear here.</div></section>
               <section style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;"><h4 style="color:#123B72;font-size:.88rem;">Projects &amp; community impact</h4><div id="chair-ops-impact" style="font-size:.76rem;color:#475569;margin-top:8px;">Project and gallery summaries will appear here.</div></section>
             </div>
+            <details id="chair-digital-archives" style="margin-top:12px;border:1px solid #dbe5f1;border-radius:12px;padding:12px;background:#fff;">
+              <summary style="cursor:pointer;color:#123B72;font-weight:800;font-size:.88rem;">Digital Club Archives · executive reports, announcements &amp; project history</summary>
+              <p style="font-size:.73rem;color:#64748b;margin:7px 0 10px;">Chairperson-only archive of records already stored in the club database. This view does not expose private records publicly.</p>
+              <button type="button" class="btn btn-outline-forest" style="padding:7px 11px;font-size:.75rem;" onclick="loadChairDigitalArchives()">Refresh digital archives</button>
+              <div id="chair-archive-status" role="status" style="font-size:.74rem;color:#64748b;margin:8px 0;">Open this section and refresh to load the latest archived records.</div>
+              <div id="chair-archive-list" style="display:grid;gap:10px;"></div>
+            </details>
             <div style="margin-top:12px;padding:11px;border-radius:10px;background:#f4f7fb;border:1px solid #dbe5f1;"><strong style="font-size:.8rem;color:#123B72;">Automated email notifications</strong><p id="chair-ops-email-readiness" style="font-size:.75rem;color:#52647a;margin-top:3px;">Email notifications are not marked as active until the verified sender and secure delivery configuration are confirmed. No SMS service is used by this dashboard.</p></div>
           </section>
 
@@ -2862,6 +2870,26 @@ function doPost(e) {
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
             <button type="button" id="member-download-card" class="btn btn-forest" disabled title="Available after Chairperson approval">Download / Print Membership Card</button>
           </div>
+          <section id="member-qr-panel" class="hidden" style="margin-top:16px;padding:16px;border:1px solid #dbe5f1;border-radius:13px;background:#f7faff;">
+            <h4 style="font-size:.95rem;color:#123B72;margin:0 0 5px;">Digital QR Membership Pass</h4>
+            <p style="font-size:.75rem;color:#52647a;margin:0 0 12px;">Show this code at club activities. Scanning opens the club's public membership verification page; only paid and Chairperson-approved memberships are returned.</p>
+            <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+              <div id="member-qr-code" style="background:#fff;border:1px solid #dbe5f1;border-radius:10px;padding:10px;min-width:164px;min-height:164px;display:flex;align-items:center;justify-content:center;"></div>
+              <div style="flex:1;min-width:190px;">
+                <strong id="member-qr-regno" style="display:block;color:#123B72;font-family:monospace;font-size:.9rem;"></strong>
+                <p id="member-qr-status" role="status" style="font-size:.75rem;color:#52647a;margin:6px 0 10px;">Preparing your secure verification link…</p>
+                <button type="button" id="member-copy-qr-link" class="btn btn-outline-forest" style="padding:8px 11px;font-size:.76rem;">Copy verification link</button>
+              </div>
+            </div>
+          </section>
+          <section style="margin-top:16px;padding:16px;border:1px solid #dbe5f1;border-radius:13px;background:#fff;">
+            <h4 style="font-size:.95rem;color:#123B72;margin:0 0 5px;">My Volunteer Service &amp; Impact</h4>
+            <p style="font-size:.75rem;color:#64748b;margin:0 0 12px;">A private record of your attendance and volunteer hours recorded by authorised club executives.</p>
+            <div id="member-service-metrics" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px;">
+              <div style="font-size:.75rem;color:#64748b;">Loading your service record…</div>
+            </div>
+            <div id="member-service-history" style="display:grid;gap:8px;font-size:.78rem;color:#475569;"></div>
+          </section>
         </div>
         <p id="member-auth-message" role="status" aria-live="polite" style="font-size:.84rem;font-weight:700;margin-top:14px;"></p>
         <p style="font-size:.72rem;color:var(--muted);margin-top:12px;">Member accounts are separate from Executive Portal accounts. Never share your password with anyone.</p>
@@ -3697,10 +3725,12 @@ function doPost(e) {
       const esc=value=>String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
       const reg=m.registration_no||'Share A Smile Member';
       const issued=m.created_at?new Date(m.created_at).toLocaleDateString('en-KE',{month:'short',year:'numeric',timeZone:'Africa/Nairobi'}):'';
+      const qrCanvas=document.querySelector('#member-qr-code canvas');
+      const qrImage=qrCanvas?qrCanvas.toDataURL('image/png'):(document.querySelector('#member-qr-code img')?.src||'');
       const w=window.open('','_blank','width=900,height=650');
       if(!w){memberMessage('Please allow pop-ups to print your membership card.',true);return;}
       w.document.open();
-      w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Share A Smile Membership Card</title><style>@page{size:A4 landscape;margin:16mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#123B72;padding:20px}.sheet{display:flex;gap:14mm;justify-content:center;margin:25mm auto 0}.face{width:85.6mm;height:54mm;border:1px solid #cbd5e1;border-radius:4mm;overflow:hidden;position:relative;print-color-adjust:exact;-webkit-print-color-adjust:exact}.front{background:linear-gradient(135deg,#08264D,#123B72 65%,#1f5a94);color:white;padding:5mm}.gold{height:2mm;background:#D97706;margin:-5mm -5mm 4mm}.brand{display:flex;align-items:center;gap:3mm}.brand img{width:12mm;height:12mm;object-fit:contain;background:white;border-radius:2mm;padding:1mm}.brand strong{font-size:8pt}.brand small{display:block;font-size:6pt;color:#f6d99b;margin-top:1mm}.member{margin-top:7mm}.label{font-size:5.5pt;text-transform:uppercase;color:#f6d99b}.name{font-size:12pt;font-weight:800;margin-top:1mm}.reg{font-family:monospace;font-size:8pt;margin-top:3mm;background:#ffffff20;padding:2mm;border-radius:2mm;display:inline-block}.foot{position:absolute;bottom:4mm;left:5mm;right:5mm;font-size:5.5pt;display:flex;justify-content:space-between}.back{background:white;padding:5mm}.back-title{font-size:8pt;font-weight:900;border-bottom:1mm solid #D97706;padding-bottom:2mm}.values{font-size:7pt;line-height:1.8;margin-top:4mm;font-weight:700}.disclaimer{position:absolute;bottom:5mm;left:5mm;right:5mm;font-size:5.5pt;line-height:1.35;color:#52647a;border-top:1px solid #dce5f1;padding-top:2mm}.no-print{display:block;margin:14px auto;padding:10px 18px;background:#123B72;color:white;border:0;border-radius:8px}@media print{.no-print{display:none}}</style></head><body><div class="sheet"><section class="face front"><div class="gold"></div><div class="brand"><img src="https://share-a-smile-club.github.io/logo%20scc.jpeg" alt="Club logo"><div><strong>SHARE A SMILE CHARITY CLUB</strong><small>LAIKIPIA UNIVERSITY CHAPTER</small></div></div><div class="member"><div class="label">Approved Club Member</div><div class="name">'+esc(m.full_name)+'</div><div class="reg">'+esc(reg)+'</div></div><div class="foot"><span>MEMBERSHIP CARD</span><span>Issued '+esc(issued)+'</span></div></section><section class="face back"><div class="back-title">OUR VALUES</div><div class="values">KINDNESS<br>HOPE<br>UNITY<br>COMPASSION<br>SERVICE</div><div class="disclaimer">This is a Share A Smile Charity Club membership card only. It is not a university or government identity document. Membership remains subject to club rules.</div></section></div><button class="no-print" onclick="window.print()">Print / Save as PDF</button></body></html>');
+      w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Share A Smile Membership Card</title><style>@page{size:A4 landscape;margin:16mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#123B72;padding:20px}.sheet{display:flex;gap:14mm;justify-content:center;margin:25mm auto 0}.face{width:85.6mm;height:54mm;border:1px solid #cbd5e1;border-radius:4mm;overflow:hidden;position:relative;print-color-adjust:exact;-webkit-print-color-adjust:exact}.front{background:linear-gradient(135deg,#08264D,#123B72 65%,#1f5a94);color:white;padding:5mm}.gold{height:2mm;background:#D97706;margin:-5mm -5mm 4mm}.brand{display:flex;align-items:center;gap:3mm}.brand img{width:12mm;height:12mm;object-fit:contain;background:white;border-radius:2mm;padding:1mm}.brand strong{font-size:8pt}.brand small{display:block;font-size:6pt;color:#f6d99b;margin-top:1mm}.member{margin-top:7mm}.label{font-size:5.5pt;text-transform:uppercase;color:#f6d99b}.name{font-size:12pt;font-weight:800;margin-top:1mm}.reg{font-family:monospace;font-size:8pt;margin-top:3mm;background:#ffffff20;padding:2mm;border-radius:2mm;display:inline-block}.qr{position:absolute;right:5mm;top:17mm;width:15mm;height:15mm;background:#fff;padding:1mm;border-radius:1mm}.foot{position:absolute;bottom:4mm;left:5mm;right:5mm;font-size:5.5pt;display:flex;justify-content:space-between}.back{background:white;padding:5mm}.back-title{font-size:8pt;font-weight:900;border-bottom:1mm solid #D97706;padding-bottom:2mm}.values{font-size:7pt;line-height:1.8;margin-top:4mm;font-weight:700}.disclaimer{position:absolute;bottom:5mm;left:5mm;right:5mm;font-size:5.5pt;line-height:1.35;color:#52647a;border-top:1px solid #dce5f1;padding-top:2mm}.no-print{display:block;margin:14px auto;padding:10px 18px;background:#123B72;color:white;border:0;border-radius:8px}@media print{.no-print{display:none}}</style></head><body><div class="sheet"><section class="face front"><div class="gold"></div><div class="brand"><img src="https://share-a-smile-club.github.io/logo%20scc.jpeg" alt="Club logo"><div><strong>SHARE A SMILE CHARITY CLUB</strong><small>LAIKIPIA UNIVERSITY CHAPTER</small></div></div><div class="member"><div class="label">Approved Club Member</div><div class="name">'+esc(m.full_name)+'</div><div class="reg">'+esc(reg)+'</div></div>'+(qrImage?'<img class="qr" src="'+esc(qrImage)+'" alt="QR membership verification code">':'')+'<div class="foot"><span>MEMBERSHIP CARD</span><span>Issued '+esc(issued)+'</span></div></section><section class="face back"><div class="back-title">OUR VALUES</div><div class="values">KINDNESS<br>HOPE<br>UNITY<br>COMPASSION<br>SERVICE</div><div class="disclaimer">This is a Share A Smile Charity Club membership card only. It is not a university or government identity document. Membership remains subject to club rules.</div></section></div><button class="no-print" onclick="window.print()">Print / Save as PDF</button></body></html>');
       w.document.close();w.focus();
     }
     </script>
@@ -3843,6 +3873,61 @@ function doPost(e) {
         });
       }catch(error){host.textContent=error.message||'Could not load club updates.';}
     }
+    let memberQrVerificationUrl = '';
+    function renderMemberQrPass(member){
+      const panel=document.getElementById('member-qr-panel');
+      const host=document.getElementById('member-qr-code');
+      const status=document.getElementById('member-qr-status');
+      const reg=document.getElementById('member-qr-regno');
+      const approved=String(member?.payment_status||'').toLowerCase()==='approved'&&member?.chair_approved===true;
+      if(!panel||!host)return;
+      panel.classList.toggle('hidden',!approved);
+      if(!approved){host.replaceChildren();memberQrVerificationUrl='';return;}
+      const url=new URL('/',window.location.origin);
+      url.searchParams.set('qr_verify',member.registration_no||'');
+      url.hash='verify';
+      memberQrVerificationUrl=url.toString();
+      reg.textContent=member.registration_no||'';
+      host.replaceChildren();
+      if(window.QRCode){
+        new QRCode(host,{text:memberQrVerificationUrl,width:144,height:144,colorDark:'#123B72',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+        status.textContent='Scan to verify this membership on the official Share A Smile website.';
+      }else{
+        const link=document.createElement('a');link.href=memberQrVerificationUrl;link.textContent='Open membership verification';link.target='_blank';link.rel='noopener';link.style.cssText='font-size:.78rem;color:#123B72;font-weight:700;';
+        host.appendChild(link);status.textContent='The QR generator is unavailable in this browser session. You can still open or copy the verification link.';
+      }
+    }
+    document.getElementById('member-copy-qr-link')?.addEventListener('click',async function(){
+      if(!memberQrVerificationUrl)return memberMessage('Your QR verification pass is not available until your membership is approved.',true);
+      try{
+        if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(memberQrVerificationUrl);
+        else if(typeof copyTextToClipboard==='function')copyTextToClipboard(memberQrVerificationUrl);
+        memberMessage('Your membership verification link has been copied.');
+      }catch(error){memberMessage('Could not copy the link. Please use the QR code instead.',true);}
+    });
+    async function loadMemberServiceRecord(memberId){
+      const metrics=document.getElementById('member-service-metrics');
+      const history=document.getElementById('member-service-history');
+      if(!metrics||!history||!memberAccessToken)return;
+      metrics.textContent='Loading your service record…';history.replaceChildren();
+      try{
+        const url=SUPABASE_URL+'/rest/v1/club_activity_attendance?select=id,activity_id,attendance_status,volunteer_hours,notes,created_at,activity:executive_calendar_activities(title,category,starts_at,location)&member_id=eq.'+encodeURIComponent(memberId)+'&order=created_at.desc&limit=100';
+        const response=await fetch(url,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+memberAccessToken}});
+        const rows=await response.json().catch(()=>[]);
+        if(!response.ok)throw new Error(rows.message||rows.details||'Your service record could not be loaded.');
+        const records=Array.isArray(rows)?rows:[];
+        const present=records.filter(x=>String(x.attendance_status||'').toLowerCase()==='present').length;
+        const hours=records.reduce((sum,x)=>sum+(Number(x.volunteer_hours)||0),0);
+        const metric=(label,value)=>{const box=document.createElement('div');box.style.cssText='padding:10px;border:1px solid #dbe5f1;border-radius:10px;background:#f7faff;';const strong=document.createElement('strong');strong.style.cssText='display:block;font-size:1.15rem;color:#123B72;';strong.textContent=String(value);const caption=document.createElement('span');caption.style.cssText='font-size:.68rem;color:#64748b;';caption.textContent=label;box.append(strong,caption);return box;};
+        metrics.replaceChildren(metric('Attendance records',records.length),metric('Activities attended',present),metric('Volunteer hours',hours.toFixed(1)));
+        if(!records.length){history.textContent='No attendance has been recorded against your membership yet. Ask an activity coordinator to record your participation after an event.';return;}
+        records.forEach(record=>{
+          const card=document.createElement('article');card.style.cssText='padding:10px;border:1px solid #e2e8f0;border-radius:9px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;';
+          const info=document.createElement('div');const title=document.createElement('strong');title.textContent=record.activity?.title||'Club activity';const detail=document.createElement('p');detail.style.cssText='font-size:.72rem;color:#64748b;margin-top:3px;';const activityDate=record.activity?.starts_at||record.created_at;detail.textContent=(activityDate?new Date(activityDate).toLocaleDateString('en-KE',{timeZone:'Africa/Nairobi'}):'Date unavailable')+(record.activity?.location?' · '+record.activity.location:'')+(record.notes?' · '+record.notes:'');info.append(title,detail);
+          const state=document.createElement('span');state.style.cssText='font-size:.72rem;font-weight:800;color:#123B72;';state.textContent=(record.attendance_status||'Recorded')+' · '+(Number(record.volunteer_hours)||0)+' hrs';card.append(info,state);history.appendChild(card);
+        });
+      }catch(error){metrics.textContent='Service record unavailable';history.textContent=error.message||'Please try again later.';}
+    }
     document.getElementById('member-profile-form')?.addEventListener('submit',async function(e){
       e.preventDefault();
       if(!memberAccessToken)return memberMessage('Please sign in again to update your profile.',true);
@@ -3909,6 +3994,8 @@ function doPost(e) {
       }
       loadMemberReceipts(m.id);
       loadMemberAnnouncements();
+      loadMemberServiceRecord(m.id);
+      renderMemberQrPass(m);
       const status=(m.payment_status||'pending').toLowerCase();
       const chairApproved=m.chair_approved===true;
       // The Treasurer approval flag is legacy-only and is not part of the membership decision.
@@ -6994,6 +7081,37 @@ function doPost(e) {
         status.textContent='Updated '+new Date().toLocaleString('en-KE',{timeZone:'Africa/Nairobi'})+'. This is a live summary of records available to your Chairperson account.';
       }catch(error){status.textContent='Some dashboard records could not be loaded: '+(error.message||'Please try again.');}
     }
+    async function loadChairDigitalArchives(){
+      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return showToast('Chairperson access is required to open the digital archives.');
+      const status=document.getElementById('chair-archive-status');
+      const host=document.getElementById('chair-archive-list');
+      status.textContent='Loading archived club records…';host.replaceChildren();
+      const headers={apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken};
+      const get=async(path)=>{const response=await fetch(SUPABASE_URL+'/rest/v1/'+path,{headers});const rows=await response.json().catch(()=>[]);if(!response.ok)throw new Error(rows.message||rows.details||'An archive collection could not be loaded.');return Array.isArray(rows)?rows:[];};
+      try{
+        const [reports,announcements,projects,updates]=await Promise.all([
+          get('executive_reports?select=id,week_start,report,office,created_at&order=created_at.desc&limit=60'),
+          get('executive_announcements?select=id,title,body,created_at&order=created_at.desc&limit=60'),
+          get('club_projects?select=id,project_code,title,summary,status,created_at,updated_at&order=created_at.desc&limit=60'),
+          get('executive_project_updates?select=id,project_code,office,entry_type,title,details,status,created_at&order=created_at.desc&limit=80')
+        ]);
+        const section=(title,rows,render)=>{
+          const wrap=document.createElement('section');wrap.style.cssText='border:1px solid #e2e8f0;border-radius:10px;padding:11px;';
+          const heading=document.createElement('h4');heading.style.cssText='font-size:.82rem;color:#123B72;margin-bottom:8px;';heading.textContent=title+' ('+rows.length+')';wrap.appendChild(heading);
+          if(!rows.length){const empty=document.createElement('p');empty.style.cssText='font-size:.74rem;color:#64748b;';empty.textContent='No records in this collection yet.';wrap.appendChild(empty);return wrap;}
+          rows.forEach(row=>{const item=document.createElement('details');item.style.cssText='padding:8px 0;border-top:1px solid #edf1f6;';const summary=document.createElement('summary');summary.style.cssText='cursor:pointer;font-size:.76rem;color:#334155;font-weight:700;';summary.textContent=render.title(row);const body=document.createElement('pre');body.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:.72rem/1.5 Inter,Arial,sans-serif;color:#475569;margin:7px 0 0;';body.textContent=render.body(row);item.append(summary,body);wrap.appendChild(item);});
+          return wrap;
+        };
+        host.append(
+          section('Executive weekly reports',reports,{title:x=>(x.office||'Office')+' · week of '+(x.week_start||'date unavailable'),body:x=>x.report||''}),
+          section('Official announcements',announcements,{title:x=>x.title||'Announcement',body:x=>(x.created_at?new Date(x.created_at).toLocaleString('en-KE',{timeZone:'Africa/Nairobi'}):'')+'\n\n'+(x.body||'')}),
+          section('Club project register',projects,{title:x=>(x.title||'Project')+' · '+(x.status||'status unavailable'),body:x=>(x.project_code||'')+'\n\n'+(x.summary||'')+'\n\nLast updated: '+(x.updated_at||x.created_at||'')}),
+          section('Project progress submissions',updates,{title:x=>(x.office||'Office')+' · '+(x.title||'Update')+' · '+(x.status||''),body:x=>(x.project_code||'')+' · '+(x.entry_type||'')+'\n\n'+(x.details||'')})
+        );
+        status.textContent='Archive refreshed: '+reports.length+' reports, '+announcements.length+' announcements, '+projects.length+' projects and '+updates.length+' project updates.';
+      }catch(error){status.textContent='The archive could not be fully loaded: '+(error.message||'Please try again.');}
+    }
+    window.loadChairDigitalArchives=loadChairDigitalArchives;
     async function printChairOperationsImpactReport(){
       if(!activeExecutiveSession?.isChairperson)return showToast('Chairperson access is required.');
       // Load a fresh snapshot automatically so users do not have to refresh first.
@@ -7061,5 +7179,21 @@ function doPost(e) {
 
 </script>
 
+<script>
+/* QR membership scans carry only the registration number and use the existing public paid-member verification RPC. */
+(function(){
+  function verifyIncomingMemberQr(){
+    const params=new URLSearchParams(window.location.search);
+    const registration=params.get('qr_verify');
+    if(!registration)return;
+    const input=document.getElementById('verify-input');
+    if(input)input.value=registration;
+    const run=()=>{if(typeof window.triggerVerifyPrompt==='function')window.triggerVerifyPrompt(registration);};
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(run,500),{once:true});
+    else setTimeout(run,500);
+  }
+  verifyIncomingMemberQr();
+})();
+</script>
 </body>
 </html>
