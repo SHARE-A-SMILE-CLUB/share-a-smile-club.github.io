@@ -1589,6 +1589,7 @@
     @media(max-width:600px){.public-enquiry-card,.public-engagement-card{padding:17px}.public-resource-strip{align-items:flex-start}}
 
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 </head>
 <body>
   <!-- =========================================================================
@@ -2862,6 +2863,26 @@ function doPost(e) {
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
             <button type="button" id="member-download-card" class="btn btn-forest" disabled title="Available after Chairperson approval">Download / Print Membership Card</button>
           </div>
+          <section id="member-qr-panel" class="hidden" style="margin-top:16px;padding:16px;border:1px solid #dbe5f1;border-radius:13px;background:#f7faff;">
+            <h4 style="font-size:.95rem;color:#123B72;margin:0 0 5px;">Digital QR Membership Pass</h4>
+            <p style="font-size:.75rem;color:#52647a;margin:0 0 12px;">Show this code at club activities. Scanning opens the club's public membership verification page; only paid and Chairperson-approved memberships are returned.</p>
+            <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+              <div id="member-qr-code" style="background:#fff;border:1px solid #dbe5f1;border-radius:10px;padding:10px;min-width:164px;min-height:164px;display:flex;align-items:center;justify-content:center;"></div>
+              <div style="flex:1;min-width:190px;">
+                <strong id="member-qr-regno" style="display:block;color:#123B72;font-family:monospace;font-size:.9rem;"></strong>
+                <p id="member-qr-status" role="status" style="font-size:.75rem;color:#52647a;margin:6px 0 10px;">Preparing your secure verification link…</p>
+                <button type="button" id="member-copy-qr-link" class="btn btn-outline-forest" style="padding:8px 11px;font-size:.76rem;">Copy verification link</button>
+              </div>
+            </div>
+          </section>
+          <section style="margin-top:16px;padding:16px;border:1px solid #dbe5f1;border-radius:13px;background:#fff;">
+            <h4 style="font-size:.95rem;color:#123B72;margin:0 0 5px;">My Volunteer Service &amp; Impact</h4>
+            <p style="font-size:.75rem;color:#64748b;margin:0 0 12px;">A private record of your attendance and volunteer hours recorded by authorised club executives.</p>
+            <div id="member-service-metrics" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px;">
+              <div style="font-size:.75rem;color:#64748b;">Loading your service record…</div>
+            </div>
+            <div id="member-service-history" style="display:grid;gap:8px;font-size:.78rem;color:#475569;"></div>
+          </section>
         </div>
         <p id="member-auth-message" role="status" aria-live="polite" style="font-size:.84rem;font-weight:700;margin-top:14px;"></p>
         <p style="font-size:.72rem;color:var(--muted);margin-top:12px;">Member accounts are separate from Executive Portal accounts. Never share your password with anyone.</p>
@@ -3843,6 +3864,61 @@ function doPost(e) {
         });
       }catch(error){host.textContent=error.message||'Could not load club updates.';}
     }
+    let memberQrVerificationUrl = '';
+    function renderMemberQrPass(member){
+      const panel=document.getElementById('member-qr-panel');
+      const host=document.getElementById('member-qr-code');
+      const status=document.getElementById('member-qr-status');
+      const reg=document.getElementById('member-qr-regno');
+      const approved=String(member?.payment_status||'').toLowerCase()==='approved'&&member?.chair_approved===true;
+      if(!panel||!host)return;
+      panel.classList.toggle('hidden',!approved);
+      if(!approved){host.replaceChildren();memberQrVerificationUrl='';return;}
+      const url=new URL('/',window.location.origin);
+      url.searchParams.set('qr_verify',member.registration_no||'');
+      url.hash='verify';
+      memberQrVerificationUrl=url.toString();
+      reg.textContent=member.registration_no||'';
+      host.replaceChildren();
+      if(window.QRCode){
+        new QRCode(host,{text:memberQrVerificationUrl,width:144,height:144,colorDark:'#123B72',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+        status.textContent='Scan to verify this membership on the official Share A Smile website.';
+      }else{
+        const link=document.createElement('a');link.href=memberQrVerificationUrl;link.textContent='Open membership verification';link.target='_blank';link.rel='noopener';link.style.cssText='font-size:.78rem;color:#123B72;font-weight:700;';
+        host.appendChild(link);status.textContent='The QR generator is unavailable in this browser session. You can still open or copy the verification link.';
+      }
+    }
+    document.getElementById('member-copy-qr-link')?.addEventListener('click',async function(){
+      if(!memberQrVerificationUrl)return memberMessage('Your QR verification pass is not available until your membership is approved.',true);
+      try{
+        if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(memberQrVerificationUrl);
+        else if(typeof copyTextToClipboard==='function')copyTextToClipboard(memberQrVerificationUrl);
+        memberMessage('Your membership verification link has been copied.');
+      }catch(error){memberMessage('Could not copy the link. Please use the QR code instead.',true);}
+    });
+    async function loadMemberServiceRecord(memberId){
+      const metrics=document.getElementById('member-service-metrics');
+      const history=document.getElementById('member-service-history');
+      if(!metrics||!history||!memberAccessToken)return;
+      metrics.textContent='Loading your service record…';history.replaceChildren();
+      try{
+        const url=SUPABASE_URL+'/rest/v1/club_activity_attendance?select=id,activity_id,attendance_status,volunteer_hours,notes,created_at&member_id=eq.'+encodeURIComponent(memberId)+'&order=created_at.desc&limit=100';
+        const response=await fetch(url,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+memberAccessToken}});
+        const rows=await response.json().catch(()=>[]);
+        if(!response.ok)throw new Error(rows.message||rows.details||'Your service record could not be loaded.');
+        const records=Array.isArray(rows)?rows:[];
+        const present=records.filter(x=>String(x.attendance_status||'').toLowerCase()==='present').length;
+        const hours=records.reduce((sum,x)=>sum+(Number(x.volunteer_hours)||0),0);
+        const metric=(label,value)=>{const box=document.createElement('div');box.style.cssText='padding:10px;border:1px solid #dbe5f1;border-radius:10px;background:#f7faff;';const strong=document.createElement('strong');strong.style.cssText='display:block;font-size:1.15rem;color:#123B72;';strong.textContent=String(value);const caption=document.createElement('span');caption.style.cssText='font-size:.68rem;color:#64748b;';caption.textContent=label;box.append(strong,caption);return box;};
+        metrics.replaceChildren(metric('Attendance records',records.length),metric('Activities attended',present),metric('Volunteer hours',hours.toFixed(1)));
+        if(!records.length){history.textContent='No attendance has been recorded against your membership yet. Ask an activity coordinator to record your participation after an event.';return;}
+        records.forEach(record=>{
+          const card=document.createElement('article');card.style.cssText='padding:10px;border:1px solid #e2e8f0;border-radius:9px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;';
+          const info=document.createElement('div');const title=document.createElement('strong');title.textContent='Club activity';const detail=document.createElement('p');detail.style.cssText='font-size:.72rem;color:#64748b;margin-top:3px;';detail.textContent=(record.created_at?new Date(record.created_at).toLocaleDateString('en-KE',{timeZone:'Africa/Nairobi'}):'Date unavailable')+(record.notes?' · '+record.notes:'');info.append(title,detail);
+          const state=document.createElement('span');state.style.cssText='font-size:.72rem;font-weight:800;color:#123B72;';state.textContent=(record.attendance_status||'Recorded')+' · '+(Number(record.volunteer_hours)||0)+' hrs';card.append(info,state);history.appendChild(card);
+        });
+      }catch(error){metrics.textContent='Service record unavailable';history.textContent=error.message||'Please try again later.';}
+    }
     document.getElementById('member-profile-form')?.addEventListener('submit',async function(e){
       e.preventDefault();
       if(!memberAccessToken)return memberMessage('Please sign in again to update your profile.',true);
@@ -3909,6 +3985,8 @@ function doPost(e) {
       }
       loadMemberReceipts(m.id);
       loadMemberAnnouncements();
+      loadMemberServiceRecord(m.id);
+      renderMemberQrPass(m);
       const status=(m.payment_status||'pending').toLowerCase();
       const chairApproved=m.chair_approved===true;
       // The Treasurer approval flag is legacy-only and is not part of the membership decision.
@@ -7061,5 +7139,21 @@ function doPost(e) {
 
 </script>
 
+<script>
+/* QR membership scans carry only the registration number and use the existing public paid-member verification RPC. */
+(function(){
+  function verifyIncomingMemberQr(){
+    const params=new URLSearchParams(window.location.search);
+    const registration=params.get('qr_verify');
+    if(!registration)return;
+    const input=document.getElementById('verify-input');
+    if(input)input.value=registration;
+    const run=()=>{if(typeof window.triggerVerifyPrompt==='function')window.triggerVerifyPrompt(registration);};
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(run,500),{once:true});
+    else setTimeout(run,500);
+  }
+  verifyIncomingMemberQr();
+})();
+</script>
 </body>
 </html>
