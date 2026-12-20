@@ -3780,6 +3780,7 @@ function doPost(e) {
   if(typeof oldSwitch==='function'){
     window.switchPortalTab=function(key){
       if(key==='certificates'&&!activeExecutiveSession?.isChairperson){showToast('Graduation Certificates are restricted to the Chairperson.');return;}
+      if(key==='certificates'&&!executivePassportUploaded){showToast('Upload your compulsory passport photo before opening this office section.');oldSwitch('resources');return;}
       oldSwitch(key);
       byId('portal-pane-certificates')?.classList.toggle('hidden',key!=='certificates');
       if(key==='certificates')loadGraduationCertificateMembers();
