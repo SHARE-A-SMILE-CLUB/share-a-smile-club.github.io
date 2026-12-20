@@ -6910,7 +6910,7 @@ function doPost(e) {
       <div class="actions"><button type="button" onclick="window.print()">Print / Save PDF</button><button class="secondary" type="button" onclick="window.close()">Close report</button></div>
       <footer>Share A Smile Charity Club · One Smile, One Heart, One Community · Confidential executive report</footer>
       </main><script>window.addEventListener('load',function(){setTimeout(function(){window.focus();window.print();},450);});window.addEventListener('afterprint',function(){document.title='Share A Smile — Operations & Impact Report';});<\/script></body></html>`;
-      const reportWindow=window.open('','_blank','noopener=false,width=1050,height=800');
+      const reportWindow=window.open('','_blank','width=1050,height=800');
       if(!reportWindow){showToast('Your browser blocked the report window. Allow pop-ups for share-a-smile-club.github.io, then click Print / Save PDF again.');return;}
       reportWindow.document.open();
       reportWindow.document.write(html);
