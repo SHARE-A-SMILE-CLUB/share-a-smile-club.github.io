@@ -4571,7 +4571,8 @@ function doPost(e) {
         await loadSupabaseRegistrations();
         await sendMembershipApprovalAutomatically(registrationNo);
         await recordExecutiveActivity('Reviewed membership application',registrationNo);
-        await sendMembershipReceiptAutomatically(registrationNo);\n        showToast(`Membership approved and verified by the Chairperson: ${registrationNo}.`);
+        await sendMembershipReceiptAutomatically(registrationNo);
+        showToast(`Membership approved and verified by the Chairperson: ${registrationNo}.`);
       } catch (error) {
         if (button) { button.disabled = false; button.textContent = 'Review & approve'; }
         showToast(`Approval failed: ${error.message || 'Please try again.'}`);
