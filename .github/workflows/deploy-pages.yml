@@ -1,5 +1,5 @@
 name: Deploy Share A Smile website to GitHub Pages
-# Uses a run-specific Pages artifact to avoid duplicate artifact selection.
+# Validate application JavaScript before publishing.
 
 on:
   push:
@@ -19,7 +19,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: \${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -28,28 +28,34 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('fs');
+          const { execFileSync } = require('child_process');
           const html = fs.readFileSync('index.html', 'utf8');
           const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)];
           let checked = 0;
           for (const [index, match] of scripts.entries()) {
             if (/application\\/ld\\+json/i.test(match[1])) continue;
-            const source = match[2];
-            const file = `/tmp/share-a-smile-inline-${index + 1}.js`;
-            fs.writeFileSync(file, source);
-            require('child_process').execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
+            const file = \`/tmp/share-a-smile-inline-\${index + 1}.js\`;
+            fs.writeFileSync(file, match[2]);
+            try {
+              execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
+            } catch (error) {
+              console.error(\`JavaScript syntax failure in inline script \${index + 1}.\`);
+              process.exit(error.status || 1);
+            }
             checked++;
           }
-          console.log(`Validated ${checked} inline JavaScript blocks.`);
+          if (checked === 0) throw new Error('No inline JavaScript blocks were checked.');
+          console.log(\`Validated \${checked} inline JavaScript blocks.\`);
           NODE
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
-          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          name: github-pages-\${{ github.run_id }}-\${{ github.run_attempt }}
           path: .
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
         with:
-          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          artifact_name: github-pages-\${{ github.run_id }}-\${{ github.run_attempt }}
