@@ -2385,7 +2385,23 @@
         </div>
 
         <!-- STEP B: AUTHENTICATED EXECUTIVE WORKSPACE -->
-        <div id="portal-dashboard-screen" class="hidden">
+        <div id="portal-dashboard-screen" class="hidden"> 
+          <section id="chair-operations-impact-hub" class="hidden" style="background:#fff;border:1px solid #dbe5f1;border-radius:18px;padding:18px;margin:0 0 18px;box-shadow:0 8px 24px rgba(18,59,114,.06);">
+            <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;">
+              <div><span class="badge badge-forest">Chairperson overview</span><h3 style="color:#123B72;font-size:1.15rem;font-weight:900;margin-top:7px;">Club Operations &amp; Impact</h3><p style="font-size:.8rem;color:#64748b;">A live overview of executive accountability, events, volunteers, projects and community impact.</p></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-outline-forest" style="padding:8px 12px;font-size:.76rem;" onclick="loadChairOperationsImpactHub()">Refresh overview</button><button type="button" class="btn btn-forest" style="padding:8px 12px;font-size:.76rem;" onclick="printChairOperationsImpactReport()">Print / Save PDF</button></div>
+            </div>
+            <div id="chair-ops-status" role="status" style="font-size:.78rem;color:#64748b;margin:10px 0;">Select Refresh overview to load the latest records.</div>
+            <div id="chair-ops-metrics" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;margin:12px 0;"></div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;">
+              <section style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;"><h4 style="color:#123B72;font-size:.88rem;">Executive accountability</h4><div id="chair-ops-audit" style="font-size:.76rem;color:#475569;margin-top:8px;">Activity history will appear here.</div></section>
+              <section style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;"><h4 style="color:#123B72;font-size:.88rem;">Events &amp; attendance</h4><div id="chair-ops-events" style="font-size:.76rem;color:#475569;margin-top:8px;">Upcoming activities will appear here.</div></section>
+              <section style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;"><h4 style="color:#123B72;font-size:.88rem;">Volunteer pipeline</h4><div id="chair-ops-volunteers" style="font-size:.76rem;color:#475569;margin-top:8px;">Volunteer enquiries will appear here.</div></section>
+              <section style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;"><h4 style="color:#123B72;font-size:.88rem;">Projects &amp; community impact</h4><div id="chair-ops-impact" style="font-size:.76rem;color:#475569;margin-top:8px;">Project and gallery summaries will appear here.</div></section>
+            </div>
+            <div style="margin-top:12px;padding:11px;border-radius:10px;background:#f4f7fb;border:1px solid #dbe5f1;"><strong style="font-size:.8rem;color:#123B72;">Automated email notifications</strong><p id="chair-ops-email-readiness" style="font-size:.75rem;color:#52647a;margin-top:3px;">Email notifications are not marked as active until the verified sender and secure delivery configuration are confirmed. No SMS service is used by this dashboard.</p></div>
+          </section>
+
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: var(--cream); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; margin-bottom: 16px;">
             <div>
               <div style="font-size: 0.72rem; font-weight: 800; color: var(--gold); text-transform: uppercase;">Active Office Session</div>
@@ -6306,7 +6322,15 @@ function doPost(e) {
         .sign{margin-top:30px;display:flex;justify-content:space-between;font-size:10px}
         .sign span{display:block;border-top:1px solid #7b877f;width:220px;padding-top:6px}
         @media print{button{display:none}}
-      </style></head><body>
+      
+    /* Public-site refinement: calmer, cleaner institutional blue-and-white canvas. */
+    body { background:#f5f8fc !important; background-image:linear-gradient(180deg,#f8fbff 0%,#f4f7fb 100%) !important; }
+    body::before, body::after { display:none !important; }
+    .hero-section { background:linear-gradient(120deg,#f7fbff 0%,#edf4fc 58%,#fffaf0 100%) !important; }
+    .section { background-color:transparent; }
+    .section.white-bg { background:#fff; }
+    .stat-box,.value-card,.logo-showcase-card { box-shadow:0 5px 18px rgba(18,59,114,.055); }
+</style></head><body>
       <header><h1>SHARE A SMILE CHARITY CLUB</h1><h2>OFFICIAL APPROVED &amp; PAID MEMBERS REGISTER</h2><div class="meta">Laikipia University • Membership Register</div></header>
       <div class="summary"><strong>Total approved and paid members: ${paidMembers.length}</strong><span>Generated: ${esc(generated)} EAT</span><span>Membership fee: KSh 100</span></div>
       <table><thead><tr><th>No.</th><th>Full Name</th><th>Registration No.</th><th>Student ID</th><th>Phone</th><th>Registration Date</th><th>Payment Status</th></tr></thead><tbody>${rows}</tbody></table>
@@ -6797,6 +6821,56 @@ function doPost(e) {
     {name:'name',label:'Organisation / contact'},{name:'email',label:'Email'},{name:'support',label:'Support type'},{name:'message',label:'Proposal'}
   ]);
 })();
+
+    // Chairperson Operations & Impact Hub — reads existing secured records; does not alter approvals or finances.
+    async function loadChairOperationsImpactHub(){
+      const panel=document.getElementById('chair-operations-impact-hub');
+      if(!panel||!activeExecutiveSession?.isChairperson||!executiveAccessToken)return;
+      const status=document.getElementById('chair-ops-status');
+      status.textContent='Loading live club records…';
+      const headers={apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken};
+      const get=async(path)=>{const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{headers});const d=await r.json().catch(()=>[]);if(!r.ok)throw new Error(d.message||'A dashboard record could not be loaded.');return d;};
+      try{
+        const [audit,events,volunteers,attendance,projects,gallery]=await Promise.all([
+          get('executive_activity_log?select=office,activity,details,occurred_at&order=occurred_at.desc&limit=12'),
+          get('executive_calendar_activities?select=id,title,category,location,starts_at,ends_at&order=starts_at.asc&limit=30'),
+          get('community_enquiries?select=id,enquiry_type,contact_name,email,interest_area,status,created_at&enquiry_type=eq.volunteer&order=created_at.desc&limit=100'),
+          get('club_activity_attendance?select=id,activity_id,attendance_status,volunteer_hours&limit=1000'),
+          get('club_projects?select=id,status,public_visible&limit=200'),
+          get('impact_gallery_items?select=id,published,consent_confirmed&limit=300')
+        ]);
+        const counts={pending:0,reviewed:0,accepted:0,declined:0};volunteers.forEach(x=>{if(counts[x.status]!==undefined)counts[x.status]++;});
+        const p={proposed:0,under_review:0,approved:0,in_progress:0,completed:0,on_hold:0};projects.forEach(x=>{if(p[x.status]!==undefined)p[x.status]++;});
+        const published=gallery.filter(x=>x.published&&x.consent_confirmed).length;
+        const totalHours=attendance.reduce((sum,x)=>sum+(Number(x.volunteer_hours)||0),0);
+        const metric=(label,value)=>'<div style="background:#f5f8fc;border:1px solid #dce6f2;border-radius:11px;padding:11px;"><strong style="display:block;font-size:1.25rem;color:#123B72;">'+value+'</strong><span style="font-size:.68rem;color:#52647a;">'+label+'</span></div>';
+        document.getElementById('chair-ops-metrics').innerHTML=[
+          metric('Executive activity entries',audit.length),metric('Scheduled activities',events.length),metric('Volunteer enquiries',volunteers.length),metric('Attendance records',attendance.length),metric('Volunteer hours',totalHours.toFixed(1)),metric('Active projects',p.in_progress||0),metric('Completed projects',p.completed||0),metric('Published impact stories/photos',published)
+        ].join('');
+        const esc=x=>escapeHtml(x??'');
+        document.getElementById('chair-ops-audit').innerHTML=audit.length?audit.map(x=>'<div style="padding:7px 0;border-bottom:1px solid #edf1f6;"><b>'+esc(x.office)+'</b> · '+esc(x.activity)+'<div style="color:#64748b;">'+esc(x.details||'')+' · '+(x.occurred_at?new Date(x.occurred_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Nairobi'}):'')+'</div></div>').join(''):'No activity entries recorded yet.';
+        const now=Date.now(),upcoming=events.filter(x=>!x.starts_at||new Date(x.starts_at).getTime()>=now).slice(0,8);
+        document.getElementById('chair-ops-events').innerHTML=upcoming.length?upcoming.map(x=>'<div style="padding:7px 0;border-bottom:1px solid #edf1f6;"><b>'+esc(x.title)+'</b><div style="color:#64748b;">'+esc(x.category||'Activity')+' · '+esc(x.location||'Venue TBC')+' · '+(x.starts_at?new Date(x.starts_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Nairobi'}):'Date TBC')+'</div></div>').join(''):'No upcoming events are scheduled.';
+        document.getElementById('chair-ops-volunteers').innerHTML='<b>'+volunteers.length+'</b> volunteer enquiries<br><span style="color:#64748b;">Pending: '+counts.pending+' · Reviewed: '+counts.reviewed+' · Accepted: '+counts.accepted+' · Declined: '+counts.declined+'</span><p style="margin-top:7px;">Open the Community Enquiries workspace to review applications and record decisions.</p>';
+        document.getElementById('chair-ops-impact').innerHTML='<b>Projects:</b> '+projects.length+' total · '+(p.proposed||0)+' proposed · '+(p.under_review||0)+' under review · '+(p.approved||0)+' approved · '+(p.in_progress||0)+' in progress · '+(p.completed||0)+' completed.<br><b>Impact gallery:</b> '+published+' items published with consent confirmed.<br><b>Attendance:</b> '+attendance.length+' attendance entries and '+totalHours.toFixed(1)+' volunteer hours recorded.';
+        window.chairOperationsImpactSnapshot={generatedAt:new Date().toISOString(),audit,events:upcoming,volunteers,attendance,projects,gallery};
+        status.textContent='Updated '+new Date().toLocaleString('en-KE',{timeZone:'Africa/Nairobi'})+'. This is a live summary of records available to your Chairperson account.';
+      }catch(error){status.textContent='Some dashboard records could not be loaded: '+(error.message||'Please try again.');}
+    }
+    function printChairOperationsImpactReport(){
+      if(!activeExecutiveSession?.isChairperson)return showToast('Chairperson access is required.');
+      const s=window.chairOperationsImpactSnapshot;if(!s)return showToast('Refresh the overview before generating the report.');
+      const esc=escapeHtml;
+      const w=window.open('','_blank','width=900,height=700');if(!w)return showToast('Please allow pop-ups to print the report.');
+      const rows=(items,render)=>items.map(render).join('')||'<tr><td colspan="4">No records</td></tr>';
+      w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Share A Smile Operations & Impact Report</title><style>body{font:13px Arial,sans-serif;color:#18324f;margin:32px}h1{color:#123B72}h2{color:#123B72;margin-top:24px}table{width:100%;border-collapse:collapse;margin:8px 0 18px}td,th{border:1px solid #dbe5f1;padding:7px;text-align:left}th{background:#edf4fc}.muted{color:#64748b}@media print{button{display:none}}</style></head><body><h1>SHARE A SMILE CHARITY CLUB</h1><p>Laikipia University Chapter · Operations & Community Impact Report</p><p class="muted">Generated '+new Date(s.generatedAt).toLocaleString('en-KE',{timeZone:'Africa/Nairobi'})+'</p><h2>Executive activity history</h2><table><tr><th>Office</th><th>Activity</th><th>Details</th><th>Date</th></tr>'+rows(s.audit,x=>'<tr><td>'+esc(x.office)+'</td><td>'+esc(x.activity)+'</td><td>'+esc(x.details||'')+'</td><td>'+esc(x.occurred_at||'')+'</td></tr>')+'</table><h2>Upcoming activities</h2><table><tr><th>Activity</th><th>Category</th><th>Location</th><th>Start</th></tr>'+rows(s.events,x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.category||'')+'</td><td>'+esc(x.location||'')+'</td><td>'+esc(x.starts_at||'')+'</td></tr>')+'</table><h2>Volunteer enquiries</h2><table><tr><th>Name</th><th>Email</th><th>Interest area</th><th>Status</th></tr>'+rows(s.volunteers,x=>'<tr><td>'+esc(x.contact_name)+'</td><td>'+esc(x.email)+'</td><td>'+esc(x.interest_area||'')+'</td><td>'+esc(x.status)+'</td></tr>')+'</table><h2>Project & impact records</h2><p>Projects recorded: '+s.projects.length+' · Published impact items: '+s.gallery.filter(x=>x.published&&x.consent_confirmed).length+' · Attendance entries: '+s.attendance.length+' · Volunteer hours: '+s.attendance.reduce((n,x)=>n+(Number(x.volunteer_hours)||0),0).toFixed(1)+'</p><button onclick="window.print()">Print / Save PDF</button></body></html>');
+      w.document.close();w.focus();
+    }
+    window.loadChairOperationsImpactHub=loadChairOperationsImpactHub;
+    window.printChairOperationsImpactReport=printChairOperationsImpactReport;
+    const _applyRoleBasedPortalVisibility=applyRoleBasedPortalVisibility;
+    applyRoleBasedPortalVisibility=function(){_applyRoleBasedPortalVisibility();const hub=document.getElementById('chair-operations-impact-hub');if(hub)hub.classList.toggle('hidden',!activeExecutiveSession?.isChairperson);};
+
 </script>
 
 </body>
