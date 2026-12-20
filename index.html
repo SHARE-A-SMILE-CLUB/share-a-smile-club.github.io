@@ -2663,7 +2663,7 @@
               <table class="portal-table">
                 <thead>
                   <tr>
-                    <th>Registration No.</th><th>Applicant / Email</th><th>Phone</th><th>Student ID</th><th>Chairperson Decision</th><th>Payment / Treasurer</th>
+                    <th>Registration No.</th><th>Applicant / Email</th><th>Phone</th><th>Student ID</th><th>Chairperson Approval &amp; Payment Reference</th>
                   </tr>
                 </thead>
                 <tbody id="portal-members-tbody"></tbody>
@@ -2825,13 +2825,13 @@ function doPost(e) {
             <h4 style="font-size:.95rem;color:var(--forest);margin:0 0 10px;">Approval progress</h4>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;font-size:.82rem;">
               <div><strong>Chairperson review</strong><br><span id="member-dash-chair-stage">Awaiting review</span></div>
-              <div><strong>Treasurer payment confirmation</strong><br><span id="member-dash-treasurer-stage">Awaiting confirmation</span></div>
+              <div><strong>Payment reference review</strong><br><span id="member-dash-treasurer-stage">Awaiting Chairperson review</span></div>
               <div><strong>Final membership verification</strong><br><span id="member-dash-final-stage">Not yet verified</span></div>
             </div>
-            <p style="font-size:.74rem;color:var(--muted);margin:10px 0 0;">Your status updates when the club officers complete their reviews.</p>
+            <p style="font-size:.74rem;color:var(--muted);margin:10px 0 0;">The Chairperson reviews the submitted payment reference and makes the final membership decision.</p>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
-            <button type="button" id="member-download-card" class="btn btn-forest" disabled title="Available after both approvals are complete">Download / Print Membership Card</button>
+            <button type="button" id="member-download-card" class="btn btn-forest" disabled title="Available after Chairperson approval">Download / Print Membership Card</button>
           </div>
         </div>
         <p id="member-auth-message" role="status" aria-live="polite" style="font-size:.84rem;font-weight:700;margin-top:14px;"></p>
@@ -3433,7 +3433,7 @@ function doPost(e) {
         }));
         if (!publicPaidSearchRows.length) {
           document.getElementById('prompt-notfound-msg').innerHTML =
-            `No paid and approved member matching <strong>"${escapeHtml(rawQuery)}"</strong> was found. Only members with both Chairperson approval and Treasurer payment confirmation appear as verified.`;
+            `No paid and approved member matching <strong>"${escapeHtml(rawQuery)}"</strong> was found. Only Chairperson-approved members appear as verified.`;
         }
         showVerificationModal(publicPaidSearchRows);
       } catch (error) {
@@ -3664,7 +3664,7 @@ function doPost(e) {
       document.getElementById('member-dashboard').classList.add('hidden');
     }
     function printMyMemberCard(m){
-      if(!m||String(m.payment_status||'').toLowerCase()!=='approved'||m.chair_approved!==true||m.treasurer_approved!==true){memberMessage('Your membership card becomes available after Chairperson and Treasurer approval.',true);return;}
+      if(!m||String(m.payment_status||'').toLowerCase()!=='approved'||m.chair_approved!==true){memberMessage('Your membership card becomes available after Chairperson approval.',true);return;}
       const esc=value=>String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
       const reg=m.registration_no||'Share A Smile Member';
       const issued=m.created_at?new Date(m.created_at).toLocaleDateString('en-KE',{month:'short',year:'numeric',timeZone:'Africa/Nairobi'}):'';
@@ -3781,7 +3781,7 @@ function doPost(e) {
         const historyItems=[
           ['Registration submitted','Received on '+dateLabel],
           ['Chairperson review',m.payment_status==='rejected'?'Application rejected':m.chair_approved===true?'Approved by the Chairperson':'Awaiting Chairperson review'],
-          ['Treasurer payment confirmation',m.payment_status==='rejected'?'Not applicable':m.treasurer_approved===true?'Payment confirmed by the Treasurer':'Awaiting Treasurer confirmation']
+          ['Payment reference review',m.payment_status==='rejected'?'Not applicable':m.chair_approved===true?'Reviewed by the Chairperson':'Awaiting Chairperson review']
         ];
         historyItems.forEach(([label,detail])=>{const li=document.createElement('li');const strong=document.createElement('strong');strong.textContent=label+' — ';li.append(strong,document.createTextNode(detail));history.appendChild(li);});
       }
@@ -3789,19 +3789,19 @@ function doPost(e) {
       loadMemberAnnouncements();
       const status=(m.payment_status||'pending').toLowerCase();
       const chairApproved=m.chair_approved===true;
-      const treasurerApproved=m.treasurer_approved===true;
-      const memberStatus=status==='rejected'?'Rejected':status==='approved'&&chairApproved&&treasurerApproved?'Approved':chairApproved?'Chairperson approved · awaiting Treasurer confirmation':'Pending approval';
+      // The Treasurer approval flag is legacy-only and is not part of the membership decision.
+      const memberStatus=status==='rejected'?'Rejected':status==='approved'&&chairApproved?'Approved':chairApproved?'Approved by Chairperson':'Pending approval';
       document.getElementById('member-dash-status').textContent=memberStatus;
       document.getElementById('member-dash-chair-stage').textContent=status==='rejected'?'Application rejected':chairApproved?'Approved':'Awaiting Chairperson review';
-      document.getElementById('member-dash-treasurer-stage').textContent=status==='rejected'?'Not applicable':treasurerApproved?'Payment confirmed':'Awaiting Treasurer confirmation';
-      const fullyVerified=status==='approved'&&chairApproved&&treasurerApproved;
-      document.getElementById('member-dash-final-stage').textContent=status==='rejected'?'Not verified':fullyVerified?'Fully verified':'Pending both approvals';
+      document.getElementById('member-dash-treasurer-stage').textContent=status==='rejected'?'Not applicable':chairApproved?'Reviewed by Chairperson':'Awaiting Chairperson review';
+      const fullyVerified=status==='approved'&&chairApproved;
+      document.getElementById('member-dash-final-stage').textContent=status==='rejected'?'Not verified':fullyVerified?'Fully verified':'Awaiting Chairperson approval';
       const cardButton=document.getElementById('member-download-card');
       cardButton.disabled=!fullyVerified;
-      cardButton.title=fullyVerified?'Print or save your official club membership card':'Available after both approvals and payment confirmation';
+      cardButton.title=fullyVerified?'Print or save your official club membership card':'Available after Chairperson approval';
       cardButton.onclick=()=>printMyMemberCard(m);
       document.getElementById('member-dash-date').textContent=m.created_at?new Date(m.created_at).toLocaleDateString():'—';
-      memberMessage(status==='rejected'?'Your registration was rejected. Please contact the club office.':status==='approved'&&chairApproved&&treasurerApproved?'Your membership is fully approved. Welcome to your member account.':chairApproved?'Your application has been approved by the Chairperson. It is now awaiting Treasurer payment confirmation before your membership can be fully verified.':'Your registration is received and awaiting approval.');
+      memberMessage(status==='rejected'?'Your registration was rejected. Please contact the club office.':status==='approved'&&chairApproved?'Your membership is fully approved. Welcome to your member account.':chairApproved?'Your application and payment reference have been approved by the Chairperson. Your membership is now verified.':'Your registration is received and awaiting approval.');
     }
     document.getElementById('member-signup-form')?.addEventListener('submit',async function(e){
       e.preventDefault();const btn=this.querySelector('button[type="submit"]');btn.disabled=true;memberMessage('Creating your secure account…');
@@ -3949,9 +3949,8 @@ function doPost(e) {
 
     function applyRoleBasedPortalVisibility() {
       const isChair = Boolean(activeExecutiveSession && activeExecutiveSession.isChairperson);
-      const isTreasurer = activeExecutiveSession?.position === 'Treasurer';
       const approvalQueue = document.getElementById('chair-pending-summary');
-      if (approvalQueue) approvalQueue.classList.toggle('hidden', !(isChair || isTreasurer));
+      if (approvalQueue) approvalQueue.classList.toggle('hidden', !isChair);
       const brandTabBtn = document.getElementById('chairperson-branding-tab-btn');
       if (brandTabBtn) brandTabBtn.classList.toggle('hidden', !isChair);
       const passportTabBtn = document.getElementById('chairperson-passports-tab-btn');
@@ -4047,10 +4046,8 @@ function doPost(e) {
         const norm=x=>String(x||'').toLowerCase();
         const rejected=members.filter(m=>norm(m.payment_status)==='rejected');
         const chairApproved=members.filter(m=>m.chair_approved===true&&norm(m.payment_status)!=='rejected');
-        const treasurerApproved=members.filter(m=>m.treasurer_approved===true&&norm(m.payment_status)!=='rejected');
-        const approved=members.filter(m=>norm(m.payment_status)==='approved'&&m.chair_approved===true&&m.treasurer_approved===true);
+        const approved=members.filter(m=>norm(m.payment_status)==='approved'&&m.chair_approved===true);
         const awaitingChair=members.filter(m=>!m.chair_approved&&norm(m.payment_status)!=='rejected');
-        const chairAwaitingTreasurer=members.filter(m=>m.chair_approved&&!m.treasurer_approved&&norm(m.payment_status)!=='rejected');
         const pending=members.filter(m=>!approved.includes(m)&&!rejected.includes(m));
         const income=ledger.filter(x=>norm(x.entry_type)==='income').reduce((s,x)=>s+Number(x.amount||0),0);
         const expenses=ledger.filter(x=>norm(x.entry_type)==='expense').reduce((s,x)=>s+Number(x.amount||0),0);
@@ -4062,8 +4059,7 @@ function doPost(e) {
         const cards=[
           ['Total registrations',members.length,'All submitted applications'],
           ['Chairperson approved',chairApproved.length,'Chairperson review recorded'],
-          ['Treasurer confirmed',treasurerApproved.length,'Treasurer confirmation recorded'],
-          ['Fully verified members',approved.length,'Both approvals and payment status confirmed'],
+          ['Fully verified members',approved.length,'Approved by the Chairperson'],
           ['Pending applications',pending.length,'Not yet fully verified'],
           ['Rejected applications',rejected.length,'Not included in verified totals'],
           ['Project proposals to review',projects.length,'Awaiting Chairperson review'],
@@ -4075,7 +4071,7 @@ function doPost(e) {
         ];
         if(kpis)kpis.innerHTML=cards.map(([label,value,desc])=>'<article style="background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:12px;"><div style="font-size:.68rem;color:var(--muted);font-weight:800;text-transform:uppercase;">'+escapeHtml(label)+'</div><div style="font-size:1.18rem;font-weight:900;color:var(--forest);margin:4px 0;">'+escapeHtml(String(value))+'</div><div style="font-size:.68rem;color:var(--muted);">'+escapeHtml(desc)+'</div></article>').join('');
         const stageNode=document.getElementById('chair-membership-stage-cards');
-        const stages=[['Chairperson approved',chairApproved.length],['Awaiting Treasurer',chairAwaitingTreasurer.length],['Awaiting Chairperson',awaitingChair.length],['Treasurer confirmed',treasurerApproved.length],['Fully verified',approved.length],['Rejected',rejected.length]];
+        const stages=[['Approved by Chairperson',approved.length],['Awaiting Chairperson',awaitingChair.length],['Rejected',rejected.length]];
         if(stageNode)stageNode.innerHTML=stages.map(x=>'<article style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;background:#fff;"><div style="font-size:.65rem;color:#64748b;font-weight:800;text-transform:uppercase;">'+escapeHtml(x[0])+'</div><div style="font-size:1.35rem;font-weight:900;color:#123B72;margin-top:3px;">'+x[1]+'</div></article>').join('');
         const chart=document.getElementById('chair-membership-monthly-chart');
         if(chart){
@@ -4086,7 +4082,7 @@ function doPost(e) {
         }
         const attention=document.getElementById('chair-membership-attention');
         if(attention){
-          const q=[...chairAwaitingTreasurer.map(m=>({m,t:'Chair approved · Treasurer pending'})),...awaitingChair.map(m=>({m,t:'Awaiting Chairperson review'})),...rejected.map(m=>({m,t:'Rejected'}))].sort((x,y)=>new Date(y.m.created_at)-new Date(x.m.created_at)).slice(0,8);
+          const q=[...awaitingChair.map(m=>({m,t:'Awaiting Chairperson review'})),...rejected.map(m=>({m,t:'Rejected'}))].sort((x,y)=>new Date(y.m.created_at)-new Date(x.m.created_at)).slice(0,8);
           attention.innerHTML=q.length?q.map(x=>'<div style="padding:7px 0;border-top:1px solid #e2e8f0;"><strong style="color:#123B72;">'+escapeHtml(x.m.full_name||'Applicant')+'</strong><div style="font-size:.66rem;color:#64748b;">'+escapeHtml(x.m.registration_no||'Registration pending')+' · '+escapeHtml(x.t)+'</div></div>').join(''):'<p>No applications currently need attention.</p>';
         }
         if(reportsNode)reportsNode.innerHTML=reports.length?reports.slice(0,8).map(r=>'<article style="padding:8px 0;border-top:1px solid var(--border);"><strong style="color:var(--forest);">'+escapeHtml(r.office)+'</strong><div style="font-size:.7rem;color:var(--muted);">Week of '+escapeHtml(r.week_start)+' · '+escapeHtml(new Date(r.created_at).toLocaleDateString('en-KE'))+'</div><p style="margin:5px 0 0;white-space:pre-wrap;">'+escapeHtml(String(r.report||'').slice(0,260))+(String(r.report||'').length>260?'…':'')+'</p></article>').join(''):'<p>No executive reports have been submitted yet.</p>';
@@ -4127,7 +4123,7 @@ function doPost(e) {
       const activity=document.getElementById('chair-attendance-activity');
       const member=document.getElementById('chair-attendance-member');
       if(activity)activity.innerHTML='<option value="">Choose activity</option>'+activities.map(a=>'<option value="'+a.id+'">'+escapeHtml(a.title)+' — '+escapeHtml(new Date(a.starts_at).toLocaleDateString('en-KE'))+'</option>').join('');
-      const approved=members.filter(m=>String(m.payment_status||'').toLowerCase()==='approved'&&m.chair_approved===true&&m.treasurer_approved===true);
+      const approved=members.filter(m=>String(m.payment_status||'').toLowerCase()==='approved'&&m.chair_approved===true);
       if(member)member.innerHTML='<option value="">Choose member</option>'+approved.map(m=>'<option value="'+m.id+'">'+escapeHtml(m.full_name)+' ('+escapeHtml(m.registration_no||('ID '+m.id))+')</option>').join('');
       const summary=document.getElementById('chair-attendance-summary');
       if(summary){
@@ -4171,7 +4167,7 @@ function doPost(e) {
       const node=document.getElementById('chair-member-directory');if(!node)return;
       if(!rows.length){node.innerHTML='<p>No member records are available.</p>';return;}
       node.innerHTML='<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;min-width:650px;"><thead><tr style="text-align:left;border-bottom:1px solid var(--border);"><th style="padding:7px;">Member</th><th style="padding:7px;">Registration</th><th style="padding:7px;">Status</th><th style="padding:7px;">Registered</th><th style="padding:7px;">Digital ID</th></tr></thead><tbody>'+rows.slice(0,300).map(m=>{
-        const approved=String(m.payment_status||'').toLowerCase()==='approved'&&m.chair_approved===true&&m.treasurer_approved===true;
+        const approved=String(m.payment_status||'').toLowerCase()==='approved'&&m.chair_approved===true;
         return '<tr style="border-bottom:1px solid var(--border);"><td style="padding:8px 7px;"><strong>'+escapeHtml(m.full_name)+'</strong><div style="font-size:.68rem;color:var(--muted);">'+escapeHtml(m.email||'')+'</div></td><td style="padding:8px 7px;">'+escapeHtml(m.registration_no||'Pending number')+'</td><td style="padding:8px 7px;">'+escapeHtml(m.payment_status||'Pending')+'</td><td style="padding:8px 7px;">'+escapeHtml(new Date(m.created_at).toLocaleDateString('en-KE'))+'</td><td style="padding:8px 7px;">'+(approved?'<button type="button" class="btn btn-outline-forest" style="padding:5px 8px;font-size:.7rem;" onclick="printChairMemberCard('+Number(m.id)+')">Print card</button>':'<span style="color:var(--muted);">After approval</span>')+'</td></tr>';
       }).join('')+'</tbody></table></div><p style="font-size:.68rem;color:var(--muted);margin:7px 0 0;">Showing up to 300 most recent records. Search filters the loaded records.</p>';
     }
@@ -4191,7 +4187,7 @@ function doPost(e) {
     function printChairMemberCard(id){
       if(!activeExecutiveSession?.isChairperson){showToast('Chairperson access is required.');return;}
       const m=chairCommandMembers.find(x=>Number(x.id)===Number(id));
-      if(!m||String(m.payment_status||'').toLowerCase()!=='approved'||m.chair_approved!==true||m.treasurer_approved!==true){showToast('Only fully approved and payment-confirmed members can receive a club ID card.');return;}
+      if(!m||String(m.payment_status||'').toLowerCase()!=='approved'||m.chair_approved!==true){showToast('Only Chairperson-approved members can receive a club ID card.');return;}
       const reg=m.registration_no||('SCC-MEMBER-'+m.id);
       const safe=s=>escapeHtml(String(s||''));
       const issued=m.created_at?new Date(m.created_at).toLocaleDateString('en-KE',{month:'short',year:'numeric',timeZone:'Africa/Nairobi'}):'';
@@ -4499,19 +4495,17 @@ function doPost(e) {
       if (!res.ok) throw new Error(rows.message || rows.details || rows.hint || 'Could not load registrations. Check the members SELECT policy.');
       supabaseRegistrationRows = Array.isArray(rows) ? rows : []; renderPortalMembersTable();
       const office=activeExecutiveSession?.position;
-      const pendingCount=supabaseRegistrationRows.filter(m=>String(m.payment_status||'').toLowerCase()==='pending'&&(office==='Treasurer'?!m.treasurer_approved:!m.chair_approved)).length;
+      const pendingCount=supabaseRegistrationRows.filter(m=>String(m.payment_status||'').toLowerCase()==='pending'&&!m.chair_approved).length;
       const countNode=document.getElementById('chair-pending-count');
-      if(countNode)countNode.textContent=office==='Treasurer'
-        ? pendingCount+' application(s) awaiting Treasurer payment confirmation.'
-        : pendingCount+' application(s) awaiting Chairperson review.';
+      if(countNode)countNode.textContent=pendingCount+' application(s) awaiting Chairperson review.';
     }
     function startChairRegistrationPolling(){
       if(chairRegistrationRefreshTimer)clearInterval(chairRegistrationRefreshTimer);
-      const canReview=activeExecutiveSession?.isChairperson||activeExecutiveSession?.position==='Treasurer';
-      if(canReview)chairRegistrationRefreshTimer=setInterval(()=>{if((activeExecutiveSession?.isChairperson||activeExecutiveSession?.position==='Treasurer')&&executiveAccessToken)loadSupabaseRegistrations().catch(()=>{});},30000);
+      const canReview=Boolean(activeExecutiveSession?.isChairperson);
+      if(canReview)chairRegistrationRefreshTimer=setInterval(()=>{if(activeExecutiveSession?.isChairperson&&executiveAccessToken)loadSupabaseRegistrations().catch(()=>{});},30000);
     }
     async function sendMembershipReceiptAutomatically(registrationNo) {
-      if (!executiveAccessToken || !activeExecutiveSession || !['Chairperson','Treasurer'].includes(activeExecutiveSession.position)) return;
+      if (!executiveAccessToken || !activeExecutiveSession?.isChairperson) return;
       try {
         const response = await fetch(`${SUPABASE_URL}/functions/v1/send-membership-receipt`, {
           method: 'POST',
@@ -4560,7 +4554,7 @@ function doPost(e) {
         showToast('Chairperson access is required to review membership applications.');
         return;
       }
-      if (!confirm(`Approve the membership application ${registrationNo}? Payment confirmation remains the Treasurer’s responsibility.`)) return;
+      if (!confirm(`Approve the membership application ${registrationNo}? Confirm that the submitted KSh 100 M-Pesa reference is valid. The Chairperson's approval will complete membership verification.`)) return;
       const button = Array.from(document.querySelectorAll('#portal-members-tbody button')).find(b => (b.getAttribute('onclick') || '').includes(registrationNo));
       if (button) { button.disabled = true; button.textContent = 'Saving…'; }
       try {
@@ -4577,7 +4571,8 @@ function doPost(e) {
         await loadSupabaseRegistrations();
         await sendMembershipApprovalAutomatically(registrationNo);
         await recordExecutiveActivity('Reviewed membership application',registrationNo);
-        showToast(`Chairperson approval saved for ${registrationNo}. The Treasurer must confirm payment before it is publicly verified.`);
+        await sendMembershipReceiptAutomatically(registrationNo);
+        showToast(`Membership approved and verified by the Chairperson: ${registrationNo}.`);
       } catch (error) {
         if (button) { button.disabled = false; button.textContent = 'Review & approve'; }
         showToast(`Approval failed: ${error.message || 'Please try again.'}`);
@@ -4585,33 +4580,8 @@ function doPost(e) {
     }
     window.chairpersonApproveRegistration = chairpersonApproveRegistration;
 
-    async function treasurerApproveRegistration(registrationNo) {
-      if (activeExecutiveSession?.position!=='Treasurer' || !executiveAccessToken) {
-        showToast('Treasurer access is required to confirm membership payments.');
-        return;
-      }
-      if (!confirm(`Confirm that the KSh 100 M-Pesa payment for ${registrationNo} has been received and reconciled?`)) return;
-      const button = Array.from(document.querySelectorAll('#portal-members-tbody button')).find(b => (b.getAttribute('onclick') || '').includes(registrationNo));
-      if (button) { button.disabled = true; button.textContent = 'Confirming…'; }
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/treasurer_approve_registration`, {
-          method: 'POST',
-          headers: {'Content-Type':'application/json', apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${executiveAccessToken}`},
-          body: JSON.stringify({p_registration_no:registrationNo})
-        });
-        const result = await res.json().catch(()=>({}));
-        if (!res.ok) {
-          const detail = result.message || result.details || result.hint || result.error || `HTTP ${res.status}`;
-          throw new Error(detail);
-        }
-        await loadSupabaseRegistrations();
-        await sendMembershipReceiptAutomatically(registrationNo);
-        await recordExecutiveActivity('Confirmed membership payment',registrationNo);
-        showToast(`Treasurer payment confirmation saved for ${registrationNo}. Public verification activates after Chairperson approval too.`);
-      } catch (error) {
-        if (button) { button.disabled = false; button.textContent = 'Confirm payment'; }
-        showToast(`Payment confirmation failed: ${error.message || 'Please try again.'}`);
-      }
+    async function treasurerApproveRegistration(){
+      showToast('A separate Treasurer approval is no longer required. The Chairperson is the sole membership approver.');
     }
     window.treasurerApproveRegistration = treasurerApproveRegistration;
     async function completeExecutivePortalLogin(auth, officer) {
@@ -5510,7 +5480,7 @@ function doPost(e) {
             <section style="border:1.5px solid var(--gold-border);border-radius:12px;padding:13px;margin:0 0 16px;background:#fffdf8;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><div><h4 style="color:var(--forest);font-weight:900;">Membership Payment Receipts</h4><p id="membership-receipt-count" style="font-size:.78rem;color:var(--muted);">Loading issued receipts…</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" id="generate-membership-receipts-btn" class="btn btn-forest" style="padding:8px 11px;font-size:.78rem;" onclick="generateMembershipReceipts()">Generate Receipts</button><button type="button" class="btn btn-outline-forest" style="padding:8px 11px;font-size:.78rem;" onclick="downloadFinanceReport('receipts')">Download Receipt Register (CSV)</button></div></div>
               <div style="overflow-x:auto;margin-top:10px;"><table class="portal-table" style="min-width:700px;width:100%;"><thead><tr><th>Receipt No.</th><th>Member</th><th>Registration</th><th>M-Pesa Code</th><th>Amount</th><th>Action</th></tr></thead><tbody id="membership-receipt-rows"><tr><td colspan="6">Loading receipts…</td></tr></tbody></table></div>
-              <p style="font-size:.72rem;color:var(--muted);margin-top:8px;">Receipts are generated only after both Chairperson and Treasurer approval. Duplicate member records are consolidated to one receipt per member.</p>
+              <p style="font-size:.72rem;color:var(--muted);margin-top:8px;">Receipts are generated automatically after the Chairperson approves the application and its M-Pesa reference. Duplicate member records are consolidated to one receipt per member.</p>
             </section>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">
               <div style="border:1px solid var(--gold-border);border-radius:12px;padding:13px;">
@@ -5916,7 +5886,7 @@ function doPost(e) {
       const r=membershipReceiptRows.find(x=>x.id===id);if(!r){showToast('Receipt not found. Refresh the finance records.');return;}
       const win=window.open('','_blank','width=760,height=650');if(!win){showToast('Allow pop-ups to print this receipt.');return;}
       const esc=v=>escapeHtml(v??'');
-      win.document.write('<!doctype html><html><head><title>'+esc(r.receipt_number)+'</title><style>body{font-family:Arial,sans-serif;padding:32px;color:#173c30}.receipt{max-width:650px;margin:auto;border:2px solid #174b43;padding:28px;border-radius:12px}.top{text-align:center;border-bottom:2px solid #d97706;padding-bottom:16px}.top h1{margin:0;font-size:22px}.muted{color:#59665f}.row{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #ddd;padding:10px 0}.amount{font-size:24px;font-weight:bold;color:#174b43}.foot{text-align:center;margin-top:24px;font-size:12px;color:#59665f}@media print{button{display:none}}</style></head><body><div class="receipt"><div class="top"><h1>SHARE A SMILE CHARITY CLUB</h1><div class="muted">Laikipia University • Official Membership Payment Receipt</div></div><h2>PAYMENT RECEIPT</h2><div class="row"><b>Receipt No.</b><span>'+esc(r.receipt_number)+'</span></div><div class="row"><b>Receipt Date</b><span>'+esc(new Date(r.issued_at).toLocaleDateString('en-KE',{timeZone:'Africa/Nairobi'}))+'</span></div><div class="row"><b>Member</b><span>'+esc(r.full_name)+'</span></div><div class="row"><b>Registration No.</b><span>'+esc(r.registration_no)+'</span></div><div class="row"><b>Student ID</b><span>'+esc(r.student_id)+'</span></div><div class="row"><b>M-Pesa Transaction Code</b><span>'+esc(r.mpesa_code)+'</span></div><div class="row"><b>Amount Received</b><span class="amount">'+esc(r.currency)+' '+Number(r.amount).toLocaleString('en-KE',{minimumFractionDigits:2})+'</span></div><div class="row"><b>Payment For</b><span>2026 Membership Registration</span></div><div class="foot">System-issued after Chairperson and Treasurer approval. Keep this receipt for your records.<br>Thank you for supporting compassion, service and community.</div><p style="text-align:center"><button onclick="window.print()">Print receipt</button></p></div></body></html>');win.document.close();win.focus();
+      win.document.write('<!doctype html><html><head><title>'+esc(r.receipt_number)+'</title><style>body{font-family:Arial,sans-serif;padding:32px;color:#173c30}.receipt{max-width:650px;margin:auto;border:2px solid #174b43;padding:28px;border-radius:12px}.top{text-align:center;border-bottom:2px solid #d97706;padding-bottom:16px}.top h1{margin:0;font-size:22px}.muted{color:#59665f}.row{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #ddd;padding:10px 0}.amount{font-size:24px;font-weight:bold;color:#174b43}.foot{text-align:center;margin-top:24px;font-size:12px;color:#59665f}@media print{button{display:none}}</style></head><body><div class="receipt"><div class="top"><h1>SHARE A SMILE CHARITY CLUB</h1><div class="muted">Laikipia University • Official Membership Payment Receipt</div></div><h2>PAYMENT RECEIPT</h2><div class="row"><b>Receipt No.</b><span>'+esc(r.receipt_number)+'</span></div><div class="row"><b>Receipt Date</b><span>'+esc(new Date(r.issued_at).toLocaleDateString('en-KE',{timeZone:'Africa/Nairobi'}))+'</span></div><div class="row"><b>Member</b><span>'+esc(r.full_name)+'</span></div><div class="row"><b>Registration No.</b><span>'+esc(r.registration_no)+'</span></div><div class="row"><b>Student ID</b><span>'+esc(r.student_id)+'</span></div><div class="row"><b>M-Pesa Transaction Code</b><span>'+esc(r.mpesa_code)+'</span></div><div class="row"><b>Amount Received</b><span class="amount">'+esc(r.currency)+' '+Number(r.amount).toLocaleString('en-KE',{minimumFractionDigits:2})+'</span></div><div class="row"><b>Payment For</b><span>2026 Membership Registration</span></div><div class="foot">System-issued after Chairperson approval. Keep this receipt for your records.<br>Thank you for supporting compassion, service and community.</div><p style="text-align:center"><button onclick="window.print()">Print receipt</button></p></div></body></html>');win.document.close();win.focus();
     }
     function financeCsvCell(value) { return '"'+String(value??'').replace(/"/g,'""')+'"'; }
     function downloadFinanceReport(kind) {
@@ -6209,8 +6179,7 @@ function doPost(e) {
       const tbody=document.getElementById('portal-members-tbody');if(!tbody)return;
       const q=(document.getElementById('portal-member-search')?.value||'').trim().toLowerCase();
       const isChair=Boolean(activeExecutiveSession?.isChairperson);
-      const isTreasurer=activeExecutiveSession?.position==='Treasurer';
-      const canReview=isChair||isTreasurer;
+      const canReview=isChair;
       const uniqueRows=new Map();
       supabaseRegistrationRows.forEach(m=>{
         const key=String(m.registration_no||'').trim().toUpperCase()||String(m.email||'').trim().toLowerCase()||[m.full_name,m.student_id].join('|').toLowerCase();
@@ -6218,23 +6187,21 @@ function doPost(e) {
       });
       const rows=Array.from(uniqueRows.values()).filter(m=>{
         const status=String(m.payment_status||'pending').toLowerCase();
-        const paid=status==='approved'&&m.chair_approved===true&&m.treasurer_approved===true;
+        const paid=status==='approved'&&m.chair_approved===true;
         if(!canReview&&!paid)return false;
-        if(isTreasurer&&status==='rejected')return false;
+        
         return !q||[m.registration_no,m.full_name,m.student_id,m.email,m.phone,m.mpesa_code,m.payment_status].some(v=>String(v||'').toLowerCase().includes(q));
       });
       tbody.innerHTML=rows.map(m=>{
         const status=String(m.payment_status||'pending').toLowerCase();
-        const paid=status==='approved'&&m.chair_approved===true&&m.treasurer_approved===true;
+        const paid=status==='approved'&&m.chair_approved===true;
         const chairDecision=paid?'<span class="badge badge-forest">Approved</span>':
           status==='rejected'?'<span class="badge badge-gold">Rejected</span>':
           m.chair_approved===true?'<span class="badge badge-forest">Approved</span>':
           isChair?`<button type="button" onclick="chairpersonApproveRegistration('${escapeHtml(m.registration_no)}')" class="btn btn-forest" style="padding:7px 10px;font-size:.76rem;">Review &amp; approve</button>`:'<span class="badge badge-gold">Awaiting Chairperson</span>';
-        const treasurerDecision=paid?'<span class="badge badge-forest">Confirmed</span>':
-          m.treasurer_approved===true?'<span class="badge badge-forest">Confirmed</span>':
-          isTreasurer&&status!=='rejected'?`<button type="button" onclick="treasurerApproveRegistration('${escapeHtml(m.registration_no)}')" class="btn btn-forest" style="padding:7px 10px;font-size:.76rem;">Confirm payment</button>`:'<span class="badge badge-gold">Awaiting Treasurer</span>';
-        return `<tr><td style="font-family:monospace;font-weight:800;color:var(--forest);">${escapeHtml(m.registration_no||'')}</td><td style="font-weight:700;">${escapeHtml(m.full_name||'')}<br><small>${escapeHtml(m.email||'')}</small></td><td>${escapeHtml(m.phone||'')}</td><td>${escapeHtml(m.student_id||'—')}</td><td>${chairDecision}</td><td>${treasurerDecision}<br><small>M-Pesa: ${escapeHtml(m.mpesa_code||'—')}</small></td></tr>`;
-      }).join('')||'<tr><td colspan="6">No membership applications are available for this office.</td></tr>';
+        const paymentReference='<small>M-Pesa reference: '+escapeHtml(m.mpesa_code||'Not supplied')+'</small>';
+        return `<tr><td style="font-family:monospace;font-weight:800;color:var(--forest);">${escapeHtml(m.registration_no||'')}</td><td style="font-weight:700;">${escapeHtml(m.full_name||'')}<br><small>${escapeHtml(m.email||'')}</small></td><td>${escapeHtml(m.phone||'')}</td><td>${escapeHtml(m.student_id||'—')}</td><td>${chairDecision}<br>${paymentReference}</td></tr>`;
+      }).join('')||'<tr><td colspan="5">No membership applications are available for this office.</td></tr>';
     }
 
     function togglePortalAddMemberForm(forceState) {
@@ -6280,7 +6247,7 @@ function doPost(e) {
       });
       const paidMembers = Array.from(unique.values())
         .filter(m => String(m.payment_status || '').toLowerCase() === 'approved' &&
-          m.chair_approved === true && m.treasurer_approved === true)
+          m.chair_approved === true)
         .sort((a, b) => String(a.registration_no || '').localeCompare(String(b.registration_no || '')));
 
       if (!paidMembers.length) {
