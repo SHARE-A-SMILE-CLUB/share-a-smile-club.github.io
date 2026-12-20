@@ -2407,6 +2407,15 @@
               <div id="chair-archive-status" role="status" style="font-size:.74rem;color:#64748b;margin:8px 0;">Open this section and refresh to load the latest archived records.</div>
               <div id="chair-archive-list" style="display:grid;gap:10px;"></div>
             </details>
+            <section id="chair-annual-impact-report" style="margin-top:12px;padding:13px;border:1px solid #dbe5f1;border-radius:12px;background:#fff;">
+              <h4 style="font-size:.88rem;color:#123B72;margin:0 0 5px;">Annual Community Impact Report</h4>
+              <p style="font-size:.73rem;color:#64748b;margin:0 0 10px;">Generate a year-specific report from recorded membership, activities, attendance, volunteer hours, projects and consent-confirmed impact stories. Financial figures and private member contact details are excluded.</p>
+              <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;">
+                <div><label class="field-label" for="chair-annual-report-year">Report year</label><input id="chair-annual-report-year" class="field-input" type="number" min="2020" max="2100" style="width:130px;" value="2026"></div>
+                <button type="button" class="btn btn-forest" style="padding:9px 12px;font-size:.76rem;" onclick="generateAnnualImpactReport()">Generate annual report · PDF</button>
+              </div>
+              <div id="chair-annual-report-status" role="status" style="font-size:.73rem;color:#64748b;margin-top:8px;">Choose a year and generate the club's annual impact report.</div>
+            </section>
             <div style="margin-top:12px;padding:11px;border-radius:10px;background:#f4f7fb;border:1px solid #dbe5f1;"><strong style="font-size:.8rem;color:#123B72;">Automated email notifications</strong><p id="chair-ops-email-readiness" style="font-size:.75rem;color:#52647a;margin-top:3px;">Email notifications are not marked as active until the verified sender and secure delivery configuration are confirmed. No SMS service is used by this dashboard.</p></div>
           </section>
 
@@ -2584,6 +2593,22 @@
                 <button type="button" class="btn btn-outline-forest" onclick="generateBlankGraduationCertificate()">Print blank master template</button>
               </div>
               <p style="font-size:.7rem;color:#64748b;margin-top:12px;">Official club-issued Certificate of Membership and Appreciation. This is not a Laikipia University academic award or degree certificate. Confirm the member's graduation status before issuing and obtain all three authorized signatures.</p>
+            </section>
+            <section style="background:#fff;border:1px solid #dbe5f1;border-radius:16px;padding:18px;margin-bottom:14px;">
+              <span class="badge badge-forest">Chairperson only</span>
+              <h3 style="font-size:1.08rem;color:#123B72;margin:7px 0 5px;">Volunteer Service Recognition Certificates</h3>
+              <p style="font-size:.78rem;color:#64748b;margin-bottom:12px;">Generate a certificate from recorded attendance and volunteer hours. Only verified participation records are counted; no hours are invented or manually assumed.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;">
+                <div style="flex:1;min-width:220px;"><label class="field-label" for="sas-volunteer-certificate-member">Approved club member</label><select id="sas-volunteer-certificate-member" class="field-select"><option value="">Load the approved member register</option></select></div>
+                <div><label class="field-label" for="sas-volunteer-from">From</label><input id="sas-volunteer-from" class="field-input" type="date"></div>
+                <div><label class="field-label" for="sas-volunteer-to">To</label><input id="sas-volunteer-to" class="field-input" type="date"></div>
+                <div><label class="field-label" for="sas-volunteer-issue-date">Issue date</label><input id="sas-volunteer-issue-date" class="field-input" type="date"></div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+                <button type="button" class="btn btn-outline-forest" style="padding:8px 11px;" onclick="loadVolunteerCertificateMembers()">Refresh member list</button>
+                <button type="button" class="btn btn-forest" style="padding:8px 11px;" onclick="generateVolunteerServiceCertificate()">Generate volunteer certificate · Print / PDF</button>
+              </div>
+              <p id="sas-volunteer-certificate-status" role="status" style="font-size:.75rem;color:#64748b;margin-top:10px;">Load the approved member list, select a member and choose the service period.</p>
             </section>
           </div>
 
@@ -3805,10 +3830,59 @@ function doPost(e) {
     const year=byId('sas-certificate-graduation-year').value||'________';
     openCertificatePrint(certificatePage({},year,byId('sas-certificate-issue-date').value,true));
   }
+  let volunteerCertificateMembers=[];
+  async function loadVolunteerCertificateMembers(){
+    const status=byId('sas-volunteer-certificate-status'),select=byId('sas-volunteer-certificate-member');
+    if(!activeExecutiveSession?.isChairperson||!executiveAccessToken){if(status)status.textContent='Chairperson sign-in is required.';return;}
+    status.textContent='Loading approved members…';select.innerHTML='<option value="">Loading…</option>';
+    try{
+      const response=await fetch(SUPABASE_URL+'/rest/v1/members?select=id,registration_no,full_name,student_id&chair_approved=eq.true&order=full_name.asc&limit=2000',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
+      const rows=await response.json().catch(()=>[]);
+      if(!response.ok)throw new Error(rows.message||rows.details||'Could not load approved members.');
+      volunteerCertificateMembers=Array.isArray(rows)?rows:[];
+      select.innerHTML='<option value="">Choose a member</option>'+volunteerCertificateMembers.map((m,i)=>'<option value="'+i+'">'+esc(m.full_name||'Member')+' · '+esc(m.registration_no||m.student_id||'')+'</option>').join('');
+      const today=new Date().toISOString().slice(0,10);
+      if(!byId('sas-volunteer-issue-date').value)byId('sas-volunteer-issue-date').value=today;
+      if(!byId('sas-volunteer-from').value)byId('sas-volunteer-from').value=new Date().getFullYear()+'-01-01';
+      if(!byId('sas-volunteer-to').value)byId('sas-volunteer-to').value=today;
+      status.textContent=volunteerCertificateMembers.length+' approved member(s) loaded. Select the member and service period.';
+    }catch(error){select.innerHTML='<option value="">Member list unavailable</option>';status.textContent=error.message||'Could not load the member list.';}
+  }
+  async function generateVolunteerServiceCertificate(){
+    if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return showToast('Chairperson access is required.');
+    const member=volunteerCertificateMembers[Number(byId('sas-volunteer-certificate-member').value)];
+    if(!member)return showToast('Select an approved member.');
+    const from=byId('sas-volunteer-from').value,to=byId('sas-volunteer-to').value,issue=byId('sas-volunteer-issue-date').value;
+    if(!from||!to||from>to)return showToast('Choose a valid service date range.');
+    const status=byId('sas-volunteer-certificate-status');status.textContent='Checking recorded attendance and volunteer hours…';
+    try{
+      const url=SUPABASE_URL+'/rest/v1/club_activity_attendance?select=id,attendance_status,volunteer_hours,created_at,activity:executive_calendar_activities(title,starts_at)&member_id=eq.'+encodeURIComponent(member.id)+'&limit=2000';
+      const response=await fetch(url,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
+      const rows=await response.json().catch(()=>[]);
+      if(!response.ok)throw new Error(rows.message||rows.details||'Could not load the member attendance record.');
+      const records=(Array.isArray(rows)?rows:[]).filter(row=>{
+        if(String(row.attendance_status||'').toLowerCase()!=='present')return false;
+        const date=(row.activity?.starts_at||row.created_at||'').slice(0,10);
+        return date>=from&&date<=to;
+      });
+      const hours=records.reduce((sum,row)=>sum+(Number(row.volunteer_hours)||0),0);
+      if(!records.length||hours<=0){status.textContent='No verified attendance and volunteer hours were found for this member in the selected period. No certificate was generated.';return;}
+      const safe=value=>esc(String(value??''));
+      const year=to.slice(0,4),serial='SAS-VOL-'+year+'-'+String(member.registration_no||member.id).replace(/[^A-Za-z0-9]/g,'').slice(-18);
+      const range=new Date(from+'T00:00:00').toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'})+' – '+new Date(to+'T00:00:00').toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'});
+      const issueText=issue?new Date(issue+'T00:00:00').toLocaleDateString('en-KE',{day:'numeric',month:'long',year:'numeric'}):'';
+      const page='<article class="certificate"><div class="frame"><div class="topline">ONE SMILE • ONE HEART • ONE COMMUNITY</div><img class="logo" src="https://share-a-smile-club.github.io/logo%20scc.jpeg" alt="Club logo"><div class="org">SHARE A SMILE CHARITY CLUB</div><div class="chapter">LAIKIPIA UNIVERSITY CHAPTER</div><div class="rule"></div><div class="eyebrow">OFFICIAL VOLUNTEER RECOGNITION</div><h1>Certificate of<br><span>Volunteer Service</span></h1><p class="presented">This certificate is proudly presented to</p><div class="member">'+safe(member.full_name)+'</div><p class="bodycopy">in recognition of their verified service and contribution to Share A Smile Charity Club, Laikipia University Chapter, through compassion, community participation and volunteer service.</p><p class="closing">The member recorded <b>'+hours.toFixed(1)+' volunteer hours</b> across <b>'+records.length+' attended activity record(s)</b> during '+safe(range)+'.</p><div class="details"><span>Registration No.: <b>'+safe(member.registration_no||'—')+'</b></span><span>Certificate No.: <b>'+safe(serial)+'</b></span></div><div class="signatures"><div class="sig"><div class="line"></div><b>CHAIRPERSON</b><small>Share A Smile Charity Club</small><small>Name: ________________________</small><small>Date: _________________________</small></div><div class="sig"><div class="line"></div><b>CLUB PATRON</b><small>Share A Smile Charity Club</small><small>Name: ________________________</small><small>Date: _________________________</small></div></div><div class="foot"><span>Service period: '+safe(range)+'</span><span>Issued: '+safe(issueText)+'</span></div><div class="seal">OFFICIAL<br>CLUB RECORD</div></div></article>';
+      openCertificatePrint(page);
+      status.textContent='Certificate prepared from '+records.length+' verified attendance record(s) and '+hours.toFixed(1)+' volunteer hours.';
+      if(typeof recordExecutiveActivity==='function')recordExecutiveActivity('Generated volunteer service certificate',serial+' · '+hours.toFixed(1)+' hours.');
+    }catch(error){status.textContent='Certificate could not be generated: '+(error.message||'Please try again.');}
+  }
   byId('sas-certificate-member-select')?.addEventListener('change',fillSelectedMember);
   window.loadGraduationCertificateMembers=loadGraduationCertificateMembers;
   window.generateGraduationCertificates=generateGraduationCertificates;
   window.generateBlankGraduationCertificate=generateBlankGraduationCertificate;
+  window.loadVolunteerCertificateMembers=loadVolunteerCertificateMembers;
+  window.generateVolunteerServiceCertificate=generateVolunteerServiceCertificate;
   const oldSwitch=window.switchPortalTab;
   if(typeof oldSwitch==='function'){
     window.switchPortalTab=function(key){
@@ -3816,7 +3890,7 @@ function doPost(e) {
       if(key==='certificates'&&!executivePassportUploaded){showToast('Upload your compulsory passport photo before opening this office section.');oldSwitch('resources');return;}
       oldSwitch(key);
       byId('portal-pane-certificates')?.classList.toggle('hidden',key!=='certificates');
-      if(key==='certificates')loadGraduationCertificateMembers();
+      if(key==='certificates'){loadGraduationCertificateMembers();loadVolunteerCertificateMembers();}
     };
   }
   const oldApply=window.applyRoleBasedPortalVisibility;
@@ -7112,6 +7186,44 @@ function doPost(e) {
       }catch(error){status.textContent='The archive could not be fully loaded: '+(error.message||'Please try again.');}
     }
     window.loadChairDigitalArchives=loadChairDigitalArchives;
+    async function generateAnnualImpactReport(){
+      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return showToast('Chairperson access is required to generate the annual impact report.');
+      const year=Number(document.getElementById('chair-annual-report-year')?.value);
+      const status=document.getElementById('chair-annual-report-status');
+      if(!Number.isInteger(year)||year<2020||year>2100)return showToast('Enter a valid report year.');
+      const from=year+'-01-01',to=year+'-12-31';
+      const start=from+'T00:00:00+03:00',end=to+'T23:59:59.999+03:00';
+      status.textContent='Collecting the '+year+' impact records…';
+      const headers={apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken};
+      const get=async(path)=>{const response=await fetch(SUPABASE_URL+'/rest/v1/'+path,{headers});const data=await response.json().catch(()=>[]);if(!response.ok)throw new Error(data.message||data.details||'An annual report collection could not be loaded.');return Array.isArray(data)?data:[];};
+      try{
+        const [members,events,attendance,projects,gallery,reports,activity]=await Promise.all([
+          get('members?select=id&chair_approved=eq.true&created_at=gte.'+encodeURIComponent(start)+'&created_at=lte.'+encodeURIComponent(end)+'&limit=5000'),
+          get('executive_calendar_activities?select=id,title,category,location,starts_at&starts_at=gte.'+encodeURIComponent(start)+'&starts_at=lte.'+encodeURIComponent(end)+'&order=starts_at.asc&limit=2000'),
+          get('club_activity_attendance?select=id,member_id,activity_id,attendance_status,volunteer_hours,created_at,activity:executive_calendar_activities(title,location,starts_at)&limit=10000'),
+          get('club_projects?select=id,title,status,location,lead_office,updated_at&updated_at=gte.'+encodeURIComponent(start)+'&updated_at=lte.'+encodeURIComponent(end)+'&limit=2000'),
+          get('impact_gallery_items?select=id,title,description,activity_date,published,consent_confirmed&activity_date=gte.'+from+'&activity_date=lte.'+to+'&limit=2000'),
+          get('executive_reports?select=id,office,week_start,created_at&created_at=gte.'+encodeURIComponent(start)+'&created_at=lte.'+encodeURIComponent(end)+'&limit=2000'),
+          get('executive_activity_log?select=id,office,activity,occurred_at&occurred_at=gte.'+encodeURIComponent(start)+'&occurred_at=lte.'+encodeURIComponent(end)+'&limit=5000')
+        ]);
+        const withinYear=attendance.filter(row=>{const d=new Date(row.activity?.starts_at||row.created_at);return !Number.isNaN(d.getTime())&&d>=new Date(start)&&d<=new Date(end);});
+        const present=withinYear.filter(row=>String(row.attendance_status||'').toLowerCase()==='present');
+        const hours=present.reduce((sum,row)=>sum+(Number(row.volunteer_hours)||0),0);
+        const uniqueVolunteers=new Set(present.map(row=>row.member_id).filter(Boolean)).size;
+        const completed=projects.filter(p=>p.status==='completed').length;
+        const published=gallery.filter(g=>g.published===true&&g.consent_confirmed===true);
+        const esc=value=>escapeHtml(String(value??''));
+        const date=value=>value?new Date(value).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Nairobi'}):'—';
+        const table=(heads,rows,render)=>'<table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.map(row=>'<tr>'+render(row)+'</tr>').join(''):'<tr><td colspan="'+heads.length+'">No records were recorded for this year.</td></tr>')+'</tbody></table>';
+        const html='<!doctype html><html><head><meta charset="utf-8"><title>Share A Smile · '+year+' Annual Impact Report</title><style>*{box-sizing:border-box}body{font:12px/1.5 Arial,sans-serif;color:#18324f;margin:0;background:#fff}main{max-width:1050px;margin:auto;padding:28px}header{border-bottom:3px solid #D97706;padding-bottom:14px}h1{font-size:22px;color:#123B72;margin:0}h2{font-size:15px;color:#123B72;margin:24px 0 8px}.muted{color:#64748b}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}.metric{border:1px solid #dbe5f1;border-radius:8px;padding:10px}.metric b{display:block;font-size:20px;color:#123B72}table{width:100%;border-collapse:collapse;margin:8px 0 18px}td,th{border:1px solid #dbe5f1;padding:7px;text-align:left;vertical-align:top}th{background:#edf4fc;color:#123B72}footer{margin-top:26px;padding-top:10px;border-top:1px solid #dbe5f1;color:#64748b;font-size:10px}.actions{margin:18px 0}.actions button{padding:9px 14px;border:0;border-radius:7px;background:#123B72;color:white;font-weight:700}@media(max-width:650px){main{padding:12px}.grid{grid-template-columns:repeat(2,1fr)}table{font-size:10px}}@page{margin:14mm}@media print{.actions{display:none}main{padding:0}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><main><header><h1>SHARE A SMILE CHARITY CLUB</h1><strong>Laikipia University Chapter · '+year+' Annual Community Impact Report</strong><p class="muted">One Smile, One Heart, One Community · Generated '+esc(new Date().toLocaleString('en-KE',{timeZone:'Africa/Nairobi'}))+' EAT</p></header><div class="grid">'+[['Approved members registered',members.length],['Activities held',events.length],['Attendance records',present.length],['Unique volunteers',uniqueVolunteers],['Volunteer hours',hours.toFixed(1)],['Projects updated',projects.length],['Projects completed',completed],['Published impact stories',published.length]].map(x=>'<div class="metric"><b>'+esc(x[1])+'</b>'+esc(x[0])+'</div>').join('')+'</div><h2>Activities and outreach</h2>'+table(['Activity','Category','Location','Date'],events,x=>'<td>'+esc(x.title)+'</td><td>'+esc(x.category||'')+'</td><td>'+esc(x.location||'')+'</td><td>'+esc(date(x.starts_at))+'</td>')+'<h2>Project outcomes</h2>'+table(['Project','Lead office','Status','Location'],projects,x=>'<td>'+esc(x.title)+'</td><td>'+esc(x.lead_office||'')+'</td><td>'+esc(x.status||'')+'</td><td>'+esc(x.location||'')+'</td>')+'<h2>Community impact stories</h2>'+table(['Story','Date','Publication status'],published,x=>'<td>'+esc(x.title)+'</td><td>'+esc(date(x.activity_date))+'</td><td>Published with consent confirmed</td>')+'<h2>Governance and accountability</h2><p>Executive weekly reports filed: <strong>'+reports.length+'</strong> · Executive activity log entries: <strong>'+activity.length+'</strong>.</p><p>Volunteer hours and attendance are based on records entered by authorised club officers. Project and story totals reflect records available when this report was generated.</p><div class="actions"><button onclick="window.print()">Print / Save as PDF</button></div><footer>Share A Smile Charity Club · Laikipia University Chapter · Internal annual impact report · Financial data and private member contact details are intentionally excluded.</footer></main><script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print()},400)});<\/script></body></html>';
+        const win=window.open('','_blank','width=1100,height=850');
+        if(!win){status.textContent='Allow pop-ups for this website, then generate the report again.';return;}
+        win.document.open();win.document.write(html);win.document.close();
+        status.textContent=year+' annual report prepared: '+events.length+' activities, '+hours.toFixed(1)+' volunteer hours and '+projects.length+' projects.';
+        recordExecutiveActivity('Generated annual impact report',String(year)+' annual report; '+events.length+' activities; '+hours.toFixed(1)+' volunteer hours.');
+      }catch(error){status.textContent='Annual report could not be generated: '+(error.message||'Please try again.');}
+    }
+    window.generateAnnualImpactReport=generateAnnualImpactReport;
     async function printChairOperationsImpactReport(){
       if(!activeExecutiveSession?.isChairperson)return showToast('Chairperson access is required.');
       // Load a fresh snapshot automatically so users do not have to refresh first.
