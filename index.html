@@ -2386,7 +2386,16 @@
         </div>
 
         <!-- STEP B: AUTHENTICATED EXECUTIVE WORKSPACE -->
-        <div id="portal-dashboard-screen" class="hidden"> 
+        <div id="portal-dashboard-screen" class="hidden">
+          <div id="chair-global-search" style="position:sticky;top:0;z-index:25;background:#f7f9fc;padding:12px 0 14px;margin:0 0 14px;border-bottom:1px solid #dbe5f1;">
+  <label for="chair-global-search-input" style="display:block;font-size:.75rem;font-weight:800;color:#123B72;margin-bottom:6px;">QUICK NAVIGATION · SEARCH YOUR OFFICE</label>
+  <div style="position:relative;">
+    <input id="chair-global-search-input" type="search" autocomplete="off" placeholder="Search certificates, members, passports, reports, finance…" aria-controls="chair-global-search-results" aria-expanded="false" style="width:100%;min-height:48px;border:1.5px solid #cbd5e1;border-radius:13px;padding:12px 46px 12px 15px;font:600 .9rem Inter, sans-serif;color:#123B72;background:#fff;box-shadow:0 3px 12px rgba(18,59,114,.06);">
+    <span aria-hidden="true" style="position:absolute;right:15px;top:12px;font-size:1.2rem;color:#64748b;">⌕</span>
+  </div>
+  <div id="chair-global-search-results" role="listbox" aria-label="Office navigation results" class="hidden" style="margin-top:7px;max-height:300px;overflow:auto;background:#fff;border:1px solid #dbe5f1;border-radius:12px;box-shadow:0 12px 28px rgba(18,59,114,.12);"></div>
+  <p id="chair-global-search-hint" style="font-size:.69rem;color:#64748b;margin:6px 2px 0;">Find a page, office tool or action. Search results respect your office access.</p>
+</div> 
           <section id="chair-operations-impact-hub" class="hidden" style="background:#fff;border:1px solid #dbe5f1;border-radius:18px;padding:18px;margin:0 0 18px;box-shadow:0 8px 24px rgba(18,59,114,.06);">
             <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;">
               <div><span class="badge badge-forest">Chairperson overview</span><h3 style="color:#123B72;font-size:1.15rem;font-weight:900;margin-top:7px;">Club Operations &amp; Impact</h3><p style="font-size:.8rem;color:#64748b;">A live overview of executive accountability, events, volunteers, projects and community impact.</p></div>
@@ -7598,6 +7607,73 @@ function doPost(e) {
  }
  window.loadClubManagementCentre=loadClubManagementCentre;window.revokeSasCertificate=revokeSasCertificate;window.openSasDocument=openSasDocument;window.deleteSasDocument=deleteSasDocument;
  el('sas-document-upload-form')?.addEventListener('submit',uploadDoc);
+})();
+</script>
+
+
+<script>
+/* Chairperson / executive workspace quick navigation. Results are built from controls visible to the signed-in office. */
+(function(){
+  const input=document.getElementById('chair-global-search-input');
+  const results=document.getElementById('chair-global-search-results');
+  const hint=document.getElementById('chair-global-search-hint');
+  const dashboard=document.getElementById('portal-dashboard-screen');
+  if(!input||!results||!dashboard)return;
+  const synonyms={
+    certificates:'certificate graduation outgoing patron appreciation participation volunteer qr verification',
+    register:'members member lookup finance ledger payments registration approval',
+    resources:'office workspace documents partnership profile',
+    reminders:'tasks duties accountability assignments',
+    passports:'passport photograph executive photo',
+    biometrics:'biometric fingerprint face id passkey',
+    branding:'logo branding identity',
+    community:'volunteer partner enquiries outreach',
+    cloud:'sync backup'
+  };
+  function visible(el){
+    if(el.closest('.hidden'))return false;
+    for(let n=el;n&&n!==dashboard;n=n.parentElement){if(n.hidden||getComputedStyle(n).display==='none'||getComputedStyle(n).visibility==='hidden')return false;}
+    return true;
+  }
+  function collect(){
+    const items=[];
+    dashboard.querySelectorAll('button.portal-tab-btn:not(.hidden)').forEach(btn=>{
+      const tab=btn.dataset.tab||'';
+      items.push({label:btn.innerText.replace(/\s+/g,' ').trim(),search:(btn.innerText+' '+(synonyms[tab]||'')).toLowerCase(),tab,element:btn,kind:'section'});
+    });
+    dashboard.querySelectorAll('h2,h3,h4,h5,[data-office-search]').forEach(el=>{
+      if(!visible(el))return;
+      const label=(el.innerText||el.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim();
+      if(label.length<3)return;
+      const target=el.closest('section[id],article[id],[id].portal-pane')||el;
+      if(items.some(x=>x.element===target))return;
+      items.push({label,search:(label+' '+(el.getAttribute('data-office-search')||'')).toLowerCase(),element:target,kind:'page'});
+    });
+    return items;
+  }
+  function close(){results.classList.add('hidden');results.innerHTML='';input.setAttribute('aria-expanded','false');}
+  function render(){
+    const q=input.value.trim().toLowerCase();
+    if(!q){close();hint.textContent='Find a page, office tool or action. Search results respect your office access.';return;}
+    const matches=collect().filter(x=>x.search.includes(q)||q.split(/\s+/).every(word=>x.search.includes(word))).slice(0,12);
+    results.innerHTML='';
+    if(!matches.length){results.innerHTML='<div style="padding:13px;font-size:.8rem;color:#64748b;">No matching item found in your accessible office workspace.</div>';}
+    matches.forEach((item,index)=>{
+      const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.style.cssText='display:block;width:100%;text-align:left;padding:11px 13px;border:0;border-bottom:1px solid #edf2f7;background:#fff;color:#123B72;cursor:pointer;font:600 .82rem Inter,sans-serif;';
+      b.textContent=item.label+(item.kind==='section'?'  · Open section':'  · Jump to section');
+      b.addEventListener('click',()=>{
+        if(item.tab){item.element.click();const pane=document.getElementById('portal-pane-'+item.tab);if(pane)setTimeout(()=>pane.scrollIntoView({behavior:'smooth',block:'start'}),80);}
+        else item.element.scrollIntoView({behavior:'smooth',block:'start'});
+        close();input.value='';hint.textContent='Navigation complete. Search again to open another office tool.';
+      });
+      results.appendChild(b);
+    });
+    results.classList.remove('hidden');input.setAttribute('aria-expanded','true');
+    hint.textContent=matches.length+' matching item'+(matches.length===1?'':'s')+' found.';
+  }
+  input.addEventListener('input',render);
+  input.addEventListener('keydown',e=>{if(e.key==='Escape'){close();input.blur();}if(e.key==='Enter'){const first=results.querySelector('button');if(first){e.preventDefault();first.click();}}});
+  document.addEventListener('click',e=>{if(!e.target.closest('#chair-global-search'))close();});
 })();
 </script>
 
