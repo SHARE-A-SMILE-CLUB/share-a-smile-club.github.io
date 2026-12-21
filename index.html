@@ -2616,10 +2616,9 @@
             <section style="background:#fff;border:1px solid #dbe5f1;border-radius:16px;padding:18px;margin-bottom:14px;">
               <span class="badge badge-gold">Chairperson only · Patron recognition</span>
               <h3 style="font-size:1.08rem;color:#123B72;margin:7px 0 5px;">Club Patron Appreciation Certificate</h3>
-              <p style="font-size:.78rem;color:#64748b;margin-bottom:12px;">Recognise the Club Patron for guidance, mentorship, encouragement and service to Share A Smile Charity Club. Enter the patron's verified name before printing.</p>
+              <p style="font-size:.78rem;color:#64748b;margin-bottom:12px;">Recognise the Club Patron's ongoing guidance and service. The Patron is a continuing office-holder and is not replaced through executive elections. Enter the verified name and issue date before printing.</p>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">
                 <div><label class="field-label" for="sas-patron-name">Patron's full name</label><input id="sas-patron-name" class="field-input" maxlength="140" placeholder="Enter the patron's full name"></div>
-                <div><label class="field-label" for="sas-patron-period">Recognition period (optional)</label><input id="sas-patron-period" class="field-input" maxlength="100" placeholder="e.g. 2025–2026"></div>
                 <div><label class="field-label" for="sas-patron-issue-date">Issue date</label><input id="sas-patron-issue-date" class="field-input" type="date"></div>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
@@ -3909,24 +3908,23 @@ function doPost(e) {
     const year=byId('sas-outgoing-exec-election-year').value||'________';
     openCertificatePrint(outgoingExecutivePage('','', '', '',year,byId('sas-outgoing-exec-issue-date').value,true));
   }
-  function patronAppreciationPage(name,period,issue,blank=false){
+  function patronAppreciationPage(name,issue,blank=false){
     const safe=value=>esc(String(value??''));
     const displayName=blank?'[PATRON FULL NAME]':name;
     const dateText=issue?new Date(issue+'T00:00:00').toLocaleDateString('en-KE',{day:'numeric',month:'long',year:'numeric'}):'[ISSUE DATE]';
     const serial=blank?'SAS-PATRON-[YEAR]-[SERIAL]':'SAS-PATRON-'+(issue?issue.slice(0,4):new Date().getFullYear())+'-'+String(name).toUpperCase().replace(/[^A-Z0-9]+/g,'').slice(0,12);
-    const periodText=period?'<p style="font:italic 13pt Georgia,serif;color:#52647a;margin:5mm 0 0;">Recognition period: '+safe(period)+'</p>':'';
-    return '<article class="certificate"><div class="frame"><div class="topline">ONE SMILE • ONE HEART • ONE COMMUNITY</div><img class="logo" src="https://share-a-smile-club.github.io/logo%20scc.jpeg" alt="Share A Smile Charity Club logo"><div class="org">SHARE A SMILE CHARITY CLUB</div><div class="chapter">LAIKIPIA UNIVERSITY CHAPTER</div><div style="font:700 12pt Arial,sans-serif;letter-spacing:5px;color:#9a6a19;margin:8mm 0 2mm;">CERTIFICATE OF APPRECIATION</div><div style="font:italic 15pt Georgia,serif;color:#52647a;">Proudly presented to</div><div style="font:700 30pt Georgia,serif;color:#123B72;margin:5mm 0 3mm;border-bottom:1px solid #d6b36c;padding-bottom:4mm;">'+safe(displayName)+'</div><div style="font:13pt Georgia,serif;line-height:1.7;color:#334155;max-width:220mm;margin:0 auto;">In sincere appreciation of your invaluable guidance, mentorship, encouragement and unwavering support to Share A Smile Charity Club. Your commitment to nurturing compassion, service and positive community impact has helped inspire our members to make a meaningful difference.</div>'+periodText+'<div style="font:italic 12pt Georgia,serif;color:#52647a;margin-top:7mm;">With gratitude and profound respect.</div><div class="signatures" style="margin-top:12mm;"><div><span>________________________</span><small>Chairperson</small><small>Date: __________________</small></div><div><span>________________________</span><small>Dean</small><small>Date: __________________</small></div><div><span>________________________</span><small>Club Patron</small><small>Date: __________________</small></div></div><div class="foot"><span>Certificate No.: '+safe(serial)+'</span><span>Issued: '+safe(dateText)+'</span></div><div class="seal">OFFICIAL<br>CLUB RECORD</div></div></article>';
+    return '<article class="certificate"><div class="frame"><div class="topline">ONE SMILE • ONE HEART • ONE COMMUNITY</div><img class="logo" src="https://share-a-smile-club.github.io/logo%20scc.jpeg" alt="Share A Smile Charity Club logo"><div class="org">SHARE A SMILE CHARITY CLUB</div><div class="chapter">LAIKIPIA UNIVERSITY CHAPTER</div><div style="font:700 12pt Arial,sans-serif;letter-spacing:5px;color:#9a6a19;margin:8mm 0 2mm;">CERTIFICATE OF APPRECIATION</div><div style="font:italic 15pt Georgia,serif;color:#52647a;">Proudly presented to</div><div style="font:700 30pt Georgia,serif;color:#123B72;margin:5mm 0 3mm;border-bottom:1px solid #d6b36c;padding-bottom:4mm;">'+safe(displayName)+'</div><div style="font:13pt Georgia,serif;line-height:1.65;color:#334155;max-width:220mm;margin:0 auto;">In sincere appreciation of your invaluable guidance, mentorship, encouragement and unwavering support to Share A Smile Charity Club. Your commitment to nurturing compassion, service and positive community impact continues to inspire our members and strengthen our work.</div><div style="font:italic 11pt Georgia,serif;line-height:1.5;color:#52647a;max-width:215mm;margin:4mm auto 0;">The Club gratefully recognises the Patron as a continuing office-holder, providing enduring guidance beyond changes in the elected executive team.</div><div style="font:italic 12pt Georgia,serif;color:#52647a;margin-top:5mm;">With gratitude and profound respect.</div><div class="signatures" style="grid-template-columns:repeat(2,minmax(0,1fr));max-width:160mm;gap:28mm;margin:10mm auto 0;"><div class="sig"><span class="line"></span><b>CHAIRPERSON</b><small>Share A Smile Charity Club</small><small>Name: ____________________</small><small>Date: _____________________</small></div><div class="sig"><span class="line"></span><b>DEAN</b><small>Laikipia University</small><small>Name: ____________________</small><small>Date: _____________________</small></div></div><div class="foot"><span>Certificate No.: '+safe(serial)+'</span><span>Issued: '+safe(dateText)+'</span></div><div class="seal">OFFICIAL<br>CLUB RECORD</div></div></article>';
   }
   function generatePatronAppreciationCertificate(){
     if(!activeExecutiveSession?.isChairperson)return showToast('Chairperson access is required.');
-    const name=byId('sas-patron-name').value.trim(),period=byId('sas-patron-period').value.trim(),issue=byId('sas-patron-issue-date').value;
+    const name=byId('sas-patron-name').value.trim(),issue=byId('sas-patron-issue-date').value;
     if(!name)return showToast("Enter the Club Patron's full name.");
-    openCertificatePrint(patronAppreciationPage(name,period,issue,false));
-    byId('sas-patron-certificate-status').textContent='Patron appreciation certificate prepared. Review the details and obtain authorised signatures before presenting it.';
+    openCertificatePrint(patronAppreciationPage(name,issue,false));
+    byId('sas-patron-certificate-status').textContent='Patron appreciation certificate prepared. The Chairperson and Dean may sign before presentation.';
   }
   function generateBlankPatronAppreciationCertificate(){
     if(!activeExecutiveSession?.isChairperson)return showToast('Chairperson access is required.');
-    openCertificatePrint(patronAppreciationPage('','',byId('sas-patron-issue-date').value,true));
+    openCertificatePrint(patronAppreciationPage('',byId('sas-patron-issue-date').value,true));
   }
   let activityCertificateActivities=[];
   let activityCertificateAttendees=[];
