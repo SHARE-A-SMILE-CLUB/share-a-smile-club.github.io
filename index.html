@@ -2614,6 +2614,24 @@
               <p id="sas-outgoing-exec-status" role="status" style="font-size:.72rem;color:#64748b;margin-top:10px;">Ready for the next executive transition. No certificate is issued automatically.</p>
             </section>
             <section style="background:#fff;border:1px solid #dbe5f1;border-radius:16px;padding:18px;margin-bottom:14px;">
+              <span class="badge badge-forest">Chairperson only · Verified attendance</span>
+              <h3 style="font-size:1.08rem;color:#123B72;margin:7px 0 5px;">Activity Participation Certificates · Bulk Generator</h3>
+              <p style="font-size:.78rem;color:#64748b;margin-bottom:12px;">Choose a completed club activity. The register loads members marked Present for that activity. Select all or only the participants you want to certify, then print the certificates together.</p>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+                <div><label class="field-label" for="sas-activity-certificate-activity">Completed club activity</label><select id="sas-activity-certificate-activity" class="field-select"><option value="">Load activities first</option></select></div>
+                <div><label class="field-label" for="sas-activity-certificate-issue-date">Certificate issue date</label><input id="sas-activity-certificate-issue-date" class="field-input" type="date"></div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                <button type="button" class="btn btn-outline-forest" style="padding:8px 11px;" onclick="loadActivityCertificateActivities()">Refresh activities</button>
+                <button type="button" class="btn btn-outline-forest" style="padding:8px 11px;" onclick="loadActivityCertificateAttendees()">Load verified participants</button>
+                <button type="button" class="btn btn-outline-forest" style="padding:8px 11px;" onclick="selectAllActivityCertificateAttendees(true)">Select all</button>
+                <button type="button" class="btn btn-outline-forest" style="padding:8px 11px;" onclick="selectAllActivityCertificateAttendees(false)">Clear selection</button>
+              </div>
+              <div style="margin-top:10px;"><label class="field-label" for="sas-activity-certificate-attendees">Verified participants (hold Ctrl to select specific members)</label><select id="sas-activity-certificate-attendees" class="field-select" multiple size="7" style="min-height:150px;"></select></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;"><button type="button" class="btn btn-forest" style="padding:9px 12px;" onclick="generateActivityParticipationCertificates()">Generate selected certificates · Print / PDF</button></div>
+              <p id="sas-activity-certificate-status" role="status" style="font-size:.75rem;color:#64748b;margin-top:10px;">Load activities, choose one and load its verified attendance records.</p>
+            </section>
+            <section style="background:#fff;border:1px solid #dbe5f1;border-radius:16px;padding:18px;margin-bottom:14px;">
               <span class="badge badge-forest">Chairperson only</span>
               <h3 style="font-size:1.08rem;color:#123B72;margin:7px 0 5px;">Volunteer Service Recognition Certificates</h3>
               <p style="font-size:.78rem;color:#64748b;margin-bottom:12px;">Generate a certificate from recorded attendance and volunteer hours. Only verified participation records are counted; no hours are invented or manually assumed.</p>
@@ -3876,6 +3894,60 @@ function doPost(e) {
     const year=byId('sas-outgoing-exec-election-year').value||'________';
     openCertificatePrint(outgoingExecutivePage('','', '', '',year,byId('sas-outgoing-exec-issue-date').value,true));
   }
+  let activityCertificateActivities=[];
+  let activityCertificateAttendees=[];
+  async function loadActivityCertificateActivities(){
+    if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return showToast('Chairperson access is required.');
+    const select=byId('sas-activity-certificate-activity'),status=byId('sas-activity-certificate-status');
+    status.textContent='Loading club activities…';select.innerHTML='<option value="">Loading activities…</option>';
+    try{
+      const response=await fetch(SUPABASE_URL+'/rest/v1/executive_calendar_activities?select=id,title,category,location,starts_at,ends_at&order=starts_at.desc&limit=500',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
+      const rows=await response.json().catch(()=>[]);
+      if(!response.ok)throw new Error(rows.message||rows.details||'Could not load club activities.');
+      activityCertificateActivities=Array.isArray(rows)?rows:[];
+      select.innerHTML='<option value="">Choose an activity</option>'+activityCertificateActivities.map((x,i)=>'<option value="'+i+'">'+esc(x.title||'Club activity')+' · '+(x.starts_at?new Date(x.starts_at).toLocaleDateString('en-KE',{timeZone:'Africa/Nairobi'}):'Date not set')+'</option>').join('');
+      if(!byId('sas-activity-certificate-issue-date').value)byId('sas-activity-certificate-issue-date').value=new Date().toISOString().slice(0,10);
+      status.textContent=activityCertificateActivities.length+' club activity record(s) loaded. Choose the completed activity, then load verified participants.';
+    }catch(error){select.innerHTML='<option value="">Activities unavailable</option>';status.textContent='Activities could not be loaded: '+(error.message||'Please try again.');}
+  }
+  async function loadActivityCertificateAttendees(){
+    if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return showToast('Chairperson access is required.');
+    const activity=activityCertificateActivities[Number(byId('sas-activity-certificate-activity').value)];
+    const select=byId('sas-activity-certificate-attendees'),status=byId('sas-activity-certificate-status');
+    if(!activity)return showToast('Choose a club activity first.');
+    status.textContent='Checking attendance records for '+(activity.title||'the selected activity')+'…';select.innerHTML='<option value="">Loading verified participants…</option>';
+    try{
+      const url=SUPABASE_URL+'/rest/v1/club_activity_attendance?select=id,member_id,attendance_status,volunteer_hours,member:members(id,full_name,registration_no,student_id)&activity_id=eq.'+encodeURIComponent(activity.id)+'&attendance_status=eq.present&limit=2000';
+      const response=await fetch(url,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
+      const rows=await response.json().catch(()=>[]);
+      if(!response.ok)throw new Error(rows.message||rows.details||'Could not load attendance records.');
+      const unique=new Map();
+      (Array.isArray(rows)?rows:[]).forEach(row=>{const m=Array.isArray(row.member)?row.member[0]:row.member;if(m?.id&&m.full_name&&!unique.has(String(m.id)))unique.set(String(m.id),m);});
+      activityCertificateAttendees=Array.from(unique.values()).sort((a,b)=>String(a.full_name).localeCompare(String(b.full_name)));
+      select.innerHTML=activityCertificateAttendees.map((m,i)=>'<option value="'+i+'" selected>'+esc(m.full_name)+' · '+esc(m.registration_no||m.student_id||'No ID')+'</option>').join('')||'<option value="">No members marked present for this activity</option>';
+      status.textContent=activityCertificateAttendees.length+' verified participant(s) found. All are selected by default; clear any names you do not want to include.';
+    }catch(error){activityCertificateAttendees=[];select.innerHTML='<option value="">Attendance unavailable</option>';status.textContent='Participants could not be loaded: '+(error.message||'Please try again.');}
+  }
+  function selectAllActivityCertificateAttendees(choose){Array.from(byId('sas-activity-certificate-attendees').options).forEach(o=>{o.selected=Boolean(choose)&&o.value!=='';});}
+  function activityParticipationCertificatePage(member,activity,issue){
+    const safe=value=>esc(String(value??''));
+    const date=value=>value?new Date(value).toLocaleDateString('en-KE',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Nairobi'}):'[DATE NOT RECORDED]';
+    const serial='SAS-ACT-'+(activity.starts_at?activity.starts_at.slice(0,4):new Date().getFullYear())+'-'+String(activity.id).replace(/[^A-Za-z0-9]/g,'').slice(-8).toUpperCase()+'-'+String(member.registration_no||member.id).replace(/[^A-Za-z0-9]/g,'').slice(-10).toUpperCase();
+    return '<article class="certificate"><div class="frame"><div class="topline">ONE SMILE • ONE HEART • ONE COMMUNITY</div><img class="logo" src="https://share-a-smile-club.github.io/logo%20scc.jpeg" alt="Club logo"><div class="org">SHARE A SMILE CHARITY CLUB</div><div class="chapter">LAIKIPIA UNIVERSITY CHAPTER</div><div class="rule"></div><div class="eyebrow">OFFICIAL ACTIVITY RECOGNITION</div><h1>Certificate of<br><span>Activity Participation</span></h1><p class="presented">This certificate is proudly presented to</p><div class="member">'+safe(member.full_name)+'</div><p class="bodycopy">in recognition of their verified participation in <b>'+safe(activity.title||'a Share A Smile Club activity')+'</b>, organised by Share A Smile Charity Club, Laikipia University Chapter.</p><p class="closing">We sincerely appreciate their time, commitment and contribution towards kindness, hope, unity, compassion and service in our community.</p><div class="details"><span>Activity date: <b>'+safe(activity.starts_at?date(activity.starts_at):'[DATE NOT RECORDED]')+'</b></span><span>Venue: <b>'+safe(activity.location||'As recorded by the Club')+'</b></span><span>Registration No.: <b>'+safe(member.registration_no||member.student_id||'—')+'</b></span></div><div class="signatures"><div class="sig"><div class="line"></div><b>CHAIRPERSON</b><small>Share A Smile Charity Club</small><small>Name: ________________________</small><small>Date: _________________________</small></div><div class="sig"><div class="line"></div><b>DEAN</b><small>Laikipia University</small><small>Name: ________________________</small><small>Date: _________________________</small></div><div class="sig"><div class="line"></div><b>CLUB PATRON</b><small>Share A Smile Charity Club</small><small>Name: ________________________</small><small>Date: _________________________</small></div></div><div class="foot"><span>Certificate No.: '+safe(serial)+'</span><span>Issued: '+safe(issue?date(issue):'[ISSUE DATE]')+'</span></div><div class="seal">OFFICIAL<br>CLUB RECORD</div></div></article>';
+  }
+  function generateActivityParticipationCertificates(){
+    if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return showToast('Chairperson access is required.');
+    const activity=activityCertificateActivities[Number(byId('sas-activity-certificate-activity').value)];
+    const selected=Array.from(byId('sas-activity-certificate-attendees').selectedOptions).map(o=>activityCertificateAttendees[Number(o.value)]).filter(Boolean);
+    const status=byId('sas-activity-certificate-status'),issue=byId('sas-activity-certificate-issue-date').value;
+    if(!activity)return showToast('Choose the activity first.');
+    if(!selected.length)return showToast('Select at least one verified participant.');
+    const printWindow=window.open('','_blank','width=1200,height=850');
+    if(!printWindow){status.textContent='Allow pop-ups for this website, then generate the certificates again.';return;}
+    openCertificatePrint(selected.map(m=>activityParticipationCertificatePage(m,activity,issue)).join(''),printWindow);
+    status.textContent=selected.length+' participation certificate(s) prepared from verified Present attendance records.';
+    if(typeof recordExecutiveActivity==='function')recordExecutiveActivity('Generated activity participation certificates',selected.length+' certificate(s) · '+(activity.title||'Club activity')+' · '+(activity.starts_at||'date not recorded'));
+  }
   let volunteerCertificateMembers=[];
   async function loadVolunteerCertificateMembers(){
     const status=byId('sas-volunteer-certificate-status'),select=byId('sas-volunteer-certificate-member');
@@ -3932,6 +4004,10 @@ function doPost(e) {
   window.generateBlankGraduationCertificate=generateBlankGraduationCertificate;
   window.generateOutgoingExecutiveCertificate=generateOutgoingExecutiveCertificate;
   window.generateBlankOutgoingExecutiveCertificate=generateBlankOutgoingExecutiveCertificate;
+  window.loadActivityCertificateActivities=loadActivityCertificateActivities;
+  window.loadActivityCertificateAttendees=loadActivityCertificateAttendees;
+  window.selectAllActivityCertificateAttendees=selectAllActivityCertificateAttendees;
+  window.generateActivityParticipationCertificates=generateActivityParticipationCertificates;
   window.loadVolunteerCertificateMembers=loadVolunteerCertificateMembers;
   window.generateVolunteerServiceCertificate=generateVolunteerServiceCertificate;
   const oldSwitch=window.switchPortalTab;
@@ -3941,7 +4017,7 @@ function doPost(e) {
       
       oldSwitch(key);
       byId('portal-pane-certificates')?.classList.toggle('hidden',key!=='certificates');
-      if(key==='certificates'){loadGraduationCertificateMembers();loadVolunteerCertificateMembers();}
+      if(key==='certificates'){loadGraduationCertificateMembers();loadVolunteerCertificateMembers();loadActivityCertificateActivities();}
     };
   }
   const oldApply=window.applyRoleBasedPortalVisibility;
