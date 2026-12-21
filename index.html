@@ -4243,6 +4243,8 @@ function doPost(e) {
       if (passportTabBtn) passportTabBtn.classList.toggle('hidden', !isChair);
       const biometricTabBtn = document.getElementById('chairperson-biometrics-tab-btn');
       if (biometricTabBtn) biometricTabBtn.classList.toggle('hidden', !isChair);
+      const certificatesTabBtn = document.getElementById('chairperson-certificates-tab-btn');
+      if (certificatesTabBtn) certificatesTabBtn.classList.toggle('hidden', !isChair);
       const communityTabBtn = document.getElementById('chair-community-enquiries-tab');
       if (communityTabBtn) communityTabBtn.classList.toggle('hidden', !isChair);
       const credentialPanel=document.getElementById('chair-office-credentials');
