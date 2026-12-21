@@ -2509,6 +2509,7 @@
           </section>
 
           <div class="portal-tabs">
+            <button type="button" class="portal-tab-btn" data-tab="management" onclick="switchPortalTab('management')"><span>Club Management Centre</span></button>
             <button type="button" id="chairperson-certificates-tab-btn" class="portal-tab-btn hidden" data-tab="certificates" onclick="switchPortalTab('certificates')">
               <span>Graduation Certificates</span>
             </button>
@@ -2660,6 +2661,41 @@
                 <button type="button" class="btn btn-forest" style="padding:8px 11px;" onclick="generateVolunteerServiceCertificate()">Generate volunteer certificate · Print / PDF</button>
               </div>
               <p id="sas-volunteer-certificate-status" role="status" style="font-size:.75rem;color:#64748b;margin-top:10px;">Load the approved member list, select a member and choose the service period.</p>
+            </section>
+          </div>
+
+          <div id="portal-pane-management" class="hidden">
+            <section style="background:#fff;border:1px solid var(--border);border-radius:15px;padding:16px;margin-bottom:14px;">
+              <h3 style="font-size:1.1rem;color:var(--forest);">Club Management Centre</h3>
+              <p style="font-size:.8rem;color:var(--muted);">Certificates, member participation, executive accountability, events and official documents in one workspace.</p>
+              <button type="button" class="btn btn-outline-forest" onclick="loadClubManagementCentre()">Refresh all records</button>
+              <p id="sas-management-status" role="status" style="font-size:.78rem;color:var(--muted);margin-top:8px;">Select Refresh to load the latest records.</p>
+            </section>
+            <section id="sas-certificate-register" style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:15px;margin-bottom:12px;">
+              <h4 style="color:var(--forest);font-size:.95rem;">Certificate Management Register</h4>
+              <p style="font-size:.75rem;color:var(--muted);">Chairperson-only. Review certificate numbers and revoke invalid certificates.</p>
+              <div id="sas-certificate-register-list">Chairperson sign-in required.</div>
+            </section>
+            <section style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:15px;margin-bottom:12px;">
+              <h4 style="color:var(--forest);font-size:.95rem;">Member Participation &amp; Volunteer Hours</h4>
+              <div id="sas-participation-summary">Participation records will appear here.</div>
+            </section>
+            <section style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:15px;margin-bottom:12px;">
+              <h4 style="color:var(--forest);font-size:.95rem;">Executive Accountability &amp; Events</h4>
+              <div id="sas-executive-overview">Task and calendar summaries will appear here.</div>
+              <p style="font-size:.72rem;color:var(--muted);">Detailed task submission/review remains in office workspaces; activity scheduling remains in the Executive Calendar.</p>
+            </section>
+            <section style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:15px;">
+              <h4 style="color:var(--forest);font-size:.95rem;">Official Documents Archive</h4>
+              <form id="sas-document-upload-form" style="display:grid;gap:8px;margin:10px 0;">
+                <input id="sas-document-title" class="field-input" required maxlength="180" placeholder="Document title">
+                <select id="sas-document-category" class="field-input"><option>Minutes</option><option>Reports</option><option>Partnerships</option><option>Approvals</option><option>Policies</option><option>Other</option></select>
+                <select id="sas-document-access" class="field-input"><option value="executives">All executive offices</option><option value="chairperson">Chairperson only</option></select>
+                <input id="sas-document-file" class="field-input" type="file" required accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                <button id="sas-document-upload-btn" type="submit" class="btn btn-forest">Upload official document</button>
+              </form>
+              <p style="font-size:.7rem;color:var(--muted);">PDF, JPG, PNG or Word files; maximum 15 MB. Chairperson uploads only; files are stored privately.</p>
+              <div id="sas-documents-list">No documents loaded.</div>
             </section>
           </div>
 
@@ -6475,6 +6511,7 @@ function doPost(e) {
 
     function switchPortalTab(tabKey) {
       if (tabKey === 'resources') renderOfficeResources();
+      if (tabKey === 'management') loadClubManagementCentre();
       if (tabKey === 'community' && activeExecutiveSession?.isChairperson) loadCommunityEnquiries().catch(error => showToast(error.message));
       if (tabKey === 'reminders') loadExecutiveReminders().catch(error => showToast(error.message));
       if (!executivePassportUploaded && !['resources','certificates'].includes(tabKey)) { showToast('Upload your compulsory passport photo before opening this office section.'); tabKey = 'resources'; }
@@ -6482,7 +6519,7 @@ function doPost(e) {
         showToast('Restricted to The Chairperson only.');
         return;
       }
-      const panes = ['alerts', 'community', 'register', 'resources', 'pin', 'cloud', 'branding', 'reminders', 'passports', 'biometrics', 'certificates'];
+      const panes = ['alerts', 'community', 'register', 'resources', 'pin', 'cloud', 'branding', 'reminders', 'passports', 'biometrics', 'certificates', 'management'];
       panes.forEach(key => {
         const paneEl = document.getElementById(`portal-pane-${key}`);
         if (paneEl) paneEl.classList.toggle('hidden', key !== tabKey);
@@ -7497,5 +7534,72 @@ function doPost(e) {
   verifyIncomingMemberQr();
 })();
 </script>
+
+<script>
+(function(){
+ const el=id=>document.getElementById(id);
+ const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const headers=()=>({apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,'Content-Type':'application/json'});
+ async function get(path){const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{headers:headers()});const d=await r.json().catch(()=>[]);if(!r.ok)throw new Error(d.message||d.details||'Request failed');return d;}
+ async function loadCerts(){
+  const h=el('sas-certificate-register-list');if(!h)return;
+  if(!activeExecutiveSession?.isChairperson||!executiveAccessToken){h.textContent='Chairperson sign-in required.';return;}
+  try{const rows=await get('club_certificates?select=certificate_number,recipient_name,certificate_type,issued_on,status&order=created_at.desc&limit=500');
+   h.innerHTML=rows.length?'<div style="overflow-x:auto"><table class="portal-table"><thead><tr><th>Number</th><th>Recipient</th><th>Type</th><th>Date</th><th>Status</th><th>Action</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+safe(x.certificate_number)+'</td><td>'+safe(x.recipient_name)+'</td><td>'+safe(x.certificate_type)+'</td><td>'+safe(x.issued_on)+'</td><td>'+safe(x.status)+'</td><td><a target="_blank" rel="noopener" href="https://share-a-smile-club.github.io/certificate-verification.html?number='+encodeURIComponent(x.certificate_number)+'">Verify</a> '+(x.status==='valid'?'<button class="btn btn-outline-gold" onclick="revokeSasCertificate(\''+safe(x.certificate_number)+'\')">Revoke</button>':'')+'</td></tr>').join('')+'</tbody></table></div>':'No certificates have been issued yet.';
+  }catch(e){h.textContent='Certificate register error: '+e.message;}
+ }
+ async function revokeSasCertificate(n){
+  if(!activeExecutiveSession?.isChairperson||!confirm('Revoke certificate '+n+'?'))return;
+  const r=await fetch(SUPABASE_URL+'/rest/v1/club_certificates?certificate_number=eq.'+encodeURIComponent(n),{method:'PATCH',headers:{...headers(),Prefer:'return=minimal'},body:JSON.stringify({status:'revoked'})});
+  if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.message||'Revocation failed');}
+  await loadCerts();showToast('Certificate revoked.');
+ }
+ async function loadParticipation(){
+  const h=el('sas-participation-summary');if(!h)return;
+  try{const rows=await get('club_activity_attendance?select=member_id,attendance_status,volunteer_hours,member:members(full_name,registration_no,student_id)&limit=5000');
+   const m=new Map();rows.forEach(x=>{const p=Array.isArray(x.member)?x.member[0]:x.member;if(!p)return;const k=String(x.member_id);if(!m.has(k))m.set(k,{name:p.full_name||'Member',reg:p.registration_no||p.student_id||'',count:0,hours:0});if(String(x.attendance_status).toLowerCase()==='present'){m.get(k).count++;m.get(k).hours+=Number(x.volunteer_hours)||0;}});
+   const a=Array.from(m.values()).sort((x,y)=>y.hours-x.hours);
+   h.innerHTML='<p><strong>'+a.length+'</strong> members with records · <strong>'+rows.reduce((n,x)=>n+(Number(x.volunteer_hours)||0),0).toFixed(1)+'</strong> volunteer hours</p><div style="overflow-x:auto"><table class="portal-table"><thead><tr><th>Member</th><th>Reg. no.</th><th>Activities</th><th>Hours</th></tr></thead><tbody>'+a.slice(0,100).map(x=>'<tr><td>'+safe(x.name)+'</td><td>'+safe(x.reg)+'</td><td>'+x.count+'</td><td>'+x.hours.toFixed(1)+'</td></tr>').join('')+'</tbody></table></div>';
+  }catch(e){h.textContent='Participation data unavailable: '+e.message;}
+ }
+ async function loadOverview(){
+  const h=el('sas-executive-overview');if(!h)return;
+  try{const [t,e]=await Promise.all([get('executive_tasks?select=id,status,assigned_office,title,due_date&limit=1000'),get('executive_calendar_activities?select=id,title,starts_at,location&order=starts_at.desc&limit=50')]);
+   const c={pending:0,in_progress:0,submitted:0,needs_revision:0,completed:0};t.forEach(x=>{if(c[x.status]!==undefined)c[x.status]++;});
+   h.innerHTML='<div style="display:flex;gap:12px;flex-wrap:wrap">'+Object.entries(c).map(x=>'<strong>'+safe(x[0].replace('_',' '))+': '+x[1]+'</strong>').join(' · ')+'</div><p style="margin-top:8px"><strong>'+e.length+'</strong> club calendar activities</p>'+e.slice(0,8).map(x=>'<p>'+safe(x.title)+' · '+safe(x.starts_at?new Date(x.starts_at).toLocaleDateString('en-KE'):'Date pending')+'</p>').join('');
+  }catch(e){h.textContent='Overview unavailable: '+e.message;}
+ }
+ async function loadDocs(){
+  const h=el('sas-documents-list');if(!h)return;
+  try{const rows=await get('club_official_documents?select=id,title,category,file_name,storage_path,access_level,created_at&order=created_at.desc&limit=300');
+   h.innerHTML=rows.length?rows.map(x=>'<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--border);padding:8px 0"><span><strong>'+safe(x.title)+'</strong><small style="display:block;color:var(--muted)">'+safe(x.category)+' · '+safe(x.file_name)+' · '+safe(x.access_level)+'</small></span><span><button class="btn btn-outline-forest" onclick="openSasDocument(\''+safe(x.id)+'\')">Open</button> '+(activeExecutiveSession?.isChairperson?'<button class="btn btn-outline-gold" onclick="deleteSasDocument(\''+safe(x.id)+'\',\''+safe(x.storage_path)+'\')">Delete</button>':'')+'</span></div>').join(''):'No documents archived yet.';
+  }catch(e){h.textContent='Archive unavailable: '+e.message;}
+ }
+ async function openSasDocument(id){
+  try{const rows=await get('club_official_documents?select=storage_path&id=eq.'+encodeURIComponent(id));if(!rows[0])throw Error('Document not found');const r=await fetch(SUPABASE_URL+'/storage/v1/object/sign/club-official-documents/'+rows[0].storage_path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:headers(),body:JSON.stringify({expiresIn:600})});const d=await r.json();if(!r.ok)throw Error(d.message||'Could not create secure link');const u=d.signedURL||d.signedUrl;window.open(u.startsWith('http')?u:SUPABASE_URL+'/storage/v1'+u,'_blank','noopener');}catch(e){showToast(e.message);}
+ }
+ async function deleteSasDocument(id,path){
+  if(!activeExecutiveSession?.isChairperson||!confirm('Delete this official document permanently?'))return;
+  try{let r=await fetch(SUPABASE_URL+'/storage/v1/object/club-official-documents/'+path.split('/').map(encodeURIComponent).join('/'),{method:'DELETE',headers:headers()});if(!r.ok)throw Error('File deletion failed');r=await fetch(SUPABASE_URL+'/rest/v1/club_official_documents?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:headers()});if(!r.ok)throw Error('Archive record deletion failed');await loadDocs();showToast('Document deleted.');}catch(e){showToast(e.message);}
+ }
+ async function uploadDoc(ev){
+  ev.preventDefault();if(!activeExecutiveSession?.isChairperson){showToast('Only the Chairperson can upload official documents.');return;}
+  const f=el('sas-document-file').files[0],b=el('sas-document-upload-btn');if(!f)return;if(f.size>15728640){showToast('Maximum file size is 15 MB.');return;}
+  const path='official/'+Date.now()+'-'+f.name.replace(/[^a-zA-Z0-9._-]/g,'_');b.disabled=true;b.textContent='Uploading…';
+  try{let r=await fetch(SUPABASE_URL+'/storage/v1/object/club-official-documents/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{...headers(),'Content-Type':f.type||'application/octet-stream','x-upsert':'false'},body:f});let d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.message||d.error||'Upload failed');
+   r=await fetch(SUPABASE_URL+'/rest/v1/club_official_documents',{method:'POST',headers:{...headers(),Prefer:'return=minimal'},body:JSON.stringify({title:el('sas-document-title').value.trim(),category:el('sas-document-category').value,access_level:el('sas-document-access').value,storage_path:path,file_name:f.name,mime_type:f.type||null,file_size:f.size})});d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.message||'Archive record could not be saved');ev.target.reset();await loadDocs();showToast('Document securely archived.');
+  }catch(e){showToast(e.message);}finally{b.disabled=false;b.textContent='Upload official document';}
+ }
+ async function loadClubManagementCentre(){
+  if(!activeExecutiveSession||!executiveAccessToken)return;
+  const h=el('sas-management-status');if(h)h.textContent='Refreshing management records…';
+  await Promise.allSettled([loadCerts(),loadParticipation(),loadOverview(),loadDocs()]);
+  if(h)h.textContent='Management centre refreshed. Information is restricted by your office permissions.';
+ }
+ window.loadClubManagementCentre=loadClubManagementCentre;window.revokeSasCertificate=revokeSasCertificate;window.openSasDocument=openSasDocument;window.deleteSasDocument=deleteSasDocument;
+ el('sas-document-upload-form')?.addEventListener('submit',uploadDoc);
+})();
+</script>
+
 </body>
 </html>
