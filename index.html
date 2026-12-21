@@ -3890,7 +3890,7 @@ function doPost(e) {
   if(typeof oldSwitch==='function'){
     window.switchPortalTab=function(key){
       if(key==='certificates'&&!activeExecutiveSession?.isChairperson){showToast('Graduation Certificates are restricted to the Chairperson.');return;}
-      if(key==='certificates'&&!executivePassportUploaded){showToast('Upload your compulsory passport photo before opening this office section.');oldSwitch('resources');return;}
+      
       oldSwitch(key);
       byId('portal-pane-certificates')?.classList.toggle('hidden',key!=='certificates');
       if(key==='certificates'){loadGraduationCertificateMembers();loadVolunteerCertificateMembers();}
@@ -6291,12 +6291,12 @@ function doPost(e) {
       if (tabKey === 'resources') renderOfficeResources();
       if (tabKey === 'community' && activeExecutiveSession?.isChairperson) loadCommunityEnquiries().catch(error => showToast(error.message));
       if (tabKey === 'reminders') loadExecutiveReminders().catch(error => showToast(error.message));
-      if (!executivePassportUploaded && tabKey !== 'resources') { showToast('Upload your compulsory passport photo before opening other office sections.'); tabKey = 'resources'; }
-      if (['branding','passports','biometrics'].includes(tabKey) && (!activeExecutiveSession || !activeExecutiveSession.isChairperson)) {
+      if (!executivePassportUploaded && !['resources','certificates'].includes(tabKey)) { showToast('Upload your compulsory passport photo before opening this office section.'); tabKey = 'resources'; }
+      if (['branding','passports','biometrics','certificates'].includes(tabKey) && (!activeExecutiveSession || !activeExecutiveSession.isChairperson)) {
         showToast('Restricted to The Chairperson only.');
         return;
       }
-      const panes = ['alerts', 'community', 'register', 'resources', 'pin', 'cloud', 'branding', 'reminders', 'passports', 'biometrics'];
+      const panes = ['alerts', 'community', 'register', 'resources', 'pin', 'cloud', 'branding', 'reminders', 'passports', 'biometrics', 'certificates'];
       panes.forEach(key => {
         const paneEl = document.getElementById(`portal-pane-${key}`);
         if (paneEl) paneEl.classList.toggle('hidden', key !== tabKey);
