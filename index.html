@@ -4779,6 +4779,9 @@ function doPost(e) {
         }catch(error){status.textContent=error.message||'Attendance check-in failed.';button.disabled=false;button.textContent='Try Again';}
       };
     }
+    if(new URLSearchParams(window.location.search).has('activity_checkin')){
+      openModal('member-portal-modal');
+    }
     async function saveChairActivityAttendance(event){
       event.preventDefault();
       if(!activeExecutiveSession?.isChairperson||!executiveAccessToken){showToast('Chairperson access is required.');return;}
