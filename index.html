@@ -2488,6 +2488,15 @@
       <div style="grid-column:1/-1;"><label class="field-label" for="chair-attendance-notes">Notes (optional)</label><input id="chair-attendance-notes" class="field-input" maxlength="500" placeholder="Role performed or brief attendance note"></div>
       <div><button type="submit" class="btn btn-forest" style="width:100%;">Save attendance record</button></div>
     </form>
+    <div style="margin-top:12px;padding:12px;border:1px solid #dbe5f1;border-radius:10px;background:#f7faff;">
+      <h5 style="font-size:.82rem;color:#123B72;margin:0 0 5px;">Generate Activity Check-in QR</h5>
+      <p style="font-size:.7rem;color:#52647a;margin:0 0 9px;">Select an activity above, then generate its QR code. Approved members scan it, sign in to their Member Account and confirm attendance. Generating a new code replaces the previous QR for that activity.</p>
+      <button type="button" id="chair-generate-activity-qr" class="btn btn-outline-forest" style="padding:8px 12px;font-size:.76rem;" onclick="generateChairActivityCheckinQr()">Generate / Refresh Activity QR</button>
+      <div id="chair-activity-qr-result" class="hidden" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px;">
+        <div id="chair-activity-qr-code" style="background:#fff;border:1px solid #dbe5f1;border-radius:9px;padding:9px;"></div>
+        <div style="min-width:180px;flex:1;"><strong id="chair-activity-qr-title" style="font-size:.8rem;color:#123B72;"></strong><p id="chair-activity-qr-link" style="font-size:.68rem;color:#52647a;overflow-wrap:anywhere;margin:5px 0;"></p><button type="button" class="btn btn-outline-forest" style="padding:6px 9px;font-size:.7rem;" onclick="printChairActivityCheckinQr()">Print QR sign</button></div>
+      </div>
+    </div>
     <div id="chair-attendance-status-message" role="status" style="font-size:.74rem;color:var(--muted);margin-top:8px;">Attendance records will load with the dashboard.</div>
     <div id="chair-attendance-summary" style="font-size:.75rem;margin-top:8px;"></div>
   </div></details><details style="border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:10px;"><summary style="cursor:pointer;font-weight:800;color:var(--forest);font-size:.86rem;">Budget control &amp; spending</summary><div style="padding-top:10px;"><div id="chair-command-budgets" style="font-size:.76rem;color:var(--muted);">Loading approved budgets…</div></div></details><div id="chair-command-impact-data" class="hidden"></div>
@@ -3002,6 +3011,12 @@ function doPost(e) {
                 <button type="button" id="member-copy-qr-link" class="btn btn-outline-forest" style="padding:8px 11px;font-size:.76rem;">Copy verification link</button>
               </div>
             </div>
+          </section>
+          <section id="member-activity-checkin-panel" class="hidden" style="margin-top:16px;padding:16px;border:1px solid #D97706;border-radius:13px;background:#fffaf0;">
+            <h4 style="font-size:.95rem;color:#123B72;margin:0 0 5px;">Activity QR Check-in</h4>
+            <p id="member-activity-checkin-label" style="font-size:.76rem;color:#52647a;margin:0 0 10px;">You opened an activity attendance link. Sign in with your approved member account to record your attendance.</p>
+            <button type="button" id="member-activity-checkin-button" class="btn btn-forest">Confirm My Attendance</button>
+            <p id="member-activity-checkin-status" role="status" aria-live="polite" style="font-size:.76rem;margin:9px 0 0;color:#52647a;"></p>
           </section>
           <section style="margin-top:16px;padding:16px;border:1px solid #dbe5f1;border-radius:13px;background:#fff;">
             <h4 style="font-size:.95rem;color:#123B72;margin:0 0 5px;">My Volunteer Service &amp; Impact</h4>
@@ -4301,6 +4316,7 @@ function doPost(e) {
       loadMemberAnnouncements();
       loadMemberServiceRecord(m.id);
       renderMemberQrPass(m);
+      prepareMemberActivityCheckin();
       const status=(m.payment_status||'pending').toLowerCase();
       const chairApproved=m.chair_approved===true;
       // The Treasurer approval flag is legacy-only and is not part of the membership decision.
@@ -4695,6 +4711,73 @@ function doPost(e) {
         const hours=attendance.reduce((n,a)=>n+Number(a.volunteer_hours||0),0);
         summary.innerHTML='<strong>'+present+'</strong> present records · <strong>'+hours.toFixed(2)+'</strong> volunteer hours recorded across '+attendance.length+' attendance entries.';
       }
+    }
+    let chairActivityCheckinPrintMarkup = '';
+    async function generateChairActivityCheckinQr(){
+      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken){showToast('Chairperson access is required.');return;}
+      const activityId=document.getElementById('chair-attendance-activity')?.value;
+      const message=document.getElementById('chair-attendance-status-message');
+      if(!activityId){if(message)message.textContent='Choose a club activity before generating its QR code.';return;}
+      const button=document.getElementById('chair-generate-activity-qr');if(button){button.disabled=true;button.textContent='Generating secure QR…';}
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/chairperson_issue_activity_checkin',{
+          method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,'Content-Type':'application/json'},
+          body:JSON.stringify({p_activity_id:activityId})
+        });
+        const code=await response.json().catch(()=>null);
+        if(!response.ok||!code)throw new Error(code?.message||code?.details||'Could not generate the activity QR code.');
+        const activitySelect=document.getElementById('chair-attendance-activity');
+        const title=activitySelect?.selectedOptions?.[0]?.textContent||'Club activity';
+        const link=new URL('/',window.location.origin);link.searchParams.set('activity_checkin',activityId);link.searchParams.set('checkin_code',code);link.hash='member-portal-modal';
+        const host=document.getElementById('chair-activity-qr-code');host.replaceChildren();
+        if(!window.QRCode)throw new Error('The QR generator library is unavailable. Refresh the page and try again.');
+        new QRCode(host,{text:link.toString(),width:176,height:176,colorDark:'#123B72',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+        document.getElementById('chair-activity-qr-title').textContent=title;
+        document.getElementById('chair-activity-qr-link').textContent=link.toString();
+        document.getElementById('chair-activity-qr-result').classList.remove('hidden');
+        chairActivityCheckinPrintMarkup='<main style="font-family:Arial,sans-serif;text-align:center;color:#123B72;padding:30px"><h1>Share A Smile Charity Club</h1><h2>Activity Attendance Check-in</h2><h3>'+escapeHtml(title)+'</h3><div id="print-activity-qr" style="display:inline-block;padding:15px;background:#fff"></div><p>Scan with your phone, sign in to your approved Member Account and confirm attendance.</p><p style="font-size:12px">One Smile, One Heart, One Community</p></main>';
+        showToast('Activity QR code generated.');
+      }catch(error){if(message)message.textContent=error.message||'Could not generate QR code.';}
+      finally{if(button){button.disabled=false;button.textContent='Generate / Refresh Activity QR';}}
+    }
+    function printChairActivityCheckinQr(){
+      if(!chairActivityCheckinPrintMarkup)return;
+      const source=document.getElementById('chair-activity-qr-code');
+      const image=source?.querySelector('canvas')?.toDataURL('image/png')||source?.querySelector('img')?.src;
+      if(!image){showToast('Generate the QR code first.');return;}
+      const title=document.getElementById('chair-activity-qr-title')?.textContent||'Club activity';
+      const w=window.open('','_blank','width=700,height=800');if(!w){showToast('Allow pop-ups to print the QR sign.');return;}
+      w.document.write('<!doctype html><html><head><title>Activity QR Check-in</title></head><body style="font-family:Arial,sans-serif;text-align:center;color:#123B72;padding:28px"><h1>Share A Smile Charity Club</h1><h2>Activity Attendance Check-in</h2><h3>'+escapeHtml(title)+'</h3><img src="'+image+'" alt="Activity attendance QR code" style="width:220px;height:220px"><p>Scan with your phone, sign in to your approved Member Account and confirm attendance.</p><p>One Smile, One Heart, One Community</p><script>window.onload=()=>window.print()<\/script></body></html>');w.document.close();
+    }
+    function prepareMemberActivityCheckin(){
+      const params=new URLSearchParams(window.location.search);
+      const activityId=params.get('activity_checkin'),code=params.get('checkin_code');
+      const panel=document.getElementById('member-activity-checkin-panel');
+      if(!panel)return;
+      const validUuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      panel.classList.toggle('hidden',!(activityId&&code&&validUuid.test(activityId)&&validUuid.test(code)));
+      if(!(activityId&&code&&validUuid.test(activityId)&&validUuid.test(code)))return;
+      const button=document.getElementById('member-activity-checkin-button');
+      const status=document.getElementById('member-activity-checkin-status');
+      button.disabled=false;button.textContent='Confirm My Attendance';
+      status.textContent='Your attendance will be recorded only after you confirm.';
+      button.onclick=async()=>{
+        if(!memberAccessToken){status.textContent='Please sign in to your approved member account first.';return;}
+        button.disabled=true;button.textContent='Checking in…';status.textContent='Verifying your membership and activity QR…';
+        try{
+          const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/member_check_in_activity',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+memberAccessToken,'Content-Type':'application/json'},body:JSON.stringify({p_activity_id:activityId,p_checkin_code:code})});
+          const result=await response.json().catch(()=>null);
+          if(!response.ok)throw new Error(result?.message||result?.details||'Attendance could not be confirmed.');
+          status.textContent='Attendance confirmed for '+(result?.activity_title||'this activity')+'. Your service record is refreshing.';
+          button.textContent='Attendance Confirmed';
+          params.delete('activity_checkin');params.delete('checkin_code');
+          const cleanUrl=window.location.pathname+(params.toString()?'?'+params.toString():'')+window.location.hash;
+          window.history.replaceState({},document.title,cleanUrl);
+          const memberId=document.getElementById('member-dash-regno')?.textContent;
+          const rows=await fetch(SUPABASE_URL+'/rest/v1/members?select=id&registration_no=eq.'+encodeURIComponent(memberId),{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+memberAccessToken}}).then(r=>r.json()).catch(()=>[]);
+          if(Array.isArray(rows)&&rows[0])await loadMemberServiceRecord(rows[0].id);
+        }catch(error){status.textContent=error.message||'Attendance check-in failed.';button.disabled=false;button.textContent='Try Again';}
+      };
     }
     async function saveChairActivityAttendance(event){
       event.preventDefault();
