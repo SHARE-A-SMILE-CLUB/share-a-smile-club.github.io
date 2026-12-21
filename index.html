@@ -2451,6 +2451,68 @@
               <div><button id="issue-office-password-btn" type="submit" class="btn btn-forest" style="width:100%;">Generate / Reset Office PIN</button><button id="share-office-pin-whatsapp" type="button" class="btn btn-outline-forest hidden" style="width:100%;margin-top:8px;" onclick="shareLatestOfficePinOnWhatsApp()">Share PIN through WhatsApp</button><button id="share-office-pin-email" type="button" class="btn btn-outline-forest hidden" style="width:100%;margin-top:8px;" onclick="shareLatestOfficePinByEmail()">Open Gmail Draft to Share PIN</button><div id="office-credential-message" role="status" aria-live="polite" style="font-size:.82rem;margin-top:8px;white-space:pre-wrap;"></div></div>
             </form>
           </div>
+          <section id="governance-registers-hub" style="background:#fff;border:1px solid #dbe5f1;border-radius:16px;padding:16px;margin:0 0 16px;box-shadow:0 6px 18px rgba(18,59,114,.05);">
+            <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;">
+              <div><span class="badge badge-forest">Executive governance</span><h3 style="font-size:1.08rem;color:#123B72;margin:7px 0 3px;">Accountability, Projects &amp; Governance Registers</h3><p style="font-size:.76rem;color:#64748b;">Tasks, project delivery and impact reports remain in their existing portal modules. Use these registers for official correspondence, elections and leadership handover.</p></div>
+              <button type="button" class="btn btn-outline-forest" style="padding:8px 11px;font-size:.74rem;" onclick="loadGovernanceRegisters()">Refresh registers</button>
+            </div>
+            <details open style="margin-top:12px;border:1px solid #e2e8f0;border-radius:11px;padding:12px;">
+              <summary style="cursor:pointer;font-weight:800;color:#123B72;">Official Correspondence Register</summary>
+              <form id="sas-correspondence-form" onsubmit="saveClubCorrespondence(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;margin-top:12px;">
+                <div><label class="field-label" for="sas-corr-direction">Direction</label><select id="sas-corr-direction" class="field-select" required><option value="outgoing">Outgoing request / letter</option><option value="incoming">Incoming letter / response</option></select></div>
+                <div><label class="field-label" for="sas-corr-organisation">Organisation / institution</label><input id="sas-corr-organisation" class="field-input" maxlength="180" required placeholder="Organisation name"></div>
+                <div><label class="field-label" for="sas-corr-subject">Subject</label><input id="sas-corr-subject" class="field-input" maxlength="220" required placeholder="Partnership request, approval…"></div>
+                <div><label class="field-label" for="sas-corr-contact">Contact person</label><input id="sas-corr-contact" class="field-input" maxlength="140" placeholder="Optional"></div>
+                <div><label class="field-label" for="sas-corr-email">Contact email</label><input id="sas-corr-email" class="field-input" type="email" maxlength="180" placeholder="Optional"></div>
+                <div><label class="field-label" for="sas-corr-date">Date sent / received</label><input id="sas-corr-date" class="field-input" type="date"></div>
+                <div><label class="field-label" for="sas-corr-status">Current status</label><select id="sas-corr-status" class="field-select"><option value="prepared">Prepared</option><option value="sent">Sent</option><option value="acknowledged">Acknowledged</option><option value="responded">Responded</option><option value="approved">Approved</option><option value="declined">Declined</option><option value="closed">Closed</option></select></div>
+                <div><label class="field-label" for="sas-corr-followup">Follow-up date</label><input id="sas-corr-followup" class="field-input" type="date"></div>
+                <div style="grid-column:1/-1;"><label class="field-label" for="sas-corr-notes">Notes / next action</label><textarea id="sas-corr-notes" class="field-input" rows="2" maxlength="3000" placeholder="Record the outcome, reference number or next action"></textarea></div>
+                <div style="grid-column:1/-1;"><button type="submit" class="btn btn-forest">Save correspondence record</button><span id="sas-corr-status-msg" role="status" style="font-size:.75rem;margin-left:8px;"></span></div>
+              </form>
+              <div id="sas-correspondence-list" style="margin-top:12px;font-size:.78rem;color:#475569;">Refresh to load correspondence.</div>
+            </details>
+            <details style="margin-top:10px;border:1px solid #e2e8f0;border-radius:11px;padding:12px;">
+              <summary style="cursor:pointer;font-weight:800;color:#123B72;">Elections &amp; Nomination Register</summary>
+              <div id="sas-election-chair-controls" class="hidden">
+                <form id="sas-election-cycle-form" onsubmit="saveClubElectionCycle(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;margin-top:12px;padding:11px;background:#f7faff;border-radius:10px;">
+                  <div><label class="field-label" for="sas-election-title">Election / transition title</label><input id="sas-election-title" class="field-input" required maxlength="180" placeholder="e.g. 2027 Executive Elections"></div>
+                  <div><label class="field-label" for="sas-election-year">Election year</label><input id="sas-election-year" class="field-input" type="number" min="2020" max="2100" value="2027" required></div>
+                  <div><label class="field-label" for="sas-election-nom-open">Nominations open</label><input id="sas-election-nom-open" class="field-input" type="date"></div>
+                  <div><label class="field-label" for="sas-election-nom-close">Nominations close</label><input id="sas-election-nom-close" class="field-input" type="date"></div>
+                  <div><label class="field-label" for="sas-election-vote-start">Voting starts</label><input id="sas-election-vote-start" class="field-input" type="date"></div>
+                  <div><label class="field-label" for="sas-election-vote-end">Voting ends</label><input id="sas-election-vote-end" class="field-input" type="date"></div>
+                  <div style="grid-column:1/-1;"><label class="field-label" for="sas-election-notes">Rules / notes</label><textarea id="sas-election-notes" class="field-input" rows="2" maxlength="3000"></textarea><button class="btn btn-forest" type="submit" style="margin-top:8px;">Create election cycle</button></div>
+                </form>
+              </div>
+              <form id="sas-election-nomination-form" onsubmit="saveClubNomination(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;margin-top:12px;">
+                <div><label class="field-label" for="sas-nom-cycle">Election cycle</label><select id="sas-nom-cycle" class="field-select" required><option value="">Choose cycle</option></select></div>
+                <div><label class="field-label" for="sas-nom-office">Office sought</label><select id="sas-nom-office" class="field-select" required><option value="">Choose office</option><option>Chairperson</option><option>Vice Chairperson</option><option>Secretary General</option><option>Assistant Secretary</option><option>Treasurer</option><option>Organising Secretary</option><option>Publicity Officer</option><option>Projects Coordinator</option><option>Welfare Coordinator</option><option>Partnership Coordinator</option><option>Ordinary Members Representative</option><option>Director of Community Outreach</option><option>Donations Coordinator</option><option>Education and Mentorship Officer</option><option>Director of Programmes</option></select></div>
+                <div><label class="field-label" for="sas-nom-name">Candidate full name</label><input id="sas-nom-name" class="field-input" required maxlength="140"></div>
+                <div style="grid-column:1/-1;"><label class="field-label" for="sas-nom-statement">Candidate statement / nomination note</label><textarea id="sas-nom-statement" class="field-input" rows="2" maxlength="3000"></textarea><button class="btn btn-outline-forest" type="submit" style="margin-top:8px;">Register nomination</button></div>
+              </form>
+              <div id="sas-election-list" style="margin-top:12px;font-size:.78rem;color:#475569;">No election cycles loaded yet.</div>
+              <div id="sas-nomination-list" style="margin-top:10px;font-size:.78rem;color:#475569;"></div>
+            </details>
+            <details style="margin-top:10px;border:1px solid #e2e8f0;border-radius:11px;padding:12px;">
+              <summary style="cursor:pointer;font-weight:800;color:#123B72;">Leadership Handover &amp; Continuity Register</summary>
+              <div id="sas-handover-chair-controls" class="hidden">
+                <form id="sas-handover-form" onsubmit="saveClubHandover(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;margin-top:12px;padding:11px;background:#f7faff;border-radius:10px;">
+                  <div><label class="field-label" for="sas-handover-cycle">Election cycle</label><select id="sas-handover-cycle" class="field-select" required><option value="">Choose cycle</option></select></div>
+                  <div><label class="field-label" for="sas-handover-office">Office</label><select id="sas-handover-office" class="field-select" required><option>Chairperson</option><option>Vice Chairperson</option><option>Secretary General</option><option>Assistant Secretary</option><option>Treasurer</option><option>Organising Secretary</option><option>Publicity Officer</option><option>Projects Coordinator</option><option>Welfare Coordinator</option><option>Partnership Coordinator</option><option>Ordinary Members Representative</option><option>Director of Community Outreach</option><option>Donations Coordinator</option><option>Education and Mentorship Officer</option><option>Director of Programmes</option></select></div>
+                  <div><label class="field-label" for="sas-handover-outgoing">Outgoing officer</label><input id="sas-handover-outgoing" class="field-input" required maxlength="140"></div>
+                  <div><label class="field-label" for="sas-handover-incoming">Incoming officer</label><input id="sas-handover-incoming" class="field-input" required maxlength="140"></div>
+                  <div><label class="field-label" for="sas-handover-date">Handover date</label><input id="sas-handover-date" class="field-input" type="date"></div>
+                  <div><label class="field-label" for="sas-handover-status">Handover status</label><select id="sas-handover-status" class="field-select"><option value="pending">Pending</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="deferred">Deferred</option></select></div>
+                  <div style="grid-column:1/-1;"><label class="field-label" for="sas-handover-records">Records / assets transferred</label><textarea id="sas-handover-records" class="field-input" rows="2" maxlength="4000"></textarea></div>
+                  <div style="grid-column:1/-1;"><label class="field-label" for="sas-handover-actions">Outstanding actions / follow-up</label><textarea id="sas-handover-actions" class="field-input" rows="2" maxlength="3000"></textarea><button class="btn btn-forest" type="submit" style="margin-top:8px;">Save handover record</button></div>
+                </form>
+              </div>
+              <div id="sas-handover-list" style="margin-top:12px;font-size:.78rem;color:#475569;">Handover records will appear here.</div>
+            </details>
+            <p style="font-size:.68rem;color:#64748b;margin:10px 0 0;">Election records support nomination administration and manual result recording; this is not an electronic voting system. Keep ballot secrecy and official university election rules outside this register. Handover records remain restricted to authenticated executives.</p>
+            <div id="sas-governance-status" role="status" style="font-size:.72rem;color:#64748b;margin-top:8px;"></div>
+          </section>
           <section id="chair-command-centre" style="background:#fff;border:1.5px solid var(--forest-border);border-radius:14px;padding:16px;margin:0 0 16px;box-shadow:var(--shadow-sm);">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
     <div><div style="font-size:.72rem;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;">Share A Smile • Governance overview</div><h3 style="font-size:1.15rem;color:var(--forest);margin:4px 0;">Chairperson Command Centre</h3><p style="font-size:.78rem;color:var(--muted);margin:0;">A live overview of membership, finances, executive reports and upcoming activities.</p></div>
@@ -5877,6 +5939,52 @@ function doPost(e) {
 
 
 
+    window.clubCorrespondenceRows=[];window.clubElectionCycles=[];window.clubNominationRows=[];window.clubHandoverRows=[];
+    const governanceApi=async(path,options={})=>{
+      if(!executiveAccessToken||!activeExecutiveSession)throw new Error('Please sign in to your executive office again.');
+      const response=await fetch(SUPABASE_URL+'/rest/v1/'+path,{...options,headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,'Content-Type':'application/json',...(options.headers||{})}});
+      const data=await response.json().catch(()=>[]);
+      if(!response.ok)throw new Error(data.message||data.details||data.hint||'The register could not be updated.');
+      return data;
+    };
+    function governanceSafe(v){return escapeHtml(String(v??''));}
+    async function loadGovernanceRegisters(){
+      if(!activeExecutiveSession||!executiveAccessToken)return;
+      const chair=!!activeExecutiveSession.isChairperson;
+      document.getElementById('sas-election-chair-controls')?.classList.toggle('hidden',!chair);
+      document.getElementById('sas-handover-chair-controls')?.classList.toggle('hidden',!chair);
+      const status=document.getElementById('sas-governance-status');if(status)status.textContent='Loading official registers…';
+      try{
+        const [corr,cycles,noms,handovers]=await Promise.all([
+          governanceApi('club_correspondence_register?select=id,direction,reference_no,organisation,subject,contact_name,contact_email,sent_received_on,status,assigned_office,follow_up_date,notes,created_at&order=created_at.desc&limit=250'),
+          governanceApi('club_election_cycles?select=id,title,election_year,status,nominations_open,nominations_close,voting_start,voting_end,notes,created_at&order=election_year.desc,created_at.desc&limit=80'),
+          governanceApi('club_election_nominations?select=id,cycle_id,office,candidate_name,statement,status,review_note,created_at&order=created_at.desc&limit=500'),
+          governanceApi('club_leadership_handovers?select=id,cycle_id,office,outgoing_name,incoming_name,handover_date,records_transferred,outstanding_actions,status,created_at&order=created_at.desc&limit=300')
+        ]);
+        window.clubCorrespondenceRows=corr;window.clubElectionCycles=cycles;window.clubNominationRows=noms;window.clubHandoverRows=handovers;
+        const c=document.getElementById('sas-correspondence-list');
+        if(c)c.innerHTML=corr.length?corr.map(x=>'<article style="padding:10px;border:1px solid #e2e8f0;border-radius:9px;margin:7px 0;background:#fff;"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong>'+governanceSafe(x.organisation)+' · '+governanceSafe(x.subject)+'</strong><span>'+governanceSafe(x.status.replace('_',' '))+'</span></div><div style="font-size:.7rem;color:#64748b;margin-top:4px;">'+governanceSafe(x.direction)+' · '+governanceSafe(x.assigned_office)+' · '+governanceSafe(x.sent_received_on||'Date not recorded')+(x.follow_up_date?' · Follow-up '+governanceSafe(x.follow_up_date):'')+'</div>'+(x.notes?'<p style="font-size:.76rem;margin-top:6px;white-space:pre-wrap;">'+governanceSafe(x.notes)+'</p>':'')+(chair?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;">'+['sent','acknowledged','responded','approved','declined','closed'].map(s=>'<button type="button" class="btn btn-outline-forest" style="padding:5px 8px;font-size:.65rem;" onclick="updateClubCorrespondence(\''+x.id+'\',\''+s+'\')">'+s+'</button>').join('')+'</div>':'')+'</article>').join(''):'<p>No correspondence records have been entered yet.</p>';
+        const cycleSelects=['sas-nom-cycle','sas-handover-cycle'];cycleSelects.forEach(id=>{const el=document.getElementById(id);if(el){const selected=el.value;el.innerHTML='<option value="">Choose cycle</option>'+cycles.map(x=>'<option value="'+x.id+'">'+governanceSafe(x.title)+' · '+x.election_year+'</option>').join('');if(cycles.some(x=>x.id===selected))el.value=selected;}});
+        const cl=document.getElementById('sas-election-list');
+        if(cl)cl.innerHTML=cycles.length?cycles.map(x=>'<article style="padding:10px;border:1px solid #e2e8f0;border-radius:9px;margin:7px 0;"><strong>'+governanceSafe(x.title)+'</strong> · '+governanceSafe(x.election_year)+'<div style="font-size:.72rem;color:#64748b;margin-top:4px;">Status: '+governanceSafe(x.status.replace('_',' '))+' · Nominations: '+governanceSafe(x.nominations_open||'—')+' to '+governanceSafe(x.nominations_close||'—')+'</div>'+(chair?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;">'+['planning','nominations_open','voting','closed','ratified','handed_over'].map(s=>'<button type="button" class="btn btn-outline-forest" style="padding:5px 8px;font-size:.65rem;" onclick="updateClubElectionCycle(\''+x.id+'\',\''+s+'\')">'+s.replace('_',' ')+'</button>').join('')+'</div>':'')+'</article>').join(''):'<p>No election cycle has been created.</p>';
+        const nl=document.getElementById('sas-nomination-list');
+        if(nl)nl.innerHTML='<strong>Nomination register ('+noms.length+')</strong>'+(noms.length?noms.map(x=>'<article style="padding:8px;border-bottom:1px solid #e2e8f0;"><b>'+governanceSafe(x.candidate_name)+'</b> · '+governanceSafe(x.office)+' · '+governanceSafe(cycles.find(y=>y.id===x.cycle_id)?.title||'Election cycle')+'<div style="font-size:.7rem;color:#64748b;">'+governanceSafe(x.status)+(x.review_note?' · '+governanceSafe(x.review_note):'')+'</div>'+(chair&&['submitted','eligible'].includes(x.status)?'<div style="display:flex;gap:6px;margin-top:5px;">'+['eligible','rejected','elected','not_elected','withdrawn'].map(s=>'<button type="button" class="btn btn-outline-forest" style="padding:4px 7px;font-size:.64rem;" onclick="updateClubNomination(\''+x.id+'\',\''+s+'\')">'+s.replace('_',' ')+'</button>').join('')+'</div>':'')+'</article>').join(''):'<p>No nominations registered yet.</p>');
+        const hl=document.getElementById('sas-handover-list');
+        if(hl)hl.innerHTML=handovers.length?handovers.map(x=>'<article style="padding:9px;border:1px solid #e2e8f0;border-radius:8px;margin:6px 0;"><b>'+governanceSafe(x.office)+'</b> · '+governanceSafe(x.outgoing_name)+' → '+governanceSafe(x.incoming_name)+'<div style="font-size:.7rem;color:#64748b;">'+governanceSafe(x.status.replace('_',' '))+' · '+governanceSafe(x.handover_date||'Date pending')+'</div><p style="font-size:.74rem;margin-top:5px;">Records: '+governanceSafe(x.records_transferred||'Not recorded')+'</p><p style="font-size:.74rem;">Outstanding: '+governanceSafe(x.outstanding_actions||'None recorded')+'</p></article>').join(''):'<p>No handover records yet.</p>';
+        if(status)status.textContent='Registers refreshed. Correspondence: '+corr.length+' · election cycles: '+cycles.length+' · nominations: '+noms.length+' · handovers: '+handovers.length+'.';
+      }catch(error){if(status)status.textContent='Register loading issue: '+error.message;}
+    }
+    async function saveClubCorrespondence(event){
+      event.preventDefault();const form=event.target,status=document.getElementById('sas-corr-status-msg');
+      const v=id=>document.getElementById(id)?.value.trim()||'';
+      try{await governanceApi('club_correspondence_register',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({direction:v('sas-corr-direction'),organisation:v('sas-corr-organisation'),subject:v('sas-corr-subject'),contact_name:v('sas-corr-contact')||null,contact_email:v('sas-corr-email')||null,sent_received_on:v('sas-corr-date')||null,status:v('sas-corr-status'),follow_up_date:v('sas-corr-followup')||null,notes:v('sas-corr-notes'),assigned_office:activeExecutiveSession.position,created_by:activeExecutiveSession.authUserId})});form.reset();if(status)status.textContent='Correspondence saved.';await recordExecutiveActivity('Recorded official correspondence',v('sas-corr-organisation')+' · '+v('sas-corr-subject'));await loadGovernanceRegisters();}catch(e){if(status)status.textContent=e.message;}
+    }
+    async function updateClubCorrespondence(id,statusValue){if(!activeExecutiveSession?.isChairperson)return;try{await governanceApi('club_correspondence_register?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:statusValue,reviewed_by:activeExecutiveSession.authUserId,updated_at:new Date().toISOString()})});await loadGovernanceRegisters();}catch(e){showToast(e.message);}}
+    async function saveClubElectionCycle(event){event.preventDefault();if(!activeExecutiveSession?.isChairperson)return;const v=id=>document.getElementById(id)?.value||'';try{await governanceApi('club_election_cycles',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({title:v('sas-election-title'),election_year:Number(v('sas-election-year')),nominations_open:v('sas-election-nom-open')||null,nominations_close:v('sas-election-nom-close')||null,voting_start:v('sas-election-vote-start')||null,voting_end:v('sas-election-vote-end')||null,notes:v('sas-election-notes'),created_by:activeExecutiveSession.authUserId})});event.target.reset();document.getElementById('sas-election-year').value='2027';await loadGovernanceRegisters();showToast('Election cycle created.');}catch(e){showToast(e.message);}}
+    async function updateClubElectionCycle(id,status){if(!activeExecutiveSession?.isChairperson)return;try{await governanceApi('club_election_cycles?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status,updated_at:new Date().toISOString()})});await loadGovernanceRegisters();}catch(e){showToast(e.message);}}
+    async function saveClubNomination(event){event.preventDefault();const v=id=>document.getElementById(id)?.value.trim()||'';try{await governanceApi('club_election_nominations',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({cycle_id:v('sas-nom-cycle'),office:v('sas-nom-office'),candidate_name:v('sas-nom-name'),statement:v('sas-nom-statement'),created_by:activeExecutiveSession.authUserId})});event.target.reset();await loadGovernanceRegisters();showToast('Nomination recorded.');}catch(e){showToast(e.message);}}
+    async function updateClubNomination(id,status){if(!activeExecutiveSession?.isChairperson)return;const note=window.prompt('Optional review note:')||null;try{await governanceApi('club_election_nominations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status,reviewed_by:activeExecutiveSession.authUserId,review_note:note})});await loadGovernanceRegisters();}catch(e){showToast(e.message);}}
+    async function saveClubHandover(event){event.preventDefault();if(!activeExecutiveSession?.isChairperson)return;const v=id=>document.getElementById(id)?.value.trim()||'';try{await governanceApi('club_leadership_handovers',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({cycle_id:v('sas-handover-cycle'),office:v('sas-handover-office'),outgoing_name:v('sas-handover-outgoing'),incoming_name:v('sas-handover-incoming'),handover_date:v('sas-handover-date')||null,status:v('sas-handover-status'),records_transferred:v('sas-handover-records'),outstanding_actions:v('sas-handover-actions'),created_by:activeExecutiveSession.authUserId})});event.target.reset();await loadGovernanceRegisters();showToast('Leadership handover record saved.');}catch(e){showToast(e.message);}}
     window.clubContentRows=[];
     const contentStatusLabels={draft:'Draft',submitted:'Awaiting Chairperson review',approved:'Approved copy',published:'Published',rejected:'Returned for edits'};
     async function loadClubContentCalendar(){
@@ -6114,7 +6222,7 @@ function doPost(e) {
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h4 style="font-size:.9rem;color:var(--forest);margin:0;">${activeExecutiveSession.isChairperson?'All office tasks':'Tasks assigned to '+escapeHtml(activeExecutiveSession.position)}</h4><div style="display:flex;gap:7px;flex-wrap:wrap;"><button type="button" class="btn btn-outline-forest" style="padding:7px 10px;font-size:.75rem;" onclick="generateExecutivePerformancePdf()">Performance PDF</button><button type="button" class="btn btn-outline-forest" style="padding:7px 10px;font-size:.75rem;" onclick="loadExecutiveTasks()">Refresh tasks</button></div></div>
           <div id="executive-task-list" style="margin-top:9px;">Loading office tasks…</div>
         </section>`;
-      container.insertAdjacentHTML('beforeend',taskPanel);loadExecutiveTasks();loadClubProjects();loadClubContentCalendar();
+      container.insertAdjacentHTML('beforeend',taskPanel);loadExecutiveTasks();loadClubProjects();loadClubContentCalendar();loadGovernanceRegisters();
       container.insertAdjacentHTML('beforeend',reportPanel);loadWeeklyExecutiveReports();
 
       if (['Treasurer','Chairperson'].includes(activeExecutiveSession.position)) {
