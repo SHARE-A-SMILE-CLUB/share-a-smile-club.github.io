@@ -2412,7 +2412,10 @@
             <details id="chair-digital-archives" style="margin-top:12px;border:1px solid #dbe5f1;border-radius:12px;padding:12px;background:#fff;">
               <summary style="cursor:pointer;color:#123B72;font-weight:800;font-size:.88rem;">Digital Club Archives · executive reports, announcements &amp; project history</summary>
               <p style="font-size:.73rem;color:#64748b;margin:7px 0 10px;">Chairperson-only archive of records already stored in the club database. This view does not expose private records publicly.</p>
-              <button type="button" class="btn btn-outline-forest" style="padding:7px 11px;font-size:.75rem;" onclick="loadChairDigitalArchives()">Refresh digital archives</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;">
+                <input id="chair-archive-search" type="search" class="field-input" aria-label="Search digital club archives" placeholder="Search reports, announcements, projects and updates…" oninput="filterChairDigitalArchives()" style="flex:1;min-width:220px;">
+                <button type="button" class="btn btn-outline-forest" style="padding:7px 11px;font-size:.75rem;" onclick="loadChairDigitalArchives()">Refresh digital archives</button>
+              </div>
               <div id="chair-archive-status" role="status" style="font-size:.74rem;color:#64748b;margin:8px 0;">Open this section and refresh to load the latest archived records.</div>
               <div id="chair-archive-list" style="display:grid;gap:10px;"></div>
             </details>
@@ -2522,6 +2525,17 @@
   <div id="chair-command-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0;">
     <div style="background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:12px;">Loading membership and finance totals…</div>
   </div>
+  <section id="chair-executive-operations" style="margin:14px 0;padding:14px;border:1px solid #dce5f1;border-radius:13px;background:#f8fbff;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div><h4 style="font-size:.98rem;color:#123B72;margin:2px 0 4px;">Executive accountability &amp; project portfolio</h4><p style="font-size:.72rem;color:#64748b;margin:0;">Live task deadlines, officer submissions and project progress from existing club records.</p></div>
+      <span style="font-size:.68rem;color:#64748b;">Chairperson-only overview</span>
+    </div>
+    <div id="chair-executive-ops-metrics" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:12px 0;"><p style="font-size:.75rem;color:#64748b;">Loading executive tasks and projects…</p></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;">
+      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:11px;"><h5 style="font-size:.82rem;color:#123B72;margin:0 0 7px;">Tasks needing attention</h5><div id="chair-executive-ops-tasks" style="font-size:.74rem;color:#475569;">Loading tasks…</div></div>
+      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:11px;"><h5 style="font-size:.82rem;color:#123B72;margin:0 0 7px;">Project portfolio</h5><div id="chair-executive-ops-projects" style="font-size:.74rem;color:#475569;">Loading projects…</div></div>
+    </div>
+  </section>
   <section id="chair-membership-analytics" style="margin:14px 0;padding:14px;border:1px solid #dce5f1;border-radius:13px;background:#f7faff;">
     <h4 style="font-size:.98rem;color:#123B72;margin:2px 0 10px;">Membership intelligence · Registration &amp; approval pipeline</h4>
     <div id="chair-membership-stage-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;"></div>
@@ -4673,7 +4687,7 @@ function doPost(e) {
         return Array.isArray(data)?data:[];
       };
       try{
-        const [members,ledger,reports,activities,executiveActivities,budgets,allActivities,attendance,projects,contentItems]=await Promise.all([
+        const [members,ledger,reports,activities,executiveActivities,budgets,allActivities,attendance,projects,contentItems,tasks,projectPortfolio]=await Promise.all([
           get('members?select=id,registration_no,full_name,student_id,email,phone,payment_status,chair_approved,treasurer_approved,created_at&order=created_at.desc&limit=2000'),
           get('finance_ledger_entries?select=entry_type,category,amount,transaction_date&limit=2000'),
           get('executive_reports?select=id,office,week_start,report,created_at&order=created_at.desc&limit=12'),
@@ -4683,7 +4697,9 @@ function doPost(e) {
           get('executive_calendar_activities?select=id,title,description,category,location,starts_at,ends_at&order=starts_at.desc&limit=100'),
           get('club_activity_attendance?select=id,activity_id,member_id,attendance_status,volunteer_hours,notes,created_at&limit=3000'),
           get('club_projects?select=id,title,status,created_at&status=in.(proposed,under_review)&order=created_at.desc&limit=20'),
-          get('club_content_items?select=id,title,channel,status,scheduled_for,created_at&status=eq.submitted&order=created_at.desc&limit=20')
+          get('club_content_items?select=id,title,channel,status,scheduled_for,created_at&status=eq.submitted&order=created_at.desc&limit=20'),
+          get('executive_tasks?select=id,title,description,assigned_office,due_date,priority,status&order=due_date.asc.nullslast,created_at.desc&limit=500'),
+          get('club_projects?select=id,title,status,created_at&order=created_at.desc&limit=200')
         ]);
         const norm=x=>String(x||'').toLowerCase();
         const rejected=members.filter(m=>norm(m.payment_status)==='rejected');
@@ -4697,6 +4713,33 @@ function doPost(e) {
         const now=new Date();
         const monthStart=new Date(now.getFullYear(),now.getMonth(),1).toISOString().slice(0,10);
         const monthIncome=ledger.filter(x=>norm(x.entry_type)==='income'&&String(x.transaction_date)>=monthStart).reduce((s,x)=>s+Number(x.amount||0),0);
+        const today=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Nairobi'});
+        const taskCounts={pending:0,in_progress:0,submitted:0,needs_revision:0,completed:0};
+        tasks.forEach(t=>{if(Object.prototype.hasOwnProperty.call(taskCounts,t.status))taskCounts[t.status]++;});
+        const overdueTasks=tasks.filter(t=>t.due_date&&String(t.due_date).slice(0,10)<today&&!['completed'].includes(norm(t.status)));
+        const openTasks=tasks.filter(t=>!['completed'].includes(norm(t.status))).sort((a,b)=>(a.due_date||'9999-12-31').localeCompare(b.due_date||'9999-12-31')).slice(0,8);
+        const projectCounts={proposed:0,under_review:0,approved:0,in_progress:0,completed:0,on_hold:0};
+        projectPortfolio.forEach(p=>{if(Object.prototype.hasOwnProperty.call(projectCounts,p.status))projectCounts[p.status]++;});
+        const projectNode=document.getElementById('chair-executive-ops-metrics');
+        const taskMetric=(label,value)=>'<article style="background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:9px;"><div style="font-size:.64rem;color:#64748b;font-weight:800;text-transform:uppercase;">'+label+'</div><div style="font-size:1.22rem;font-weight:900;color:#123B72;margin-top:3px;">'+value+'</div></article>';
+        if(projectNode)projectNode.innerHTML=[
+          taskMetric('Assigned tasks',tasks.length),
+          taskMetric('In progress',taskCounts.in_progress),
+          taskMetric('Awaiting review',taskCounts.submitted),
+          taskMetric('Overdue tasks',overdueTasks.length),
+          taskMetric('Active projects',projectCounts.approved+projectCounts.in_progress),
+          taskMetric('Completed projects',projectCounts.completed)
+        ].join('');
+        const taskNode=document.getElementById('chair-executive-ops-tasks');
+        if(taskNode)taskNode.innerHTML=openTasks.length?openTasks.map(t=>{
+          const late=t.due_date&&String(t.due_date).slice(0,10)<today;
+          return '<article style="padding:7px 0;border-top:1px solid #edf1f6;"><strong style="color:#123B72;">'+escapeHtml(t.title||'Untitled task')+'</strong><div style="font-size:.68rem;color:#64748b;">'+escapeHtml(t.assigned_office||'Unassigned office')+' · '+escapeHtml(String(t.status||'pending').replace(/_/g,' '))+'</div><div style="font-size:.67rem;color:'+(late?'#b42318':'#64748b')+';">'+(t.due_date?'Due '+escapeHtml(String(t.due_date).slice(0,10))+(late?' · OVERDUE':''):'No deadline set')+'</div></article>';
+        }).join(''):'<p>No outstanding executive tasks.</p>';
+        const portfolioNode=document.getElementById('chair-executive-ops-projects');
+        if(portfolioNode){
+          const activeProjects=projectPortfolio.filter(p=>!['completed'].includes(norm(p.status))).slice(0,8);
+          portfolioNode.innerHTML='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">'+Object.entries(projectCounts).filter(([,v])=>v>0).map(([k,v])=>'<span style="background:#f1f5f9;border-radius:20px;padding:4px 7px;font-size:.64rem;color:#334155;">'+escapeHtml(k.replace(/_/g,' '))+': <b>'+v+'</b></span>').join('')+'</div>'+(activeProjects.length?activeProjects.map(p=>'<article style="padding:7px 0;border-top:1px solid #edf1f6;"><strong style="color:#123B72;">'+escapeHtml(p.title||'Untitled project')+'</strong><div style="font-size:.68rem;color:#64748b;">'+escapeHtml(String(p.status||'status pending').replace(/_/g,' '))+'</div></article>').join(''):'<p>No active projects are recorded.</p>');
+        }
         const money=n=>'KSh '+Number(n||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
         const cards=[
           ['Total registrations',members.length,'All submitted applications'],
@@ -7614,6 +7657,18 @@ function doPost(e) {
         status.textContent='Archive refreshed: '+reports.length+' reports, '+announcements.length+' announcements, '+projects.length+' projects and '+updates.length+' project updates.';
       }catch(error){status.textContent='The archive could not be fully loaded: '+(error.message||'Please try again.');}
     }
+    window.filterChairDigitalArchives=function(){
+      const query=(document.getElementById('chair-archive-search')?.value||'').trim().toLocaleLowerCase();
+      const host=document.getElementById('chair-archive-list');if(!host)return;
+      host.querySelectorAll('section').forEach(section=>{
+        const entries=[...section.querySelectorAll('details')];
+        let visible=0;
+        entries.forEach(entry=>{const match=!query||entry.textContent.toLocaleLowerCase().includes(query);entry.hidden=!match;if(match)visible++;});
+        const heading=section.querySelector('h4');
+        const headingMatch=!!query&&heading?.textContent.toLocaleLowerCase().includes(query);
+        section.hidden=!!query&&visible===0&&!headingMatch;
+      });
+    };
     window.loadChairDigitalArchives=loadChairDigitalArchives;
     async function generateAnnualImpactReport(){
       if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return showToast('Chairperson access is required to generate the annual impact report.');
