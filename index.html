@@ -2595,6 +2595,25 @@
               <p style="font-size:.7rem;color:#64748b;margin-top:12px;">Official club-issued Certificate of Membership and Appreciation. This is not a Laikipia University academic award or degree certificate. Confirm the member's graduation status before issuing and obtain all three authorized signatures.</p>
             </section>
             <section style="background:#fff;border:1px solid #dbe5f1;border-radius:16px;padding:18px;margin-bottom:14px;">
+              <span class="badge badge-gold">Chairperson only · Next elections</span>
+              <h3 style="font-size:1.08rem;color:#123B72;margin:7px 0 5px;">Outgoing Executive Service Certificates</h3>
+              <p style="font-size:.78rem;color:#64748b;margin-bottom:12px;">Prepare a certificate for an executive completing their elected or appointed term. Enter the verified office and service dates after the election/hand-over. This is separate from graduation and volunteer certificates.</p>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">
+                <div><label class="field-label" for="sas-outgoing-exec-name">Executive full name</label><input id="sas-outgoing-exec-name" class="field-input" maxlength="140" placeholder="Enter the executive's full name"></div>
+                <div><label class="field-label" for="sas-outgoing-exec-office">Office held</label><select id="sas-outgoing-exec-office" class="field-select"><option value="">Select office held</option><option>Chairperson</option><option>Vice Chairperson</option><option>Secretary General</option><option>Assistant Secretary</option><option>Treasurer</option><option>Organising Secretary</option><option>Publicity Officer</option><option>Projects Coordinator</option><option>Welfare Coordinator</option><option>Partnership Coordinator</option><option>Ordinary Members Representative</option><option>Director of Community Outreach</option><option>Donations Coordinator</option><option>Advisor</option><option>Education &amp; Mentorship Officer</option><option>Director of Programmes</option><option>Other authorised executive office</option></select></div>
+                <div><label class="field-label" for="sas-outgoing-exec-from">Term start date</label><input id="sas-outgoing-exec-from" class="field-input" type="date"></div>
+                <div><label class="field-label" for="sas-outgoing-exec-to">Term end / hand-over date</label><input id="sas-outgoing-exec-to" class="field-input" type="date"></div>
+                <div><label class="field-label" for="sas-outgoing-exec-election-year">Election / transition year</label><input id="sas-outgoing-exec-election-year" class="field-input" type="number" min="2020" max="2100" placeholder="Enter election year"></div>
+                <div><label class="field-label" for="sas-outgoing-exec-issue-date">Certificate issue date</label><input id="sas-outgoing-exec-issue-date" class="field-input" type="date"></div>
+              </div>
+              <div style="background:#f4f7fb;border:1px solid #dbe5f1;border-radius:10px;padding:10px;font-size:.73rem;color:#52647a;margin-top:12px;">The certificate includes signature spaces for the Chairperson, Dean and Club Patron. Names and signatures remain blank for authorised signatories. Confirm the executive's service and hand-over before issuing.</div>
+              <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px;">
+                <button type="button" class="btn btn-forest" onclick="generateOutgoingExecutiveCertificate()">Generate executive certificate · Print / Save PDF</button>
+                <button type="button" class="btn btn-outline-forest" onclick="generateBlankOutgoingExecutiveCertificate()">Print blank master template</button>
+              </div>
+              <p id="sas-outgoing-exec-status" role="status" style="font-size:.72rem;color:#64748b;margin-top:10px;">Ready for the next executive transition. No certificate is issued automatically.</p>
+            </section>
+            <section style="background:#fff;border:1px solid #dbe5f1;border-radius:16px;padding:18px;margin-bottom:14px;">
               <span class="badge badge-forest">Chairperson only</span>
               <h3 style="font-size:1.08rem;color:#123B72;margin:7px 0 5px;">Volunteer Service Recognition Certificates</h3>
               <p style="font-size:.78rem;color:#64748b;margin-bottom:12px;">Generate a certificate from recorded attendance and volunteer hours. Only verified participation records are counted; no hours are invented or manually assumed.</p>
@@ -3830,6 +3849,33 @@ function doPost(e) {
     const year=byId('sas-certificate-graduation-year').value||'________';
     openCertificatePrint(certificatePage({},year,byId('sas-certificate-issue-date').value,true));
   }
+  function outgoingExecutivePage(name,office,from,to,year,issue,blank=false){
+    const safe=value=>esc(String(value??''));
+    const serial=blank?'SAS-EXEC-'+safe(year||'YEAR')+'-[SERIAL]':'SAS-EXEC-'+safe(year)+'-'+(String(name+'-'+office).toUpperCase().replace(/[^A-Z0-9]+/g,'').slice(-16)||'EXECUTIVE');
+    const date=value=>value?new Date(value+'T00:00:00').toLocaleDateString('en-KE',{day:'numeric',month:'long',year:'numeric'}):'[DATE]';
+    const displayName=blank?'[EXECUTIVE FULL NAME]':name;
+    const displayOffice=blank?'[OFFICE HELD]':office;
+    const period=blank?'[TERM START DATE] – [TERM END / HAND-OVER DATE]':date(from)+' – '+date(to);
+    return '<article class="certificate"><div class="frame"><div class="topline">ONE SMILE • ONE HEART • ONE COMMUNITY</div><img class="logo" src="https://share-a-smile-club.github.io/logo%20scc.jpeg" alt="Share A Smile Charity Club logo"><div class="org">SHARE A SMILE CHARITY CLUB</div><div class="chapter">LAIKIPIA UNIVERSITY CHAPTER</div><div class="rule"></div><div class="eyebrow">OFFICIAL LEADERSHIP RECOGNITION</div><h1>Certificate of<br><span>Executive Service &amp; Appreciation</span></h1><p class="presented">This certificate is proudly presented to</p><div class="member">'+safe(displayName)+'</div><p class="bodycopy">in sincere recognition and appreciation of their service as <b>'+safe(displayOffice)+'</b> of Share A Smile Charity Club, Laikipia University Chapter. Their leadership, commitment and contribution have supported the Club’s mission of kindness, hope, unity, compassion and service.</p><p class="closing">Presented in appreciation of the completion of their term and in recognition of their contribution to the Club’s leadership and continuity.</p><div class="details"><span>Office held: <b>'+safe(displayOffice)+'</b></span><span>Service period: <b>'+safe(period)+'</b></span><span>Election / transition year: <b>'+safe(year||'[YEAR]')+'</b></span></div><div class="signatures"><div class="sig"><div class="line"></div><b>CHAIRPERSON</b><small>Share A Smile Charity Club</small><small>Name: ________________________</small><small>Date: _________________________</small></div><div class="sig"><div class="line"></div><b>DEAN</b><small>Laikipia University</small><small>Name: ________________________</small><small>Date: _________________________</small></div><div class="sig"><div class="line"></div><b>CLUB PATRON</b><small>Share A Smile Charity Club</small><small>Name: ________________________</small><small>Date: _________________________</small></div></div><div class="foot"><span>Certificate No.: '+serial+'</span><span>Issued: '+safe(issue?date(issue):'[ISSUE DATE]')+'</span></div><div class="seal">OFFICIAL<br>CLUB RECORD</div></div></article>';
+  }
+  function generateOutgoingExecutiveCertificate(){
+    if(!activeExecutiveSession?.isChairperson)return showToast('Chairperson access is required.');
+    const name=byId('sas-outgoing-exec-name').value.trim(),office=byId('sas-outgoing-exec-office').value;
+    const from=byId('sas-outgoing-exec-from').value,to=byId('sas-outgoing-exec-to').value;
+    const year=byId('sas-outgoing-exec-election-year').value,issue=byId('sas-outgoing-exec-issue-date').value;
+    const status=byId('sas-outgoing-exec-status');
+    if(!name||!office||!from||!to||!year)return showToast('Complete the executive name, office, term dates and election year.');
+    if(from>to)return showToast('The term end date must be on or after the start date.');
+    if(!/^\\d{4}$/.test(year)||Number(year)<2020||Number(year)>2100)return showToast('Enter a valid election year.');
+    openCertificatePrint(outgoingExecutivePage(name,office,from,to,year,issue,false));
+    status.textContent='Executive service certificate prepared. Verify the details and obtain all required signatures before issuing.';
+    if(typeof recordExecutiveActivity==='function')recordExecutiveActivity('Generated outgoing executive certificate',name+' · '+office+' · '+from+' to '+to+' · '+year);
+  }
+  function generateBlankOutgoingExecutiveCertificate(){
+    if(!activeExecutiveSession?.isChairperson)return showToast('Chairperson access is required.');
+    const year=byId('sas-outgoing-exec-election-year').value||'________';
+    openCertificatePrint(outgoingExecutivePage('','', '', '',year,byId('sas-outgoing-exec-issue-date').value,true));
+  }
   let volunteerCertificateMembers=[];
   async function loadVolunteerCertificateMembers(){
     const status=byId('sas-volunteer-certificate-status'),select=byId('sas-volunteer-certificate-member');
@@ -3884,6 +3930,8 @@ function doPost(e) {
   window.loadGraduationCertificateMembers=loadGraduationCertificateMembers;
   window.generateGraduationCertificates=generateGraduationCertificates;
   window.generateBlankGraduationCertificate=generateBlankGraduationCertificate;
+  window.generateOutgoingExecutiveCertificate=generateOutgoingExecutiveCertificate;
+  window.generateBlankOutgoingExecutiveCertificate=generateBlankOutgoingExecutiveCertificate;
   window.loadVolunteerCertificateMembers=loadVolunteerCertificateMembers;
   window.generateVolunteerServiceCertificate=generateVolunteerServiceCertificate;
   const oldSwitch=window.switchPortalTab;
