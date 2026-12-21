@@ -3866,7 +3866,7 @@ function doPost(e) {
     const status=byId('sas-outgoing-exec-status');
     if(!name||!office||!from||!to||!year)return showToast('Complete the executive name, office, term dates and election year.');
     if(from>to)return showToast('The term end date must be on or after the start date.');
-    if(!/^\\d{4}$/.test(year)||Number(year)<2020||Number(year)>2100)return showToast('Enter a valid election year.');
+    if(!/^\d{4}$/.test(year)||Number(year)<2020||Number(year)>2100)return showToast('Enter a valid election year.');
     openCertificatePrint(outgoingExecutivePage(name,office,from,to,year,issue,false));
     status.textContent='Executive service certificate prepared. Verify the details and obtain all required signatures before issuing.';
     if(typeof recordExecutiveActivity==='function')recordExecutiveActivity('Generated outgoing executive certificate',name+' · '+office+' · '+from+' to '+to+' · '+year);
