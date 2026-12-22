@@ -1588,10 +1588,123 @@
     .public-resource-strip p{font-size:.83rem;color:var(--muted);margin-top:4px}
     @media(max-width:600px){.public-enquiry-card,.public-engagement-card{padding:17px}.public-resource-strip{align-items:flex-start}}
 
+
+    /* HAPPY FESTIVES seasonal welcome banner */
+    .festive-welcome {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: 126px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 18px 20px;
+      text-align: center;
+      color: #fff;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255,213,112,.25), transparent 48%),
+        linear-gradient(112deg, #08264d 0%, #123b72 48%, #55243d 100%);
+      border-bottom: 3px solid #f5b942;
+      box-shadow: 0 8px 28px rgba(8,38,77,.22);
+    }
+    .festive-welcome::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      opacity: .5;
+      background:
+        radial-gradient(circle at 12% 38%, rgba(255,224,138,.38) 0 2px, transparent 3px),
+        radial-gradient(circle at 82% 68%, rgba(255,255,255,.28) 0 2px, transparent 3px),
+        radial-gradient(circle at 30% 82%, rgba(255,224,138,.25) 0 2px, transparent 3px);
+      background-size: 70px 70px, 92px 92px, 110px 110px;
+    }
+    .festive-copy { position: relative; z-index: 2; max-width: 720px; }
+    .festive-kicker {
+      display: block;
+      color: #ffe4a1;
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .festive-title {
+      margin: 0;
+      color: #fff8e8;
+      font-size: clamp(1.8rem, 4.5vw, 3rem);
+      line-height: 1.08;
+      font-weight: 900;
+      letter-spacing: .055em;
+      text-shadow: 0 0 8px rgba(255,220,130,.65), 0 0 22px rgba(255,184,76,.48), 0 3px 4px rgba(0,0,0,.28);
+      animation: festive-title-glow 3s ease-in-out infinite alternate;
+    }
+    .festive-subtitle { margin-top: 7px; color: #fff4dc; font-size: .84rem; font-weight: 600; letter-spacing: .025em; }
+    .festive-decor {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: clamp(7px, 2vw, 22px);
+      font-size: clamp(1.5rem, 3.2vw, 2.5rem);
+      filter: drop-shadow(0 0 8px rgba(255,218,140,.5));
+      pointer-events: none;
+    }
+    .festive-decor.left { left: clamp(10px, 4vw, 54px); }
+    .festive-decor.right { right: clamp(10px, 4vw, 54px); }
+    .festive-balloon { display: inline-block; animation: festive-float 3.6s ease-in-out infinite; }
+    .festive-balloon:nth-child(2) { animation-delay: -.9s; }
+    .festive-flower { display: inline-block; animation: festive-sway 4s ease-in-out infinite; }
+    .festive-lights {
+      position: absolute;
+      top: 7px;
+      left: 5%;
+      right: 5%;
+      display: flex;
+      justify-content: space-around;
+      pointer-events: none;
+    }
+    .festive-lights span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffe6a0;
+      box-shadow: 0 0 7px 3px rgba(255,219,119,.65), 0 0 17px 5px rgba(255,193,75,.35);
+      animation: festive-twinkle 1.8s ease-in-out infinite alternate;
+    }
+    .festive-lights span:nth-child(3n) { animation-delay: -.7s; background: #fff; }
+    .festive-lights span:nth-child(2n) { animation-delay: -1.2s; background: #ffc6ce; box-shadow: 0 0 8px 3px rgba(255,150,174,.55); }
+    @keyframes festive-title-glow { from { text-shadow: 0 0 7px rgba(255,220,130,.45), 0 0 16px rgba(255,184,76,.28), 0 3px 4px rgba(0,0,0,.28); } to { text-shadow: 0 0 12px rgba(255,236,180,.9), 0 0 30px rgba(255,184,76,.7), 0 3px 4px rgba(0,0,0,.28); } }
+    @keyframes festive-float { 0%,100% { transform: translateY(5px) rotate(-5deg); } 50% { transform: translateY(-8px) rotate(5deg); } }
+    @keyframes festive-sway { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+    @keyframes festive-twinkle { from { opacity: .45; transform: scale(.8); } to { opacity: 1; transform: scale(1.18); } }
+    @media (max-width: 700px) {
+      .festive-welcome { min-height: 116px; padding: 24px 12px 17px; }
+      .festive-decor { opacity: .72; font-size: 1.35rem; gap: 4px; }
+      .festive-decor.left { left: 7px; }
+      .festive-decor.right { right: 7px; }
+      .festive-title { font-size: clamp(1.55rem, 7vw, 2.15rem); }
+      .festive-subtitle { max-width: 270px; margin-left: auto; margin-right: auto; font-size: .72rem; }
+      .festive-kicker { font-size: .58rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .festive-title, .festive-balloon, .festive-flower, .festive-lights span { animation: none !important; }
+    }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 </head>
 <body>
+  <section class="festive-welcome" aria-label="Happy Festives from Share A Smile Charity Club">
+    <div class="festive-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="festive-decor left" aria-hidden="true"><span class="festive-balloon">🎈</span><span class="festive-flower">🌸</span><span class="festive-balloon">🎈</span></div>
+    <div class="festive-copy">
+      <span class="festive-kicker">Share A Smile Charity Club • Laikipia University</span>
+      <h1 class="festive-title">✨ HAPPY FESTIVES ✨</h1>
+      <p class="festive-subtitle">Wishing you joy, love, kindness and beautiful moments together.</p>
+    </div>
+    <div class="festive-decor right" aria-hidden="true"><span class="festive-flower">🌼</span><span class="festive-balloon">🎈</span><span class="festive-flower">🌺</span></div>
+  </section>
   <!-- =========================================================================
        SHARED OFFICIAL EMBLEM & FULL LOCKUP SVG DEFINITIONS
        Golden sun halo with 7 rays, smiling coral-red heart, two green leaves,
