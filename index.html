@@ -6203,7 +6203,7 @@ function doPost(e) {
         const response=await fetch(SUPABASE_URL+'/rest/v1/club_donations',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,Prefer:'return=minimal'},body:JSON.stringify(payload)});
         const result=await response.json().catch(()=>({}));
         if(!response.ok)throw new Error(result.message||result.details||'Your donation details could not be submitted. Please try again.');
-        form.reset();updatePublicDonationFields();
+        form.reset();const donorNameInput=document.getElementById('public-donor-name');if(donorNameInput)donorNameInput.disabled=false;updatePublicDonationFields();
         status.textContent='Thank you for supporting Share A Smile. Your submission has been received and is awaiting club verification. Cash gifts will only appear in official totals after verification.';
         status.style.color='var(--forest)';
       }catch(error){status.textContent=error.message||'Could not submit your donation details.';status.style.color='#b42318';}
@@ -6212,6 +6212,8 @@ function doPost(e) {
     async function loadClubDonationsAdmin(){
       const host=document.getElementById('club-donations-admin-list'),summary=document.getElementById('club-donations-summary');
       if(!host||!executiveAccessToken||!activeExecutiveSession)return;
+      const canView=activeExecutiveSession.isChairperson||['Chairperson','Treasurer','Donations Coordinator'].includes(activeExecutiveSession.position);
+      if(!canView){host.textContent='The private donation register is available to the Chairperson, Treasurer and Donations Coordinator.';if(summary)summary.innerHTML='';return;}
       host.textContent='Loading donation submissions…';
       try{
         const response=await fetch(SUPABASE_URL+'/rest/v1/club_donations?select=id,donor_name,donor_email,donor_phone,is_anonymous,contribution_type,amount,item_description,purpose,payment_channel,transaction_reference,status,created_at,review_note,project:club_projects(title)&order=created_at.desc&limit=300',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
