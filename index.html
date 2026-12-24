@@ -1829,6 +1829,7 @@
         <a href="#our-impact">Our Work</a>
         <a href="#club-updates">Updates</a>
         <a href="#club-projects">Projects</a>
+        <a href="#public-donation-form">Donate</a>
         <a href="#register">Register (KSH 100)</a>
         <a href="#verify">Verify Membership</a>
          
@@ -2056,11 +2057,36 @@
         <div class="container">
           <div class="section-head"><span class="badge badge-gold">Take Part</span><h2 class="section-title">Be Part of the Difference</h2><p class="section-sub">Whether you are a student, organisation or community supporter, there is a meaningful way to stand with Share A Smile.</p></div>
           <div class="public-engagement-grid">
+            <article class="public-engagement-card"><div aria-hidden="true">💛</div><h3>Support a Community Project</h3><p>Make a cash contribution or donate useful items towards approved community work.</p><a class="btn btn-forest" href="#public-donation-form">Make a donation</a></article>
             <article class="public-engagement-card"><div aria-hidden="true">🤝</div><h3>Volunteer with us</h3><p>Share your skills, time or ideas in approved community activities.</p><a class="btn btn-forest" href="#volunteer-interest">Register your interest</a></article>
             <article class="public-engagement-card"><div aria-hidden="true">🌱</div><h3>Partner or sponsor</h3><p>Explore responsible sponsorship, in-kind support and community collaboration.</p><a class="btn btn-outline-forest" href="#partnership-enquiry">Discuss a partnership</a></article>
             <article class="public-engagement-card"><div aria-hidden="true">💛</div><h3>Celebrate service</h3><p>Nominate a volunteer. Stories are shared only after review and consent.</p><a class="btn btn-outline-gold" href="mailto:shareasmilecharityclublu@gmail.com?subject=Volunteer%20recognition%20nomination">Nominate a volunteer</a></article>
           </div>
           <div class="public-enquiry-grid">
+            <form id="public-donation-form" class="public-enquiry-card" onsubmit="submitPublicDonation(event)">
+              <h3>💛 Make a Donation</h3>
+              <p>Your contribution can help provide practical support for community outreach, environmental conservation and other approved Share A Smile projects.</p>
+              <label for="public-donor-name">Your name (leave blank if donating anonymously)</label><input id="public-donor-name" maxlength="140" autocomplete="name" placeholder="Full name">
+              <label style="display:flex;align-items:center;gap:8px;"><input id="public-donor-anonymous" type="checkbox" style="width:auto;"> I prefer to remain anonymous</label>
+              <label for="public-donor-email">Email address (optional)</label><input id="public-donor-email" type="email" maxlength="160" autocomplete="email" placeholder="you@example.com">
+              <label for="public-donor-phone">Phone number (optional)</label><input id="public-donor-phone" maxlength="40" autocomplete="tel" placeholder="+254…">
+              <label for="public-donation-type">What would you like to contribute?</label>
+              <select id="public-donation-type" required><option value="cash">Money</option><option value="in_kind">Items / supplies (in-kind)</option></select>
+              <div id="public-donation-cash-fields" style="display:grid;gap:9px;">
+                <label for="public-donation-amount">Amount (KSh)</label><input id="public-donation-amount" type="number" min="1" step="0.01" placeholder="e.g. 500">
+                <label for="public-donation-channel">Payment status / channel</label><select id="public-donation-channel"><option value="mpesa">M-Pesa (already sent)</option><option value="bank_transfer">Bank transfer (already sent)</option><option value="cash_handover">Cash handed to an authorised club representative</option><option value="pledge">I am pledging; payment is not yet sent</option></select>
+                <label for="public-donation-reference">Transaction reference (optional)</label><input id="public-donation-reference" maxlength="160" placeholder="M-Pesa code / bank reference">
+              </div>
+              <div id="public-donation-item-fields" style="display:none;gap:9px;">
+                <label for="public-donation-items">Describe the items you are offering</label><textarea id="public-donation-items" rows="3" maxlength="1200" placeholder="Item, quantity and condition"></textarea>
+              </div>
+              <label for="public-donation-project">Project to support (optional)</label><select id="public-donation-project"><option value="">General club support</option></select>
+              <label for="public-donation-purpose">Purpose / message (optional)</label><textarea id="public-donation-purpose" rows="2" maxlength="1000" placeholder="Any instructions or message for the club"></textarea>
+              <div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;"><label for="public-donation-website">Leave this field empty</label><input id="public-donation-website" tabindex="-1" autocomplete="off"></div>
+              <button class="btn btn-forest" type="submit">Submit donation details</button>
+              <small>This form records your offer or payment details; it does not process a payment. For official M-Pesa payment instructions, contact the club before sending. Never share your M-Pesa PIN or OTP. Cash donations are added to the club ledger only after verification.</small>
+              <p id="public-donation-status" role="status" aria-live="polite" style="font-size:.78rem;color:var(--muted);"></p>
+            </form>
             <form id="volunteer-interest" class="public-enquiry-card"><h3>Volunteer interest</h3><p>Tell the club how you would like to contribute.</p>
               <label for="public-volunteer-name">Your name</label><input id="public-volunteer-name" name="name" required maxlength="100" autocomplete="name" placeholder="Full name">
               <label for="public-volunteer-email">Email address</label><input id="public-volunteer-email" name="email" type="email" required maxlength="160" autocomplete="email" placeholder="you@example.com">
@@ -6042,6 +6068,7 @@ function doPost(e) {
         await loadClubProjectUpdates();
         const financeDate=document.getElementById('club-project-finance-date');if(financeDate&&!financeDate.value)financeDate.value=new Date().toISOString().slice(0,10);
         await loadClubProjectFinance();
+        await loadClubDonationsAdmin();
       }catch(error){host.textContent='Could not load projects: '+(error.message||'Please refresh.');}
     }
 
@@ -6134,6 +6161,115 @@ function doPost(e) {
       }catch(error){showToast(error.message||'Could not review update.');}
     }
 
+
+
+    window.clubDonationRows=[];
+    async function loadPublicDonationProjects(){
+      const select=document.getElementById('public-donation-project');
+      if(!select)return;
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/club_projects?select=id,title&public_visible=eq.true&status=in.(approved,in_progress,completed)&order=created_at.desc&limit=50',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY}});
+        const rows=await response.json().catch(()=>[]);
+        if(!response.ok)throw new Error('Projects could not be loaded');
+        select.innerHTML='<option value="">General club support</option>'+rows.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.title)+'</option>').join('');
+      }catch(error){console.warn('Donation project options unavailable:',error);}
+    }
+    function updatePublicDonationFields(){
+      const kind=document.getElementById('public-donation-type')?.value||'cash';
+      const cash=document.getElementById('public-donation-cash-fields'),items=document.getElementById('public-donation-item-fields');
+      const amount=document.getElementById('public-donation-amount'),channel=document.getElementById('public-donation-channel'),description=document.getElementById('public-donation-items');
+      if(cash)cash.style.display=kind==='cash'?'grid':'none';
+      if(items)items.style.display=kind==='in_kind'?'grid':'none';
+      if(amount)amount.required=kind==='cash';
+      if(channel)channel.required=kind==='cash';
+      if(description)description.required=kind==='in_kind';
+    }
+    async function submitPublicDonation(event){
+      event.preventDefault();
+      const form=event.currentTarget,status=document.getElementById('public-donation-status'),button=form.querySelector('button[type="submit"]');
+      if(document.getElementById('public-donation-website')?.value)return;
+      const value=id=>document.getElementById(id)?.value.trim()||'';
+      const anonymous=!!document.getElementById('public-donor-anonymous')?.checked;
+      const name=value('public-donor-name'),email=value('public-donor-email'),phone=value('public-donor-phone');
+      const kind=value('public-donation-type'),amount=Number(value('public-donation-amount')),channel=kind==='in_kind'?'in_kind':value('public-donation-channel');
+      const itemDescription=value('public-donation-items');
+      if(!anonymous&&!name){status.textContent='Enter your name or choose to donate anonymously.';return;}
+      if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent='Please enter a valid email address.';return;}
+      if(kind==='cash'&&(!Number.isFinite(amount)||amount<=0)){status.textContent='Enter a valid donation amount.';return;}
+      if(kind==='in_kind'&&itemDescription.length<3){status.textContent='Please describe the items you are offering.';return;}
+      button.disabled=true;button.textContent='Submitting…';status.textContent='';
+      try{
+        const payload={donor_name:anonymous?null:(name||null),donor_email:email||null,donor_phone:phone||null,is_anonymous:anonymous,contribution_type:kind,amount:kind==='cash'?amount:null,item_description:kind==='in_kind'?itemDescription:null,project_id:value('public-donation-project')||null,purpose:value('public-donation-purpose'),payment_channel:channel,transaction_reference:value('public-donation-reference')||null,status:'pending'};
+        const response=await fetch(SUPABASE_URL+'/rest/v1/club_donations',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,Prefer:'return=minimal'},body:JSON.stringify(payload)});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.message||result.details||'Your donation details could not be submitted. Please try again.');
+        form.reset();updatePublicDonationFields();
+        status.textContent='Thank you for supporting Share A Smile. Your submission has been received and is awaiting club verification. Cash gifts will only appear in official totals after verification.';
+        status.style.color='var(--forest)';
+      }catch(error){status.textContent=error.message||'Could not submit your donation details.';status.style.color='#b42318';}
+      finally{button.disabled=false;button.textContent='Submit donation details';}
+    }
+    async function loadClubDonationsAdmin(){
+      const host=document.getElementById('club-donations-admin-list'),summary=document.getElementById('club-donations-summary');
+      if(!host||!executiveAccessToken||!activeExecutiveSession)return;
+      host.textContent='Loading donation submissions…';
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/club_donations?select=id,donor_name,donor_email,donor_phone,is_anonymous,contribution_type,amount,item_description,purpose,payment_channel,transaction_reference,status,created_at,review_note,project:club_projects(title)&order=created_at.desc&limit=300',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
+        const rows=await response.json().catch(()=>[]);
+        if(!response.ok)throw new Error(rows.message||rows.details||'Could not load donation submissions.');
+        window.clubDonationRows=rows;
+        const verifiedCash=rows.filter(r=>r.status==='verified'&&r.contribution_type==='cash'&&r.payment_channel!=='pledge').reduce((sum,r)=>sum+Number(r.amount||0),0);
+        const pending=rows.filter(r=>r.status==='pending').length,verifiedItems=rows.filter(r=>r.status==='verified'&&r.contribution_type==='in_kind').length;
+        if(summary){
+          const metric=(label,value)=>'<div style="background:#f7faff;border:1px solid #dce5f1;border-radius:10px;padding:10px;"><strong style="display:block;color:#123B72;font-size:1rem;">'+value+'</strong><span style="font-size:.67rem;color:#52647a;">'+label+'</span></div>';
+          summary.innerHTML=metric('Verified cash','KSh '+verifiedCash.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2}))+metric('Awaiting review',pending)+metric('Verified in-kind gifts',verifiedItems);
+        }
+        if(!rows.length){host.innerHTML='<p style="font-size:.77rem;color:var(--muted);">No donations have been submitted yet.</p>';return;}
+        const canReview=activeExecutiveSession.isChairperson||activeExecutiveSession.position==='Chairperson'||activeExecutiveSession.position==='Treasurer';
+        host.innerHTML=rows.map(row=>{
+          const project=Array.isArray(row.project)?row.project[0]:row.project;
+          const donor=row.is_anonymous?'Anonymous donor':(row.donor_name||'Donor');
+          const isPledge=row.payment_channel==='pledge'&&row.status==='pending';
+          const state=row.status==='verified'?'Verified':row.status==='declined'?'Declined':isPledge?'Pledged · awaiting payment':'Awaiting verification';
+          const color=row.status==='verified'?'#17623b':row.status==='declined'?'#b42318':'#8a5a12';
+          const amount=row.contribution_type==='cash'?'KSh '+Number(row.amount||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2}):'In-kind';
+          const detail=row.contribution_type==='cash'?'Cash contribution · '+({mpesa:'M-Pesa',bank_transfer:'Bank transfer',cash_handover:'Cash handover',pledge:'Pledge'}[row.payment_channel]||row.payment_channel):'Items offered: '+(row.item_description||'Not specified');
+          const actions=canReview&&row.status==='pending'?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"><button type="button" class="btn btn-forest" style="padding:6px 9px;font-size:.68rem;" onclick="reviewClubDonation(\''+escapeHtml(row.id)+'\',\'verified\')">Verify / confirm receipt</button><button type="button" class="btn btn-outline-gold" style="padding:6px 9px;font-size:.68rem;" onclick="reviewClubDonation(\''+escapeHtml(row.id)+'\',\'declined\')">Decline</button></div>':'';
+          return '<article style="border:1px solid var(--border);border-radius:10px;padding:10px;margin:7px 0;background:#fff;">'+
+            '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong style="font-size:.79rem;color:var(--forest);">'+escapeHtml(donor)+' · '+escapeHtml(row.contribution_type==='cash'?'Cash donation':'In-kind donation')+'</strong><strong style="font-size:.78rem;">'+amount+'</strong></div>'+
+            '<div style="font-size:.69rem;color:var(--muted);margin:4px 0;">'+escapeHtml(detail)+' · <span style="font-weight:800;color:'+color+';">'+escapeHtml(state)+'</span></div>'+
+            '<div style="font-size:.72rem;color:var(--muted);">'+escapeHtml(project?.title||'General club support')+' · '+escapeHtml(new Date(row.created_at).toLocaleDateString('en-KE'))+'</div>'+
+            (row.donor_email?'<div style="font-size:.7rem;margin-top:4px;">'+escapeHtml(row.donor_email)+'</div>':'')+
+            (row.donor_phone?'<div style="font-size:.7rem;">'+escapeHtml(row.donor_phone)+'</div>':'')+
+            (row.transaction_reference?'<div style="font-size:.7rem;color:var(--muted);">Reference: '+escapeHtml(row.transaction_reference)+'</div>':'')+
+            (row.purpose?'<p style="font-size:.73rem;margin:5px 0;white-space:pre-wrap;">'+escapeHtml(row.purpose)+'</p>':'')+
+            (row.review_note?'<div style="font-size:.7rem;color:var(--muted);">Review note: '+escapeHtml(row.review_note)+'</div>':'')+actions+
+          '</article>';
+        }).join('');
+      }catch(error){host.textContent='Donation register could not load: '+(error.message||'Please refresh.');}
+    }
+    async function reviewClubDonation(id,decision){
+      if(!(activeExecutiveSession?.isChairperson||activeExecutiveSession?.position==='Chairperson'||activeExecutiveSession?.position==='Treasurer')||!executiveAccessToken)return;
+      if(!['verified','declined'].includes(decision))return;
+      const row=window.clubDonationRows.find(r=>r.id===id);if(!row)return;
+      let paymentChannel=row.payment_channel;
+      if(decision==='verified'&&row.contribution_type==='cash'&&paymentChannel==='pledge'){
+        const entered=window.prompt('Confirm the actual payment channel used: type M-Pesa, Bank transfer, or Cash handover.');
+        if(!entered)return;
+        const normalized=entered.trim().toLowerCase();
+        paymentChannel=normalized.includes('m')?'mpesa':normalized.includes('bank')?'bank_transfer':normalized.includes('cash')?'cash_handover':'';
+        if(!paymentChannel){showToast('Please enter M-Pesa, Bank transfer or Cash handover.');return;}
+      }
+      const note=window.prompt('Optional review note:')||'';
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/club_donations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify({status:decision,payment_channel:paymentChannel,reviewed_by:activeExecutiveSession.authUserId,reviewed_at:new Date().toISOString(),review_note:note})});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.message||result.details||'Donation review could not be saved.');
+        await recordExecutiveActivity('Reviewed donation submission',id+' · '+decision);
+        await loadClubDonationsAdmin();
+        showToast(decision==='verified'?'Donation verified. Eligible cash gifts have been posted to the official ledger.':'Donation submission declined.');
+      }catch(error){showToast(error.message||'Could not review donation.');}
+    }
 
     const projectFinanceMoney=value=>'KSh '+Number(value||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
     async function loadClubProjectFinance(){
@@ -6491,6 +6627,11 @@ function doPost(e) {
               <button class="btn btn-forest" type="submit">Submit finance entry for review</button>
             </form>
             <div id="club-project-finance-list" style="margin-top:10px;" aria-live="polite">Loading project finance records…</div>
+          </div>
+          <div style="border-top:1px solid var(--border);padding-top:13px;margin-top:14px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;"><div><h4 style="font-size:.92rem;color:var(--forest);margin:0 0 3px;">Donations Register &amp; Verification</h4><p style="font-size:.74rem;color:var(--muted);margin:0;">Review public cash and in-kind donation submissions. Only verified cash gifts enter the official ledger.</p></div><button type="button" class="btn btn-outline-forest" style="padding:6px 9px;font-size:.72rem;" onclick="loadClubDonationsAdmin()">Refresh donations</button></div>
+            <div id="club-donations-summary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0;" aria-live="polite"></div>
+            <div id="club-donations-admin-list" style="margin-top:10px;" aria-live="polite">Loading donation submissions…</div>
           </div>
         </section>` : '';
       container.innerHTML=outreachProjectCard + contentCalendarCard + calendarCard + retreatNotice + presenceCard + offices.map(off=>{
@@ -7542,6 +7683,10 @@ function doPost(e) {
       link.addEventListener('click', closeMobileDrawer);
     });
 
+    document.getElementById('public-donation-type')?.addEventListener('change',updatePublicDonationFields);
+    document.getElementById('public-donor-anonymous')?.addEventListener('change',function(){const name=document.getElementById('public-donor-name');if(name){name.disabled=this.checked;name.value=this.checked?'':name.value;}});
+    updatePublicDonationFields();
+    loadPublicDonationProjects();
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toast-banner');
