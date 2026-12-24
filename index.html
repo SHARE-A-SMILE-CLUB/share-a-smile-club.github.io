@@ -6040,6 +6040,8 @@ function doPost(e) {
           '</article>';
         }).join('');
         await loadClubProjectUpdates();
+        const financeDate=document.getElementById('club-project-finance-date');if(financeDate&&!financeDate.value)financeDate.value=new Date().toISOString().slice(0,10);
+        await loadClubProjectFinance();
       }catch(error){host.textContent='Could not load projects: '+(error.message||'Please refresh.');}
     }
 
@@ -6130,6 +6132,85 @@ function doPost(e) {
         if(!response.ok)throw new Error(result.message||result.details||'Project update review could not be saved.');
         await recordExecutiveActivity('Reviewed project update',id+' • '+decision);await loadClubProjectUpdates();showToast('Project update '+decision+'.');
       }catch(error){showToast(error.message||'Could not review update.');}
+    }
+
+
+    const projectFinanceMoney=value=>'KSh '+Number(value||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
+    async function loadClubProjectFinance(){
+      const host=document.getElementById('club-project-finance-list');
+      const summary=document.getElementById('club-project-finance-summary');
+      const selector=document.getElementById('club-project-finance-project');
+      if(!host||!executiveAccessToken||!activeExecutiveSession)return;
+      try{
+        const previous=selector?.value||'';
+        if(selector){
+          selector.innerHTML='<option value="">Choose a project</option>'+window.clubProjectRows.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.title)+'</option>').join('');
+          if(window.clubProjectRows.some(p=>p.id===previous))selector.value=previous;
+        }
+        const response=await fetch(SUPABASE_URL+'/rest/v1/club_project_finance_entries?select=id,project_id,entry_type,category,description,amount,transaction_date,reference,status,created_at,review_note,project:club_projects(title,project_code)&order=created_at.desc&limit=300',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
+        const rows=await response.json().catch(()=>[]);
+        if(!response.ok)throw new Error(rows.message||rows.details||'Could not load project finance records.');
+        const approved=rows.filter(x=>x.status==='approved');
+        const total=type=>approved.filter(x=>x.entry_type===type).reduce((sum,x)=>sum+Number(x.amount||0),0);
+        if(summary){
+          const metric=(label,value)=>'<div style="background:#f7faff;border:1px solid #dce5f1;border-radius:10px;padding:10px;"><strong style="display:block;color:#123B72;font-size:1rem;">'+projectFinanceMoney(value)+'</strong><span style="font-size:.67rem;color:#52647a;">'+label+'</span></div>';
+          summary.innerHTML=metric('Approved budgets',total('budget'))+metric('Approved income',total('income'))+metric('Approved expenses',total('expense'))+metric('Pending review',rows.filter(x=>x.status==='pending').length);
+        }
+        if(!rows.length){host.innerHTML='<p style="font-size:.77rem;color:var(--muted);">No project finance entries have been submitted yet.</p>';return;}
+        const canReview=activeExecutiveSession.isChairperson||activeExecutiveSession.position==='Treasurer';
+        host.innerHTML=rows.map(row=>{
+          const project=Array.isArray(row.project)?row.project[0]:row.project;
+          const label={budget:'Budget allocation',income:'Project income',expense:'Project expense'}[row.entry_type]||row.entry_type;
+          const state={pending:'Awaiting review',approved:'Approved',declined:'Declined'}[row.status]||row.status;
+          const color=row.status==='approved'?'#17623b':row.status==='declined'?'#b42318':'#8a5a12';
+          const actions=canReview&&row.status==='pending'?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"><button type="button" class="btn btn-forest" style="padding:6px 9px;font-size:.68rem;" onclick="reviewClubProjectFinance(\''+escapeHtml(row.id)+'\',\'approved\')">Approve</button><button type="button" class="btn btn-outline-gold" style="padding:6px 9px;font-size:.68rem;" onclick="reviewClubProjectFinance(\''+escapeHtml(row.id)+'\',\'declined\')">Decline</button></div>':'';
+          return '<article style="border:1px solid var(--border);border-radius:10px;padding:10px;margin:7px 0;background:#fff;">'+
+            '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong style="font-size:.79rem;color:var(--forest);">'+escapeHtml(project?.title||'Club project')+' · '+escapeHtml(label)+'</strong><strong style="font-size:.78rem;">'+projectFinanceMoney(row.amount)+'</strong></div>'+
+            '<div style="font-size:.69rem;color:var(--muted);margin:4px 0;">'+escapeHtml(row.category)+' · '+escapeHtml(row.transaction_date||'Date not set')+' · <span style="font-weight:800;color:'+color+';">'+escapeHtml(state)+'</span></div>'+
+            '<p style="font-size:.76rem;margin:4px 0;white-space:pre-wrap;">'+escapeHtml(row.description)+'</p>'+
+            (row.reference?'<div style="font-size:.68rem;color:var(--muted);">Reference: '+escapeHtml(row.reference)+'</div>':'')+
+            (row.review_note?'<div style="font-size:.7rem;color:var(--muted);margin-top:4px;">Review note: '+escapeHtml(row.review_note)+'</div>':'')+actions+
+          '</article>';
+        }).join('');
+      }catch(error){host.textContent='Project finance records could not load: '+(error.message||'Please refresh.');}
+    }
+
+    async function submitClubProjectFinance(event){
+      event.preventDefault();
+      if(!activeExecutiveSession||!executiveAccessToken)return;
+      const form=event.target,button=form.querySelector('button[type="submit"]'),status=document.getElementById('club-project-finance-form-status');
+      const projectId=form.querySelector('#club-project-finance-project').value;
+      const project=window.clubProjectRows.find(p=>p.id===projectId);
+      const value=id=>form.querySelector('#'+id)?.value.trim()||'';
+      const entryType=value('club-project-finance-type'),category=value('club-project-finance-category'),amount=Number(value('club-project-finance-amount')),date=value('club-project-finance-date'),description=value('club-project-finance-description'),reference=value('club-project-finance-reference');
+      if(!project||!['budget','income','expense'].includes(entryType)||!category||!Number.isFinite(amount)||amount<=0||description.length<3){status.textContent='Choose a project and enter a valid category, amount and description.';return;}
+      button.disabled=true;button.textContent='Submitting…';status.textContent='';
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/club_project_finance_entries',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify({project_id:project.id,entry_type:entryType,category,amount,transaction_date:date||new Date().toISOString().slice(0,10),description,reference:reference||null,created_by:activeExecutiveSession.authUserId})});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.message||result.details||'Finance entry could not be submitted.');
+        form.reset();
+        const dateInput=document.getElementById('club-project-finance-date');if(dateInput)dateInput.value=new Date().toISOString().slice(0,10);
+        status.textContent='Finance entry submitted. It will not affect the official ledger until approved by the Treasurer or Chairperson.';status.style.color='var(--forest)';
+        await recordExecutiveActivity('Submitted project finance entry',project.title+' · '+entryType+' · '+projectFinanceMoney(amount));
+        await loadClubProjectFinance();showToast('Project finance entry submitted for review.');
+      }catch(error){status.textContent=error.message||'Could not submit finance entry.';status.style.color='#b42318';}
+      finally{button.disabled=false;button.textContent='Submit finance entry for review';}
+    }
+
+    async function reviewClubProjectFinance(id,decision){
+      if(!(activeExecutiveSession?.isChairperson||activeExecutiveSession?.position==='Treasurer')||!executiveAccessToken)return;
+      if(!['approved','declined'].includes(decision))return;
+      const note=window.prompt('Optional finance review note:')||'';
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/club_project_finance_entries?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify({status:decision,reviewed_by:activeExecutiveSession.authUserId,reviewed_at:new Date().toISOString(),review_note:note})});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.message||result.details||'Finance review could not be saved.');
+        await recordExecutiveActivity('Reviewed project finance entry',id+' · '+decision);
+        await loadClubProjectFinance();
+        if(decision==='approved')showToast('Entry approved and posted to the official ledger where applicable.');
+        else showToast('Finance entry declined.');
+      }catch(error){showToast(error.message||'Could not review finance entry.');}
     }
 
 
@@ -6388,6 +6469,28 @@ function doPost(e) {
             </form>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;"><h4 style="font-size:.9rem;color:var(--forest);margin:0;">Shared project updates</h4><button type="button" class="btn btn-outline-forest" style="padding:6px 9px;font-size:.72rem;" onclick="loadClubProjectUpdates()">Refresh updates</button></div>
             <div id="club-project-updates-list" style="margin-top:8px;" aria-live="polite">Loading updates…</div>
+          </div>
+          <div style="border-top:1px solid var(--border);padding-top:13px;margin-top:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div><h4 style="font-size:.92rem;color:var(--forest);margin:0 0 3px;">Project Budget &amp; Expenditure</h4><p style="font-size:.74rem;color:var(--muted);margin:0;">Submit proposed budgets, donations and expenses. Treasurer or Chairperson approval is required before income and expenses enter the official ledger.</p></div>
+              <button type="button" class="btn btn-outline-forest" style="padding:6px 9px;font-size:.72rem;" onclick="loadClubProjectFinance()">Refresh finance</button>
+            </div>
+            <div id="club-project-finance-summary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0;" aria-live="polite"></div>
+            <form id="club-project-finance-form" onsubmit="submitClubProjectFinance(event)" style="display:grid;gap:8px;background:#f7faff;border:1px solid #dce5f1;border-radius:12px;padding:12px;">
+              <strong style="font-size:.82rem;color:var(--forest);">Submit a project finance entry</strong>
+              <select id="club-project-finance-project" class="field-select" required><option value="">Choose a project</option></select>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;">
+                <select id="club-project-finance-type" class="field-select" required><option value="budget">Proposed budget allocation</option><option value="income">Donation / project income</option><option value="expense">Project expense</option></select>
+                <input id="club-project-finance-category" class="field-input" maxlength="100" required placeholder="Category (e.g. transport)">
+                <input id="club-project-finance-amount" class="field-input" type="number" min="1" step="0.01" required placeholder="Amount (KSh)">
+                <input id="club-project-finance-date" class="field-input" type="date" required aria-label="Transaction date">
+              </div>
+              <input id="club-project-finance-description" class="field-input" maxlength="1200" required placeholder="Description / purpose">
+              <input id="club-project-finance-reference" class="field-input" maxlength="160" placeholder="Receipt, M-Pesa or supporting reference (optional)">
+              <div id="club-project-finance-form-status" role="status" style="font-size:.76rem;"></div>
+              <button class="btn btn-forest" type="submit">Submit finance entry for review</button>
+            </form>
+            <div id="club-project-finance-list" style="margin-top:10px;" aria-live="polite">Loading project finance records…</div>
           </div>
         </section>` : '';
       container.innerHTML=outreachProjectCard + contentCalendarCard + calendarCard + retreatNotice + presenceCard + offices.map(off=>{
