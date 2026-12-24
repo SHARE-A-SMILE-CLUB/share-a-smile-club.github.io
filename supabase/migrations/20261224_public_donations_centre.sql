@@ -26,7 +26,7 @@ create table if not exists public.club_donations (
     is_anonymous is true or nullif(btrim(coalesce(donor_name,'')), '') is not null
   ),
   constraint club_donations_contact_check check (
-    donor_email is null or donor_email ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}
+    donor_email is null or donor_email ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+[.][A-Z]{2,}
   )
 );
 create index if not exists club_donations_created_status_idx on public.club_donations(status, created_at desc);
