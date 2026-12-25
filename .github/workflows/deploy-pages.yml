@@ -47,7 +47,7 @@ jobs:
             if (closeEnd === -1) throw new Error('Malformed script closing tag.');
             const source = html.slice(openEnd + 1, close);
             scriptNumber++;
-            if (!/application\\/ld\\+json/i.test(attributes)) {
+            if (!/application\/ld\+json/i.test(attributes)) {
               const file = '/tmp/share-a-smile-inline-' + scriptNumber + '.js';
               fs.writeFileSync(file, source);
               try {
