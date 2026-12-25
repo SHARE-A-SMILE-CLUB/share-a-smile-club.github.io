@@ -1120,6 +1120,14 @@
     #portal-pane-wrap2026 .wrap-print{border:0;border-radius:11px;padding:10px 14px;background:#fff;color:#123B72;font-weight:800;cursor:pointer}
     @media print{body *{visibility:hidden!important}#portal-pane-wrap2026,#portal-pane-wrap2026 *{visibility:visible!important}#portal-pane-wrap2026{position:absolute;inset:0;width:100%;background:#fff!important}#portal-pane-wrap2026 .wrap-actions{display:none!important}#portal-pane-wrap2026 .wrap-hero{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
     
+    /* Unified executive department directory */
+    #chair-office-collective-menu{background:linear-gradient(135deg,#f8fbff,#fffaf2)!important;border:1px solid #d8e4f2!important;border-radius:18px!important;padding:15px!important;box-shadow:0 8px 24px rgba(18,59,114,.055)}
+    #chair-office-collective-menu>div:first-child strong{font-size:.98rem!important;font-weight:900!important}
+    #chair-office-menu-groups{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))!important;gap:12px!important}
+    #chair-office-collective-menu.collapsed #chair-office-menu-groups{display:none!important}
+    #chair-office-collective-menu .office-menu-item:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+    #portal-dashboard-screen>.portal-tabs{display:none!important}
+    @media(max-width:600px){#chair-office-menu-groups{grid-template-columns:1fr!important}#chair-office-collective-menu{padding:11px!important}}
     /* Executive Portal Tabs & Cards */
     .leadership-nav-menu { position:relative; }
     .leadership-nav-menu > summary, .mobile-leadership-menu > summary { cursor:pointer; list-style:none; }
@@ -8668,38 +8676,59 @@ function doPost(e) {
 (function(){
  const menu=document.getElementById('chair-office-collective-menu'),groups=document.getElementById('chair-office-menu-groups'),toggle=document.getElementById('chair-office-menu-toggle'),tabs=document.querySelector('.portal-tabs');
  if(!menu||!groups||!tabs)return;
- const categories=[{name:'Membership & finance',keys:['alerts','register']},{name:'Club administration',keys:['management','resources','reminders']},{name:'Certificates & identity',keys:['certificates','passports','biometrics','branding']},{name:'Office settings',keys:['pin','cloud']},{name:'Community & partnerships',keys:['community']}];
+ const categories=[
+  {name:'01 · Membership & Finance',icon:'👥',tone:'#2563eb',soft:'#eff6ff',keys:['alerts','register'],desc:'Registrations, member records, approvals and financial lookup'},
+  {name:'02 · Governance & Executive',icon:'🏛️',tone:'#7c3aed',soft:'#f5f3ff',keys:['management','reminders'],desc:'Club administration, executive oversight, duties and reports',extra:['chair-command-centre','chair-operations-impact-hub','governance-registers-hub']},
+  {name:'03 · Projects & Community',icon:'🌍',tone:'#059669',soft:'#ecfdf5',keys:['community'],desc:'Volunteer enquiries, partners, outreach and impact coordination'},
+  {name:'04 · Office & Annual Records',icon:'🗂️',tone:'#d97706',soft:'#fffbeb',keys:['resources','wrap2026'],desc:'Your office workspace, assigned resources and 2026 reflection'},
+  {name:'05 · Certificates & Executive Identity',icon:'🏅',tone:'#db2777',soft:'#fdf2f8',keys:['certificates','passports','biometrics','branding'],desc:'Official certificates, passport records, biometrics and club identity'},
+  {name:'06 · Security & System Settings',icon:'🔐',tone:'#475569',soft:'#f1f5f9',keys:['pin','cloud'],desc:'Change your PIN and manage approved cloud synchronisation'}
+ ];
  const buttons=[...tabs.querySelectorAll('.portal-tab-btn')],used=new Set();
- function addGroup(name,keys){
-  const matches=buttons.filter(b=>keys.includes(b.dataset.tab)&&!b.classList.contains('hidden'));if(!matches.length)return;
-  const card=document.createElement('div');card.className='office-menu-group';const h=document.createElement('h4');h.textContent=name;card.appendChild(h);
-  matches.forEach(original=>{used.add(original.dataset.tab);const b=document.createElement('button');b.type='button';b.className='office-menu-item';b.textContent=original.innerText.replace(/\s+/g,' ').trim();b.addEventListener('click',()=>original.click());card.appendChild(b);});groups.appendChild(card);
+ const isChair=document.getElementById('chairperson-certificates-tab-btn')&&!document.getElementById('chairperson-certificates-tab-btn').classList.contains('hidden');
+ const advanced=[
+  {id:'chair-command-centre',label:'Chairperson Command Centre',icon:'📊',desc:'Daily briefing, live membership, executive tasks, reports and oversight'},
+  {id:'chair-operations-impact-hub',label:'Club Operations & Impact',icon:'🌟',desc:'Executive accountability, projects, volunteers and impact overview'},
+  {id:'governance-registers-hub',label:'Governance Registers',icon:'📚',desc:'Official correspondence, elections, handovers and governance records'}
+ ];
+ function openTarget(target){if(!target)return;target.classList.remove('hidden');target.scrollIntoView({behavior:'smooth',block:'start'});}
+ function addGroup(category){
+  const matches=buttons.filter(b=>category.keys.includes(b.dataset.tab)&&!b.classList.contains('hidden'));
+  const extra=isChair?advanced.filter(x=>category.extra?.includes(x.id)):[];
+  const validExtra=extra.filter(x=>document.getElementById(x.id));
+  if(!matches.length&&!validExtra.length)return;
+  const card=document.createElement('section');card.className='office-menu-group';
+  card.style.cssText='background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;box-shadow:0 5px 16px rgba(15,35,65,.045);min-width:0;';
+  const head=document.createElement('div');head.style.cssText='display:flex;align-items:flex-start;gap:9px;margin-bottom:10px;';
+  const icon=document.createElement('span');icon.textContent=category.icon;icon.style.cssText='display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:11px;background:'+category.soft+';font-size:1.1rem;';
+  const copy=document.createElement('div'),title=document.createElement('h4'),desc=document.createElement('p');
+  title.textContent=category.name;title.style.cssText='margin:0;color:'+category.tone+';font-size:.78rem;font-weight:900;';
+  desc.textContent=category.desc;desc.style.cssText='margin:4px 0 0;color:#64748b;font-size:.66rem;line-height:1.45;';
+  copy.append(title,desc);head.append(icon,copy);card.appendChild(head);
+  function addButton(label,action,description){
+   const b=document.createElement('button');b.type='button';b.className='office-menu-item';b.textContent=label;
+   b.style.cssText='display:block;width:100%;text-align:left;margin-top:6px;padding:10px 11px;border:1px solid #edf1f6;border-radius:10px;background:#f8fafc;color:#243b5a;cursor:pointer;font:700 .74rem Inter,sans-serif;';
+   if(description)b.title=description;b.addEventListener('click',action);card.appendChild(b);
+  }
+  matches.forEach(original=>{used.add(original.dataset.tab);addButton(original.innerText.replace(/\s+/g,' ').trim(),()=>original.click());});
+  validExtra.forEach(item=>{const target=document.getElementById(item.id);target.classList.add('hidden');addButton(item.icon+'  '+item.label,()=>openTarget(target),item.desc);});
+  groups.appendChild(card);
  }
  function buildMenu(){
-  groups.innerHTML='';used.clear();
-  categories.forEach(c=>addGroup(c.name,c.keys));
+  groups.innerHTML='';used.clear();categories.forEach(addGroup);
   const rest=buttons.filter(b=>!used.has(b.dataset.tab)&&!b.classList.contains('hidden'));
-  if(rest.length){const card=document.createElement('div');card.className='office-menu-group';const h=document.createElement('h4');h.textContent='Other office tools';card.appendChild(h);rest.forEach(original=>{const b=document.createElement('button');b.type='button';b.className='office-menu-item';b.textContent=original.innerText.replace(/\s+/g,' ').trim();b.addEventListener('click',()=>original.click());card.appendChild(b);});groups.appendChild(card);}
+  if(rest.length){
+   const card=document.createElement('section');card.className='office-menu-group';card.style.cssText='background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;';
+   const h=document.createElement('h4');h.textContent='Other available tools';h.style.cssText='margin:0 0 8px;color:#475569;font-size:.78rem;font-weight:900;';card.appendChild(h);
+   rest.forEach(original=>{const b=document.createElement('button');b.type='button';b.className='office-menu-item';b.textContent=original.innerText.replace(/\s+/g,' ').trim();b.style.cssText='display:block;width:100%;text-align:left;margin-top:6px;padding:10px;border:1px solid #edf1f6;border-radius:10px;background:#f8fafc;color:#243b5a;cursor:pointer;font:700 .74rem Inter,sans-serif;';b.addEventListener('click',()=>original.click());card.appendChild(b);});
+   groups.appendChild(card);
+  }
  }
+ const command=document.getElementById('chair-command-centre');if(isChair&&command)command.classList.add('hidden');
  buildMenu();
- const advanced=[
-  {id:'governance-registers-hub',label:'Governance registers',keywords:'correspondence elections handover official letters'},
-  {id:'chair-command-centre',label:'Chairperson command centre',keywords:'daily briefing members analytics executive tasks projects reports approvals'}
- ];
- const advancedCard=document.createElement('div');advancedCard.className='office-menu-group';
- const advancedTitle=document.createElement('h4');advancedTitle.textContent='Additional chairperson tools';advancedCard.appendChild(advancedTitle);
- advanced.forEach(item=>{
-  const target=document.getElementById(item.id);if(!target)return;
-  target.classList.add('hidden');
-  const b=document.createElement('button');b.type='button';b.className='office-menu-item';b.textContent=item.label;
-  b.addEventListener('click',()=>{target.classList.remove('hidden');target.scrollIntoView({behavior:'smooth',block:'start'});});
-  advancedCard.appendChild(b);
- });
- if(advancedCard.children.length>1)groups.appendChild(advancedCard);
  if(window.MutationObserver){const observer=new MutationObserver(buildMenu);buttons.forEach(b=>observer.observe(b,{attributes:true,attributeFilter:['class']}));}
-
- toggle?.addEventListener('click',()=>{const collapsed=menu.classList.toggle('collapsed');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.textContent=collapsed?'Show menu':'Hide menu';});
-})();
+ toggle?.addEventListener('click',()=>{const collapsed=menu.classList.toggle('collapsed');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.textContent=collapsed?'Show departments':'Hide departments';});
+})();;
 
 </script>
 </body>
