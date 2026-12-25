@@ -4149,6 +4149,20 @@ function doPost(e) {
   if(rest.length){const card=document.createElement('div');card.className='office-menu-group';const h=document.createElement('h4');h.textContent='Other office tools';card.appendChild(h);rest.forEach(original=>{const b=document.createElement('button');b.type='button';b.className='office-menu-item';b.textContent=original.innerText.replace(/\\s+/g,' ').trim();b.addEventListener('click',()=>original.click());card.appendChild(b);});groups.appendChild(card);}
  }
  buildMenu();
+ const advanced=[
+  {id:'governance-registers-hub',label:'Governance registers',keywords:'correspondence elections handover official letters'},
+  {id:'chair-command-centre',label:'Chairperson command centre',keywords:'daily briefing members analytics executive tasks projects reports approvals'}
+ ];
+ const advancedCard=document.createElement('div');advancedCard.className='office-menu-group';
+ const advancedTitle=document.createElement('h4');advancedTitle.textContent='Additional chairperson tools';advancedCard.appendChild(advancedTitle);
+ advanced.forEach(item=>{
+  const target=document.getElementById(item.id);if(!target)return;
+  target.classList.add('hidden');
+  const b=document.createElement('button');b.type='button';b.className='office-menu-item';b.textContent=item.label;
+  b.addEventListener('click',()=>{target.classList.remove('hidden');target.scrollIntoView({behavior:'smooth',block:'start'});});
+  advancedCard.appendChild(b);
+ });
+ if(advancedCard.children.length>1)groups.appendChild(advancedCard);
  if(window.MutationObserver){const observer=new MutationObserver(buildMenu);buttons.forEach(b=>observer.observe(b,{attributes:true,attributeFilter:['class']}));}
 
  toggle?.addEventListener('click',()=>{const collapsed=menu.classList.toggle('collapsed');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.textContent=collapsed?'Show menu':'Hide menu';});
