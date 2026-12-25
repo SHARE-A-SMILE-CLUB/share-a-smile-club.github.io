@@ -8685,7 +8685,7 @@ function doPost(e) {
   {name:'06 · Security & System Settings',icon:'🔐',tone:'#475569',soft:'#f1f5f9',keys:['pin','cloud'],desc:'Change your PIN and manage approved cloud synchronisation'}
  ];
  const buttons=[...tabs.querySelectorAll('.portal-tab-btn')],used=new Set();
- const isChair=document.getElementById('chairperson-certificates-tab-btn')&&!document.getElementById('chairperson-certificates-tab-btn').classList.contains('hidden');
+ const isChair=()=>{const b=document.getElementById('chairperson-certificates-tab-btn');return !!b&&!b.classList.contains('hidden');};
  const advanced=[
   {id:'chair-command-centre',label:'Chairperson Command Centre',icon:'📊',desc:'Daily briefing, live membership, executive tasks, reports and oversight'},
   {id:'chair-operations-impact-hub',label:'Club Operations & Impact',icon:'🌟',desc:'Executive accountability, projects, volunteers and impact overview'},
@@ -8694,7 +8694,7 @@ function doPost(e) {
  function openTarget(target){if(!target)return;target.classList.remove('hidden');target.scrollIntoView({behavior:'smooth',block:'start'});}
  function addGroup(category){
   const matches=buttons.filter(b=>category.keys.includes(b.dataset.tab)&&!b.classList.contains('hidden'));
-  const extra=isChair?advanced.filter(x=>category.extra?.includes(x.id)):[];
+  const extra=isChair()?advanced.filter(x=>category.extra?.includes(x.id)):[];
   const validExtra=extra.filter(x=>document.getElementById(x.id));
   if(!matches.length&&!validExtra.length)return;
   const card=document.createElement('section');card.className='office-menu-group';
@@ -8715,7 +8715,7 @@ function doPost(e) {
   groups.appendChild(card);
  }
  function buildMenu(){
-  groups.innerHTML='';used.clear();categories.forEach(addGroup);
+  groups.innerHTML='';used.clear();const command=document.getElementById('chair-command-centre');if(isChair()&&command)command.classList.add('hidden');categories.forEach(addGroup);
   const rest=buttons.filter(b=>!used.has(b.dataset.tab)&&!b.classList.contains('hidden'));
   if(rest.length){
    const card=document.createElement('section');card.className='office-menu-group';card.style.cssText='background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;';
@@ -8724,7 +8724,6 @@ function doPost(e) {
    groups.appendChild(card);
   }
  }
- const command=document.getElementById('chair-command-centre');if(isChair&&command)command.classList.add('hidden');
  buildMenu();
  if(window.MutationObserver){const observer=new MutationObserver(buildMenu);buttons.forEach(b=>observer.observe(b,{attributes:true,attributeFilter:['class']}));}
  toggle?.addEventListener('click',()=>{const collapsed=menu.classList.toggle('collapsed');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.textContent=collapsed?'Show departments':'Hide departments';});
