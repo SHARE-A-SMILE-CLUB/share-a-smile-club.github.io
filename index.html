@@ -7472,7 +7472,7 @@ function doPost(e) {
         {match:'education',title:'Education & Mentorship Officer',focus:'Learning, mentorship & growth',summary:'This office promotes learning, mentorship and opportunities that help members develop academically and personally.',highlights:['Education and mentorship responsibilities','Member learning and development focus'],next:['Develop practical mentorship activities','Connect members to learning opportunities','Document participation and outcomes'],a:'#6d28d9',b:'#a78bfa'},
         {match:'director of programmes',title:'Director of Programmes',focus:'Programme planning & coordination',summary:'This office supports the coordination of club programmes and ensures activities are planned, organised and reviewed.',highlights:['Programme coordination responsibilities','Support for structured activity planning'],next:['Prepare a clear programme calendar','Coordinate implementation with relevant offices','Track programme outcomes and submit reports'],a:'#0e7490',b:'#67e8f9'}
       ];
-      const p=profiles.find(x=>key.includes(x.match))||{title:office,focus:'Service, coordination & accountability',summary:'This office contributes to the club’s shared mission through its assigned responsibilities and collaboration with the executive team.',highlights:['Office responsibilities and service to the club','Contribution to collective planning and coordination'],next:['Set clear office targets for 2027','Keep records of activities and decisions','Submit regular progress updates'],a:'#123B72',b:'#D97706'};
+      const p=(key.includes('vice chairperson')?profiles.find(x=>x.match==='vice chairperson'):profiles.find(x=>key.includes(x.match)))||{title:office,focus:'Service, coordination & accountability',summary:'This office contributes to the club’s shared mission through its assigned responsibilities and collaboration with the executive team.',highlights:['Office responsibilities and service to the club','Contribution to collective planning and coordination'],next:['Set clear office targets for 2027','Keep records of activities and decisions','Submit regular progress updates'],a:'#123B72',b:'#D97706'};
       const safe=v=>escapeHtml(String(v||''));
       host.innerHTML=`<section class="wrap-hero" style="--wrap-a:${p.a};--wrap-b:${p.b}">
         <div class="wrap-kicker">✨ Share A Smile • 2026 Year-End Edition</div>
@@ -7494,7 +7494,7 @@ function doPost(e) {
       if (tabKey === 'management') loadClubManagementCentre();
       if (tabKey === 'community' && activeExecutiveSession?.isChairperson) loadCommunityEnquiries().catch(error => showToast(error.message));
       if (tabKey === 'reminders') loadExecutiveReminders().catch(error => showToast(error.message));
-      if (!executivePassportUploaded && !['resources','certificates'].includes(tabKey)) { showToast('Upload your compulsory passport photo before opening this office section.'); tabKey = 'resources'; }
+      if (!executivePassportUploaded && !['resources','certificates','wrap2026'].includes(tabKey)) { showToast('Upload your compulsory passport photo before opening this office section.'); tabKey = 'resources'; }
       if (['branding','passports','biometrics','certificates'].includes(tabKey) && (!activeExecutiveSession || !activeExecutiveSession.isChairperson)) {
         showToast('Restricted to The Chairperson only.');
         return;
