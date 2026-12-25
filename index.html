@@ -1694,55 +1694,71 @@
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <style id="sas-animated-login-theme">
-/* Share A Smile animated executive sign-in: visual-only enhancement */
+/* Visible, polished motion for the executive sign-in screen. */
 #executive-portal-modal #portal-login-screen{
- position:relative;isolation:isolate;overflow:hidden;min-height:520px;padding:clamp(24px,5vw,54px) 16px;
- background:linear-gradient(135deg,#edf5ff 0%,#f7fbff 48%,#e9f8f6 100%);
+ position:relative;isolation:isolate;overflow:hidden;min-height:520px;
+ padding:clamp(24px,5vw,54px) 16px;
+ background:linear-gradient(120deg,#e9f3ff,#f8fbff,#e5f7f4,#edf4ff);
+ background-size:300% 300%;
+ animation:sasLoginBackdrop 14s ease infinite;
  border-radius:0 0 18px 18px;
 }
 #executive-portal-modal #portal-login-screen:before,
 #executive-portal-modal #portal-login-screen:after{
- content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none;filter:blur(1px);
+ content:"";position:absolute;z-index:0;border-radius:50%;
+ pointer-events:none;filter:blur(2px);opacity:.9;
 }
 #executive-portal-modal #portal-login-screen:before{
- width:330px;height:330px;top:-125px;left:-95px;
- background:radial-gradient(circle at 35% 35%,rgba(38,145,207,.26),rgba(38,145,207,0) 70%);
- animation:sasLoginDrift 11s ease-in-out infinite alternate;
+ width:360px;height:360px;top:-125px;left:-100px;
+ background:radial-gradient(circle,rgba(37,129,224,.28) 0%,rgba(37,129,224,.12) 38%,transparent 72%);
+ animation:sasLoginFloatA 8s ease-in-out infinite alternate;
 }
 #executive-portal-modal #portal-login-screen:after{
- width:390px;height:390px;right:-145px;bottom:-170px;
- background:radial-gradient(circle at 45% 45%,rgba(28,174,153,.22),rgba(28,174,153,0) 70%);
- animation:sasLoginDrift 14s ease-in-out infinite alternate-reverse;
+ width:410px;height:410px;right:-150px;bottom:-180px;
+ background:radial-gradient(circle,rgba(20,177,157,.26) 0%,rgba(20,177,157,.10) 40%,transparent 72%);
+ animation:sasLoginFloatB 10s ease-in-out infinite alternate;
 }
 #executive-portal-modal #portal-login-screen>div{
  position:relative;z-index:1;max-width:540px!important;
- background:rgba(255,255,255,.91)!important;
- border:1px solid rgba(255,255,255,.9)!important;border-radius:24px!important;
+ background:rgba(255,255,255,.94)!important;
+ border:1px solid rgba(255,255,255,.98)!important;border-radius:24px!important;
  padding:clamp(22px,4vw,36px)!important;
- box-shadow:0 24px 65px rgba(13,53,97,.14),0 3px 12px rgba(13,53,97,.06)!important;
- backdrop-filter:blur(12px);
- animation:sasLoginEnter .75s cubic-bezier(.2,.8,.2,1) both;
+ box-shadow:0 22px 60px rgba(13,53,97,.16),0 0 0 1px rgba(37,129,224,.08),0 0 32px rgba(35,158,170,.13)!important;
+ backdrop-filter:blur(14px);
+ animation:sasLoginCardEnter .9s cubic-bezier(.2,.8,.2,1) both,sasLoginCardFloat 6s ease-in-out 1s infinite;
 }
-#executive-portal-modal #portal-login-screen .badge{box-shadow:0 4px 12px rgba(18,59,114,.08)}
-#executive-portal-modal #portal-login-screen h3{color:#123b72!important;font-size:clamp(1.4rem,3vw,1.85rem)!important;line-height:1.2}
+#executive-portal-modal #portal-login-screen h3{
+ color:#123b72!important;font-size:clamp(1.4rem,3vw,1.85rem)!important;line-height:1.2;
+}
 #executive-portal-modal #portal-login-screen .field-select,
 #executive-portal-modal #portal-login-screen .field-input{
- transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+ transition:border-color .25s ease,box-shadow .25s ease,transform .25s ease;
 }
 #executive-portal-modal #portal-login-screen .field-select:focus,
 #executive-portal-modal #portal-login-screen .field-input:focus{
- outline:none;border-color:#239eaa!important;box-shadow:0 0 0 4px rgba(35,158,170,.13)!important;transform:translateY(-1px);
+ outline:none;border-color:#239eaa!important;
+ box-shadow:0 0 0 4px rgba(35,158,170,.16),0 5px 16px rgba(35,158,170,.08)!important;
+ transform:translateY(-2px);
 }
-#executive-portal-modal #portal-login-screen .btn{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
-#executive-portal-modal #portal-login-screen .btn:hover{transform:translateY(-2px);box-shadow:0 9px 20px rgba(18,59,114,.14);filter:brightness(1.035)}
-#executive-portal-modal #portal-login-screen .btn:active{transform:translateY(0)}
-@keyframes sasLoginEnter{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes sasLoginDrift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(26px,-18px,0) scale(1.12)}}
+#executive-portal-modal #portal-login-screen .btn{
+ transition:transform .22s ease,box-shadow .22s ease,filter .22s ease;
+}
+#executive-portal-modal #portal-login-screen .btn:hover{
+ transform:translateY(-3px);box-shadow:0 10px 24px rgba(18,59,114,.2);
+ filter:brightness(1.06);
+}
+#executive-portal-modal #portal-login-screen .btn:active{transform:translateY(0) scale(.99)}
+@keyframes sasLoginBackdrop{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes sasLoginFloatA{from{transform:translate3d(0,0,0) scale(.94)}to{transform:translate3d(48px,38px,0) scale(1.16)}}
+@keyframes sasLoginFloatB{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-52px,-36px,0) scale(1.14)}}
+@keyframes sasLoginCardEnter{from{opacity:0;transform:translateY(30px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes sasLoginCardFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
 @media(max-width:600px){
  #executive-portal-modal #portal-login-screen{min-height:0;padding:26px 12px}
  #executive-portal-modal #portal-login-screen>div{padding:22px!important;border-radius:19px!important}
 }
 @media(prefers-reduced-motion:reduce){
+ #executive-portal-modal #portal-login-screen,
  #executive-portal-modal #portal-login-screen:before,
  #executive-portal-modal #portal-login-screen:after,
  #executive-portal-modal #portal-login-screen>div{animation:none!important}
