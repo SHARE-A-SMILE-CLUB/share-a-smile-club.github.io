@@ -8509,7 +8509,7 @@ function doPost(e) {
   groups.innerHTML='';used.clear();
   categories.forEach(c=>addGroup(c.name,c.keys));
   const rest=buttons.filter(b=>!used.has(b.dataset.tab)&&!b.classList.contains('hidden'));
-  if(rest.length){const card=document.createElement('div');card.className='office-menu-group';const h=document.createElement('h4');h.textContent='Other office tools';card.appendChild(h);rest.forEach(original=>{const b=document.createElement('button');b.type='button';b.className='office-menu-item';b.textContent=original.innerText.replace(/\\s+/g,' ').trim();b.addEventListener('click',()=>original.click());card.appendChild(b);});groups.appendChild(card);}
+  if(rest.length){const card=document.createElement('div');card.className='office-menu-group';const h=document.createElement('h4');h.textContent='Other office tools';card.appendChild(h);rest.forEach(original=>{const b=document.createElement('button');b.type='button';b.className='office-menu-item';b.textContent=original.innerText.replace(/\s+/g,' ').trim();b.addEventListener('click',()=>original.click());card.appendChild(b);});groups.appendChild(card);}
  }
  buildMenu();
  const advanced=[
