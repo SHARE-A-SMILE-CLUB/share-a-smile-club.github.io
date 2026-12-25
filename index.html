@@ -4168,6 +4168,65 @@ function doPost(e) {
  toggle?.addEventListener('click',()=>{const collapsed=menu.classList.toggle('collapsed');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.textContent=collapsed?'Show menu':'Hide menu';});
 })();
 </script>
+
+<style id="sas-animated-login-theme">
+/* Share A Smile animated executive sign-in: visual-only enhancement */
+#executive-portal-modal #portal-login-screen{
+ position:relative;isolation:isolate;overflow:hidden;min-height:520px;padding:clamp(24px,5vw,54px) 16px;
+ background:linear-gradient(135deg,#edf5ff 0%,#f7fbff 48%,#e9f8f6 100%);
+ border-radius:0 0 18px 18px;
+}
+#executive-portal-modal #portal-login-screen:before,
+#executive-portal-modal #portal-login-screen:after{
+ content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none;filter:blur(1px);
+}
+#executive-portal-modal #portal-login-screen:before{
+ width:330px;height:330px;top:-125px;left:-95px;
+ background:radial-gradient(circle at 35% 35%,rgba(38,145,207,.26),rgba(38,145,207,0) 70%);
+ animation:sasLoginDrift 11s ease-in-out infinite alternate;
+}
+#executive-portal-modal #portal-login-screen:after{
+ width:390px;height:390px;right:-145px;bottom:-170px;
+ background:radial-gradient(circle at 45% 45%,rgba(28,174,153,.22),rgba(28,174,153,0) 70%);
+ animation:sasLoginDrift 14s ease-in-out infinite alternate-reverse;
+}
+#executive-portal-modal #portal-login-screen>div{
+ position:relative;z-index:1;max-width:540px!important;
+ background:rgba(255,255,255,.91)!important;
+ border:1px solid rgba(255,255,255,.9)!important;border-radius:24px!important;
+ padding:clamp(22px,4vw,36px)!important;
+ box-shadow:0 24px 65px rgba(13,53,97,.14),0 3px 12px rgba(13,53,97,.06)!important;
+ backdrop-filter:blur(12px);
+ animation:sasLoginEnter .75s cubic-bezier(.2,.8,.2,1) both;
+}
+#executive-portal-modal #portal-login-screen .badge{box-shadow:0 4px 12px rgba(18,59,114,.08)}
+#executive-portal-modal #portal-login-screen h3{color:#123b72!important;font-size:clamp(1.4rem,3vw,1.85rem)!important;line-height:1.2}
+#executive-portal-modal #portal-login-screen .field-select,
+#executive-portal-modal #portal-login-screen .field-input{
+ transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+#executive-portal-modal #portal-login-screen .field-select:focus,
+#executive-portal-modal #portal-login-screen .field-input:focus{
+ outline:none;border-color:#239eaa!important;box-shadow:0 0 0 4px rgba(35,158,170,.13)!important;transform:translateY(-1px);
+}
+#executive-portal-modal #portal-login-screen .btn{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+#executive-portal-modal #portal-login-screen .btn:hover{transform:translateY(-2px);box-shadow:0 9px 20px rgba(18,59,114,.14);filter:brightness(1.035)}
+#executive-portal-modal #portal-login-screen .btn:active{transform:translateY(0)}
+@keyframes sasLoginEnter{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes sasLoginDrift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(26px,-18px,0) scale(1.12)}}
+@media(max-width:600px){
+ #executive-portal-modal #portal-login-screen{min-height:0;padding:26px 12px}
+ #executive-portal-modal #portal-login-screen>div{padding:22px!important;border-radius:19px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #executive-portal-modal #portal-login-screen:before,
+ #executive-portal-modal #portal-login-screen:after,
+ #executive-portal-modal #portal-login-screen>div{animation:none!important}
+ #executive-portal-modal #portal-login-screen .btn,
+ #executive-portal-modal #portal-login-screen .field-input,
+ #executive-portal-modal #portal-login-screen .field-select{transition:none!important}
+}
+</style>
 </body></html>');
       w.document.close();w.focus();
     }
