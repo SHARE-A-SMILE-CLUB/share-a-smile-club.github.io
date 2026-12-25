@@ -3081,6 +3081,20 @@
               <button type="button" class="btn btn-outline-forest" onclick="loadClubManagementCentre()">Refresh all records</button>
               <p id="sas-management-status" role="status" style="font-size:.78rem;color:var(--muted);margin-top:8px;">Select Refresh to load the latest records.</p>
             </section>
+            <section id="sas-six-system-centre" style="background:linear-gradient(135deg,#f7faff,#fffaf2);border:1px solid #dbe5f1;border-radius:16px;padding:16px;margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+                <div><span style="font-size:.68rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#2563eb;">One connected workspace</span><h4 style="font-size:1rem;color:#123B72;margin:5px 0;">Club Management Departments</h4><p style="font-size:.76rem;color:#64748b;margin:0;">Open a department to continue in its existing secure module. Records remain in their original registers.</p></div>
+                <span style="font-size:.7rem;font-weight:800;color:#52647a;background:#fff;border:1px solid #dbe5f1;border-radius:999px;padding:7px 10px;">6 connected systems</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px;margin-top:14px;">
+                <button type="button" onclick="openClubModule('performance')" style="text-align:left;border:1px solid #d7e4f5;border-radius:13px;padding:13px;background:#fff;color:#123B72;cursor:pointer;"><span style="font-size:1.25rem;">📈</span><strong style="display:block;font-size:.84rem;margin:6px 0 3px;">Executive Performance</strong><span style="display:block;font-size:.71rem;color:#64748b;line-height:1.45;">Office tasks, progress, weekly reports and verified results.</span><span style="display:block;font-size:.7rem;font-weight:800;color:#2563eb;margin-top:9px;">Open performance centre →</span></button>
+                <button type="button" onclick="openClubModule('calendar')" style="text-align:left;border:1px solid #d7e4f5;border-radius:13px;padding:13px;background:#fff;color:#123B72;cursor:pointer;"><span style="font-size:1.25rem;">🗓️</span><strong style="display:block;font-size:.84rem;margin:6px 0 3px;">2027 Command Calendar</strong><span style="display:block;font-size:.71rem;color:#64748b;line-height:1.45;">Meetings, outreach, deadlines, events and activity details.</span><span style="display:block;font-size:.7rem;font-weight:800;color:#2563eb;margin-top:9px;">Open club calendar →</span></button>
+                <button type="button" onclick="openClubModule('wallet')" style="text-align:left;border:1px solid #d7e4f5;border-radius:13px;padding:13px;background:#fff;color:#123B72;cursor:pointer;"><span style="font-size:1.25rem;">💳</span><strong style="display:block;font-size:.84rem;margin:6px 0 3px;">Digital Member Wallet</strong><span style="display:block;font-size:.71rem;color:#64748b;line-height:1.45;">Member ID, registration status, receipts and volunteer history.</span><span style="display:block;font-size:.7rem;font-weight:800;color:#2563eb;margin-top:9px;">Open member account →</span></button>
+                <button type="button" onclick="openClubModule('communication')" style="text-align:left;border:1px solid #d7e4f5;border-radius:13px;padding:13px;background:#fff;color:#123B72;cursor:pointer;"><span style="font-size:1.25rem;">📣</span><strong style="display:block;font-size:.84rem;margin:6px 0 3px;">Executive Communication</strong><span style="display:block;font-size:.71rem;color:#64748b;line-height:1.45;">Team announcements, reminders and acknowledgement records.</span><span style="display:block;font-size:.7rem;font-weight:800;color:#2563eb;margin-top:9px;">Open communication centre →</span></button>
+                <button type="button" onclick="openClubModule('impact')" style="text-align:left;border:1px solid #d7e4f5;border-radius:13px;padding:13px;background:#fff;color:#123B72;cursor:pointer;"><span style="font-size:1.25rem;">🌍</span><strong style="display:block;font-size:.84rem;margin:6px 0 3px;">Club Impact Dashboard</strong><span style="display:block;font-size:.71rem;color:#64748b;line-height:1.45;">Projects, beneficiaries, attendance, partnerships and volunteer impact.</span><span style="display:block;font-size:.7rem;font-weight:800;color:#2563eb;margin-top:9px;">Open impact dashboard →</span></button>
+                <button type="button" onclick="openClubModule('handover')" style="text-align:left;border:1px solid #d7e4f5;border-radius:13px;padding:13px;background:#fff;color:#123B72;cursor:pointer;"><span style="font-size:1.25rem;">🗂️</span><strong style="display:block;font-size:.84rem;margin:6px 0 3px;">Executive Handover Centre</strong><span style="display:block;font-size:.71rem;color:#64748b;line-height:1.45;">Official records, continuity notes, pending actions and office transfers.</span><span style="display:block;font-size:.7rem;font-weight:800;color:#2563eb;margin-top:9px;">Open handover register →</span></button>
+              </div>
+            </section>
             <section id="sas-certificate-register" style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:15px;margin-bottom:12px;">
               <h4 style="color:var(--forest);font-size:.95rem;">Certificate Management Register</h4>
               <p style="font-size:.75rem;color:var(--muted);">Chairperson-only. Review certificate numbers and revoke invalid certificates.</p>
@@ -7579,6 +7593,47 @@ function doPost(e) {
         const node=document.getElementById('chair-biometric-summary');
         if(node)node.innerHTML='<p style="color:#b42318;font-size:.84rem;">'+escapeHtml(error.message||'Could not load biometric enrolment.')+'</p>';
       });
+    }
+
+    function openClubModule(moduleKey) {
+      if (!activeExecutiveSession || !executiveAccessToken) { showToast('Please sign in to your executive office first.'); return; }
+      const jump = (tab, targetId, after) => {
+        switchPortalTab(tab);
+        window.setTimeout(() => {
+          if (typeof after === 'function') after();
+          const target = document.getElementById(targetId);
+          if (target) target.scrollIntoView({behavior:'smooth', block:'start'});
+          else showToast('That department is still loading. Please try again in a moment.');
+        }, 180);
+      };
+      if (moduleKey === 'performance') return jump('resources','executive-task-workspace');
+      if (moduleKey === 'calendar') return jump('resources','executive-activity-calendar');
+      if (moduleKey === 'wallet') {
+        closeModal('executive-portal-modal');
+        openModal('member-portal-modal');
+        return;
+      }
+      if (moduleKey === 'communication') return jump('reminders','executive-reminders-list');
+      if (moduleKey === 'impact') {
+        if (activeExecutiveSession.isChairperson) {
+          const panel=document.getElementById('chair-operations-impact-hub');
+          if(panel){panel.classList.remove('hidden');loadChairOperationsImpactHub();panel.scrollIntoView({behavior:'smooth',block:'start'});return;}
+        }
+        return jump('resources','club-project-list');
+      }
+      if (moduleKey === 'handover') {
+        const panel=document.getElementById('governance-registers-hub');
+        if(!panel){showToast('The governance register is unavailable in this session.');return;}
+        panel.classList.remove('hidden');
+        panel.querySelectorAll('details').forEach(detail=>{
+          const summary=detail.querySelector('summary');
+          if(summary && /handover|continuity/i.test(summary.textContent)) detail.open=true;
+        });
+        if(typeof loadGovernanceRegisters==='function')loadGovernanceRegisters();
+        panel.scrollIntoView({behavior:'smooth',block:'start'});
+        return;
+      }
+      showToast('Department not found.');
     }
 
     async function loadExecutiveReminders() {
