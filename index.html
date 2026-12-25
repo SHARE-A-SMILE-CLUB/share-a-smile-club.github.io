@@ -4804,10 +4804,22 @@ function doPost(e) {
     // 9. OFFICE-GATED EXECUTIVE PORTAL (ZERO PINS EXPOSED IN UI)
     function populateOfficeSelect() {
       const sel = document.getElementById('portal-office-select');
-      if (!sel) return;
-      sel.innerHTML = EXECUTIVE_OFFICERS.map((off, idx) => `
-        <option value="${off.officeId}">${idx + 1}. ${escapeHtml(off.position)} — ${escapeHtml(off.name)}</option>
-      `).join('');
+      if (!sel) throw new Error('The executive office selector is missing from the page.');
+      if (!Array.isArray(EXECUTIVE_OFFICERS) || !EXECUTIVE_OFFICERS.length) {
+        throw new Error('The executive office list is unavailable. Please reload the website.');
+      }
+      const previous = sel.value;
+      const fragment = document.createDocumentFragment();
+      EXECUTIVE_OFFICERS.forEach((off, idx) => {
+        const option = document.createElement('option');
+        option.value = off.officeId;
+        option.textContent = (idx + 1) + '. ' + off.position + ' — ' + off.name;
+        fragment.appendChild(option);
+      });
+      sel.replaceChildren(fragment);
+      sel.value = EXECUTIVE_OFFICERS.some(off => off.officeId === previous) ? previous : EXECUTIVE_OFFICERS[0].officeId;
+      sel.style.color = '#17324f';
+      sel.style.webkitTextFillColor = '#17324f';
       updateOfficeResourcePrompt();
     }
 
@@ -4824,14 +4836,18 @@ function doPost(e) {
     document.getElementById('portal-office-select').addEventListener('change', updateOfficeResourcePrompt);
 
     function openExecutivePortalModal() {
-      // Show the portal immediately so a setup/rendering issue cannot make the button appear dead.
       openModal('executive-portal-modal');
+      const errorBox = document.getElementById('portal-login-error');
+      if (errorBox) {
+        errorBox.textContent = '';
+        errorBox.classList.add('hidden');
+      }
       try {
         populateOfficeSelect();
         updateExecutiveLoginFields();
-        const officeSelect = document.getElementById('portal-office-select');
-        if (officeSelect) officeSelect.dispatchEvent(new Event('change'));
-        document.getElementById('portal-login-error')?.classList.add('hidden');
+        // Do not dispatch a synthetic change event here: update both dependent
+        // fields directly so unrelated listeners cannot block the login screen.
+        updateOfficeResourcePrompt();
         if (activeExecutiveSession) {
           document.getElementById('executive-portal-modal')?.classList.add('executive-fullscreen');
           document.getElementById('portal-login-screen')?.classList.add('hidden');
@@ -4845,9 +4861,8 @@ function doPost(e) {
         }
       } catch (error) {
         console.error('Executive Portal opening error:', error);
-        const errorBox = document.getElementById('portal-login-error');
         if (errorBox) {
-          errorBox.textContent = 'The portal opened, but some information could not load. Please refresh the page and try again.';
+          errorBox.textContent = 'Portal setup error: ' + (error?.message || 'Please reload the website and try again.');
           errorBox.classList.remove('hidden');
         }
       }
