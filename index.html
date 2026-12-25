@@ -2769,6 +2769,15 @@
     <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-outline-forest" style="padding:8px 12px;" onclick="loadChairCommandCentre()">↻ Refresh overview</button><button type="button" class="btn btn-forest" style="padding:8px 12px;" onclick="printChairImpactReport()">Generate Impact Report</button></div>
   </div>
   <div id="chair-command-status" role="status" style="font-size:.75rem;color:var(--muted);margin:10px 0;">Loading club overview…</div>
+  <section id="sas-portal-health" aria-label="Portal health monitor" style="margin:12px 0;padding:13px;border:1px solid #cbd9ea;border-radius:12px;background:#f8fbff;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <div><h4 style="margin:0;color:#123B72;font-size:.92rem;">Portal Health Monitor</h4><p style="margin:2px 0 0;color:#64748b;font-size:.7rem;">Live, read-only checks of the secure portal and key club records.</p></div>
+      <button type="button" class="btn btn-outline-forest" style="padding:7px 11px;font-size:.72rem;" onclick="runPortalHealthCheck()">↻ Run checks</button>
+    </div>
+    <div id="sas-portal-health-status" role="status" aria-live="polite" style="font-size:.72rem;color:#64748b;margin:9px 0;">Health checks will run when the Chairperson signs in.</div>
+    <div id="sas-portal-health-results" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:7px;"></div>
+    <p style="margin:8px 0 0;color:#94a3b8;font-size:.64rem;">Checks confirm that the current session can read each source; they do not change club records.</p>
+  </section>
   <section id="chair-daily-briefing" aria-label="Chairperson daily briefing" style="margin:12px 0 14px;padding:14px;border:1px solid #d7e3f2;border-radius:13px;background:linear-gradient(135deg,#f4f8ff,#fffaf0);">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
       <div><h4 style="font-size:.98rem;color:#123B72;margin:0 0 3px;">Your Daily Briefing</h4><p style="font-size:.72rem;color:#64748b;margin:0;">A quick view of decisions, deadlines and executive engagement that may need your attention.</p></div>
@@ -4978,6 +4987,44 @@ function doPost(e) {
       const count=document.getElementById('chair-sms-char-count');
       if(count&&message)count.textContent=message.value.length+' / 1000 characters';
     }
+    async function runPortalHealthCheck(){
+      if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return;
+      const status=document.getElementById('sas-portal-health-status');
+      const host=document.getElementById('sas-portal-health-results');
+      if(!status||!host)return;
+      const token=executiveAccessToken;
+      status.textContent='Checking secure services…';
+      host.innerHTML='';
+      const checks=[
+        {name:'Secure session',path:'/auth/v1/user',auth:true},
+        {name:'Membership register',path:'/rest/v1/members?select=id&limit=1',auth:true},
+        {name:'Executive offices',path:'/rest/v1/executive_profiles?select=user_id&active=eq.true&limit=1',auth:true},
+        {name:'Projects register',path:'/rest/v1/club_projects?select=id&limit=1',auth:true},
+        {name:'Reports register',path:'/rest/v1/executive_reports?select=id&limit=1',auth:true}
+      ];
+      const results=await Promise.all(checks.map(async check=>{
+        const controller=new AbortController();
+        const timeout=setTimeout(()=>controller.abort(),9000);
+        try{
+          const response=await fetch(SUPABASE_URL+check.path,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+token},signal:controller.signal});
+          const body=await response.json().catch(()=>null);
+          if(!response.ok){
+            const detail=body?.message||body?.hint||body?.error||('HTTP '+response.status);
+            return {name:check.name,ok:false,detail:String(detail).slice(0,115)};
+          }
+          return {name:check.name,ok:true,detail:'Responding normally'};
+        }catch(error){
+          return {name:check.name,ok:false,detail:error.name==='AbortError'?'Timed out after 9 seconds':'Network or connection error'};
+        }finally{clearTimeout(timeout);}
+      }));
+      if(token!==executiveAccessToken)return;
+      host.innerHTML=results.map(item=>'<div style="padding:9px 10px;border:1px solid '+(item.ok?'#b7e4cc':'#fecaca')+';background:'+(item.ok?'#f0fdf4':'#fff7f7')+';border-radius:9px;"><div style="font-size:.72rem;font-weight:800;color:'+(item.ok?'#166534':'#991b1b')+';">'+(item.ok?'✓ ':'! ')+escapeHtml(item.name)+'</div><div style="font-size:.65rem;color:#64748b;margin-top:3px;">'+escapeHtml(item.detail)+'</div></div>').join('');
+      const failed=results.filter(item=>!item.ok);
+      status.textContent=failed.length?failed.length+' of '+results.length+' checks need attention. See the details above.':'All '+results.length+' portal checks passed • '+new Date().toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'});
+      status.style.color=failed.length?'#b45309':'#15803d';
+    }
+    window.runPortalHealthCheck=runPortalHealthCheck;
+
     async function loadChairCommandCentre() {
       if(!activeExecutiveSession?.isChairperson||!executiveAccessToken)return;
       const status=document.getElementById('chair-command-status');
@@ -5711,7 +5758,7 @@ function doPost(e) {
       renderOfficeResources();
       const chairAuditDashboard=document.getElementById('chair-dashboard-audit-card');
       if(chairAuditDashboard)chairAuditDashboard.classList.toggle('hidden',!officer.isChairperson);
-      if(officer.isChairperson){await loadChairCommandCentre();await loadChairExecutiveAudit();}
+      if(officer.isChairperson){await Promise.allSettled([loadChairCommandCentre(),loadChairExecutiveAudit()]);runPortalHealthCheck();}
       await refreshExecutivePassportStatus();
       applyRoleBasedPortalVisibility();switchPortalTab(executivePassportUploaded ? 'register' : 'resources');loadExecutiveReminders().catch(error=>console.warn('Reminder feed unavailable:',error));document.getElementById('cloud-url-input').value=localStorage.getItem(KEYS.CLOUD_URL)||'';renderAlertsFeed();
       if(executiveAccessToken){await loadSupabaseRegistrations();startChairRegistrationPolling();}else renderPortalMembersTable();
