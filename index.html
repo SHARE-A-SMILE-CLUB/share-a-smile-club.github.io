@@ -4142,7 +4142,15 @@ function doPost(e) {
   const card=document.createElement('div');card.className='office-menu-group';const h=document.createElement('h4');h.textContent=name;card.appendChild(h);
   matches.forEach(original=>{used.add(original.dataset.tab);const b=document.createElement('button');b.type='button';b.className='office-menu-item';b.textContent=original.innerText.replace(/\s+/g,' ').trim();b.addEventListener('click',()=>original.click());card.appendChild(b);});groups.appendChild(card);
  }
- categories.forEach(c=>addGroup(c.name,c.keys));
+ function buildMenu(){
+  groups.innerHTML='';used.clear();
+  categories.forEach(c=>addGroup(c.name,c.keys));
+  const rest=buttons.filter(b=>!used.has(b.dataset.tab)&&!b.classList.contains('hidden'));
+  if(rest.length){const card=document.createElement('div');card.className='office-menu-group';const h=document.createElement('h4');h.textContent='Other office tools';card.appendChild(h);rest.forEach(original=>{const b=document.createElement('button');b.type='button';b.className='office-menu-item';b.textContent=original.innerText.replace(/\\s+/g,' ').trim();b.addEventListener('click',()=>original.click());card.appendChild(b);});groups.appendChild(card);}
+ }
+ buildMenu();
+ if(window.MutationObserver){const observer=new MutationObserver(buildMenu);buttons.forEach(b=>observer.observe(b,{attributes:true,attributeFilter:['class']}));}
+
  const rest=buttons.filter(b=>!used.has(b.dataset.tab)&&!b.classList.contains('hidden'));
  if(rest.length){const card=document.createElement('div');card.className='office-menu-group';const h=document.createElement('h4');h.textContent='Other office tools';card.appendChild(h);rest.forEach(original=>{const b=document.createElement('button');b.type='button';b.className='office-menu-item';b.textContent=original.innerText.replace(/\s+/g,' ').trim();b.addEventListener('click',()=>original.click());card.appendChild(b);});groups.appendChild(card);}
  toggle?.addEventListener('click',()=>{const collapsed=menu.classList.toggle('collapsed');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.textContent=collapsed?'Show menu':'Hide menu';});
