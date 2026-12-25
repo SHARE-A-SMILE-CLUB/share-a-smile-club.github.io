@@ -1103,6 +1103,23 @@
       border-left-color: var(--gold);
     }
 
+    /* Colourful, personalised 2026 office wrap */
+    #portal-pane-wrap2026 .wrap-hero{position:relative;overflow:hidden;border-radius:24px;padding:clamp(22px,4vw,38px);color:#fff;background:linear-gradient(125deg,var(--wrap-a,#123B72),var(--wrap-b,#7c3aed));box-shadow:0 18px 42px rgba(8,38,77,.18);margin-bottom:18px}
+    #portal-pane-wrap2026 .wrap-hero:after{content:"✦  ✨  ✦";position:absolute;right:18px;bottom:8px;font-size:clamp(2rem,6vw,4rem);opacity:.22;letter-spacing:10px}
+    #portal-pane-wrap2026 .wrap-kicker{font-size:.72rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;opacity:.86}
+    #portal-pane-wrap2026 .wrap-hero h2{font-size:clamp(1.65rem,4vw,2.65rem);line-height:1.08;margin:9px 0}
+    #portal-pane-wrap2026 .wrap-hero p{max-width:720px;color:rgba(255,255,255,.9);font-size:.9rem}
+    #portal-pane-wrap2026 .wrap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px;margin:14px 0}
+    #portal-pane-wrap2026 .wrap-card{background:#fff;border:1px solid #e5eaf2;border-radius:17px;padding:17px;box-shadow:0 7px 20px rgba(16,35,65,.055)}
+    #portal-pane-wrap2026 .wrap-card h3{font-size:.95rem;color:#172b4d;margin:0 0 8px}
+    #portal-pane-wrap2026 .wrap-card p,#portal-pane-wrap2026 .wrap-card li{font-size:.82rem;color:#53627a;line-height:1.65}
+    #portal-pane-wrap2026 .wrap-card ul{padding-left:18px;margin:0}
+    #portal-pane-wrap2026 .wrap-label{display:inline-flex;padding:5px 9px;border-radius:99px;background:var(--wrap-soft,#eef2ff);color:var(--wrap-a,#123B72);font-size:.68rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+    #portal-pane-wrap2026 .wrap-note{background:linear-gradient(110deg,#fff7e8,#fff);border:1px solid #f4d7a0;border-radius:16px;padding:15px;margin-top:14px;color:#684b1d;font-size:.8rem}
+    #portal-pane-wrap2026 .wrap-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+    #portal-pane-wrap2026 .wrap-print{border:0;border-radius:11px;padding:10px 14px;background:#fff;color:#123B72;font-weight:800;cursor:pointer}
+    @media print{body *{visibility:hidden!important}#portal-pane-wrap2026,#portal-pane-wrap2026 *{visibility:visible!important}#portal-pane-wrap2026{position:absolute;inset:0;width:100%;background:#fff!important}#portal-pane-wrap2026 .wrap-actions{display:none!important}#portal-pane-wrap2026 .wrap-hero{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+    
     /* Executive Portal Tabs & Cards */
     .leadership-nav-menu { position:relative; }
     .leadership-nav-menu > summary, .mobile-leadership-menu > summary { cursor:pointer; list-style:none; }
@@ -2902,6 +2919,9 @@
             <button type="button" class="portal-tab-btn" data-tab="resources" onclick="switchPortalTab('resources')">
               <span>My Office Workspace &amp; Resources</span>
             </button>
+            <button type="button" class="portal-tab-btn" data-tab="wrap2026" onclick="switchPortalTab('wrap2026')">
+              <span>🎉 My 2026 Office Wrap</span>
+            </button>
             <button type="button" id="change-office-pin-tab" class="portal-tab-btn" data-tab="pin" onclick="switchPortalTab('pin')"><span>Change My PIN</span></button>
             <button type="button" class="portal-tab-btn" data-tab="cloud" onclick="switchPortalTab('cloud')">
               <span>Cloud Auto-Sync Setup</span>
@@ -2946,6 +2966,11 @@
               <p style="font-size:.8rem;color:var(--muted);">The resources listed here are assigned to the authenticated office. Use this checklist to confirm the records, registers and equipment available for your duties.</p>
             </div>
             <div id="office-resources-content"></div>
+          </div>
+
+          <!-- PERSONAL 2026 EXECUTIVE OFFICE WRAP -->
+          <div id="portal-pane-wrap2026" class="hidden">
+            <div id="office-2026-wrap-content"></div>
           </div>
 
           <div id="portal-pane-certificates" class="hidden">
@@ -7423,8 +7448,49 @@ function doPost(e) {
       }));
     }
 
+    function renderOffice2026Wrap(){
+      const host=document.getElementById('office-2026-wrap-content');
+      if(!host||!activeExecutiveSession)return;
+      const office=String(activeExecutiveSession.position||'Executive Office');
+      const name=String(activeExecutiveSession.name||'Executive Officer');
+      const key=office.toLowerCase();
+      const profiles=[
+        {match:'chairperson',title:'Chairperson',focus:'Leadership, direction & institutional growth',summary:'The Chairperson’s office provided overall leadership and drove the club’s institutional development, digital improvements, membership systems and outreach planning.',highlights:['Official website and executive portal development','Stronger digital membership registration and identification systems','Coordination of outreach planning and partnership development'],next:['Lead delivery of the 2027 club resolutions','Strengthen delegation, accountability and executive follow-up','Review office reports and club-wide impact'] ,a:'#123B72',b:'#D97706'},
+        {match:'vice chairperson',title:'Vice Chairperson',focus:'Leadership support & continuity',summary:'This office supports the Chairperson, promotes continuity in leadership and helps keep executive work coordinated.',highlights:['Leadership support and continuity responsibilities','Cross-office coordination and follow-up'],next:['Lead executive follow-ups when assigned','Support performance reviews and resolution tracking','Help remove delays between departments'],a:'#0f766e',b:'#14b8a6'},
+        {match:'secretary general',title:'Secretary General',focus:'Records, correspondence & administration',summary:'The office is responsible for the club’s official records, meeting documentation, correspondence and administrative continuity.',highlights:['Official correspondence and documentation responsibilities','Meeting minutes, resolutions and records coordination'],next:['Maintain complete digital minutes and registers','Issue timely notices and official letters','Track decisions until they are completed'],a:'#4338ca',b:'#818cf8'},
+        {match:'assistant secretary',title:'Assistant Secretary',focus:'Administrative support & records',summary:'This office supports the Secretary General with documentation, record keeping and administrative follow-through.',highlights:['Secretarial support and documentation responsibilities','Administrative continuity across club activities'],next:['Keep supporting records up to date','Follow up on pending documentation','Ensure smooth handover and record continuity'],a:'#7c3aed',b:'#c084fc'},
+        {match:'treasurer',title:'Treasurer',focus:'Financial stewardship & transparency',summary:'The Treasurer’s office is responsible for membership contribution coordination, financial records, receipts and clear reporting.',highlights:['Membership fee coordination','Financial record and receipt responsibilities','Support for accurate club ledger keeping'],next:['Prepare regular income and expenditure reports','Reconcile receipts and approved member payments','Keep a clear audit trail for every transaction'],a:'#047857',b:'#34d399'},
+        {match:'organising secretary',title:'Organising Secretary',focus:'Events, logistics & mobilisation',summary:'This office coordinates the practical organisation of club activities, member mobilisation and event logistics.',highlights:['Activity and event organisation responsibilities','Member mobilisation and logistics planning'],next:['Prepare activity schedules and checklists','Maintain attendance and logistics records','Submit post-event reports promptly'],a:'#c2410c',b:'#fb923c'},
+        {match:'publicity officer',title:'Publicity Officer',focus:'Communication, visibility & storytelling',summary:'The Publicity Office helps members and the wider community understand the club’s work through clear, timely communication.',highlights:['Club publicity and communication responsibilities','Public awareness and member updates'],next:['Maintain a consistent communication calendar','Capture approved photos and activity highlights','Grow responsible social media engagement'],a:'#be123c',b:'#fb7185'},
+        {match:'projects coordinator',title:'Projects Coordinator',focus:'Project planning & delivery',summary:'This office turns club ideas into organised projects with clear objectives, timelines, resources and progress updates.',highlights:['Project development and coordination responsibilities','Project tracking and implementation planning'],next:['Maintain a live project tracker','Record budgets, milestones and delivery status','Prepare project completion and impact reports'],a:'#0369a1',b:'#38bdf8'},
+        {match:'welfare coordinator',title:'Welfare Coordinator',focus:'Member care, inclusion & belonging',summary:'The Welfare Office promotes member wellbeing, inclusion and a supportive club environment.',highlights:['Member welfare and inclusion responsibilities','Support for a welcoming and connected membership'],next:['Create a clear welfare follow-up process','Collect member feedback and concerns respectfully','Promote inclusive participation'],a:'#a21caf',b:'#e879f9'},
+        {match:'partnership coordinator',title:'Partnership Coordinator',focus:'Relationships & collaboration',summary:'This office identifies organisations with shared values and coordinates relationship-building, partnership requests and follow-ups.',highlights:['Potential partner identification and engagement','Partnership request and follow-up responsibilities'],next:['Secure at least three meaningful partnerships in 2027','Maintain a partner contact and follow-up register','Document agreed commitments and outcomes'],a:'#1d4ed8',b:'#60a5fa'},
+        {match:'ordinary members representative',title:'Ordinary Members Representative',focus:'Member voice & participation',summary:'This office represents ordinary members and helps ensure their ideas, concerns and feedback reach the executive team.',highlights:['Member representation responsibilities','A channel for member feedback and suggestions'],next:['Hold regular member consultations','Share member concerns with the executive','Encourage participation in club decisions'],a:'#0f766e',b:'#5eead4'},
+        {match:'community outreach',title:'Director of Community Outreach',focus:'Community service & outreach',summary:'This office identifies community needs and helps coordinate meaningful charity and environmental conservation engagements.',highlights:['Community outreach development responsibilities','Neema Children’s Home identified as a potential first official outreach contact','Charity and environmental conservation planning'],next:['Coordinate practical outreach visits','Document beneficiaries and activities responsibly','Build continuity with community institutions'],a:'#15803d',b:'#a3e635'},
+        {match:'donations coordinator',title:'Donations Coordinator',focus:'Resource mobilisation & donor care',summary:'This office coordinates donation mobilisation and helps ensure supporters can contribute to the club’s charitable objectives transparently.',highlights:['Donation coordination responsibilities','Supporter engagement and resource mobilisation'],next:['Maintain transparent donation records','Acknowledge contributions appropriately','Track how donated resources are allocated'],a:'#b45309',b:'#fbbf24'},
+        {match:'advisor',title:'Advisor',focus:'Guidance, mentorship & continuity',summary:'The Advisor provides guidance to support sound decisions, leadership development and continuity within the club.',highlights:['Advisory and guidance responsibilities','Support for institutional continuity'],next:['Offer timely guidance on key decisions','Support executive leadership development','Help preserve institutional knowledge'],a:'#475569',b:'#94a3b8'},
+        {match:'education',title:'Education & Mentorship Officer',focus:'Learning, mentorship & growth',summary:'This office promotes learning, mentorship and opportunities that help members develop academically and personally.',highlights:['Education and mentorship responsibilities','Member learning and development focus'],next:['Develop practical mentorship activities','Connect members to learning opportunities','Document participation and outcomes'],a:'#6d28d9',b:'#a78bfa'},
+        {match:'director of programmes',title:'Director of Programmes',focus:'Programme planning & coordination',summary:'This office supports the coordination of club programmes and ensures activities are planned, organised and reviewed.',highlights:['Programme coordination responsibilities','Support for structured activity planning'],next:['Prepare a clear programme calendar','Coordinate implementation with relevant offices','Track programme outcomes and submit reports'],a:'#0e7490',b:'#67e8f9'}
+      ];
+      const p=profiles.find(x=>key.includes(x.match))||{title:office,focus:'Service, coordination & accountability',summary:'This office contributes to the club’s shared mission through its assigned responsibilities and collaboration with the executive team.',highlights:['Office responsibilities and service to the club','Contribution to collective planning and coordination'],next:['Set clear office targets for 2027','Keep records of activities and decisions','Submit regular progress updates'],a:'#123B72',b:'#D97706'};
+      const safe=v=>escapeHtml(String(v||''));
+      host.innerHTML=`<section class="wrap-hero" style="--wrap-a:${p.a};--wrap-b:${p.b}">
+        <div class="wrap-kicker">✨ Share A Smile • 2026 Year-End Edition</div>
+        <h2>🎉 Your Office, Your 2026 Wrap!</h2>
+        <p>${safe(p.title)} · ${safe(name)}<br>${safe(p.focus)}<br>A moment to celebrate the foundation, reflect honestly and get ready for greater impact.</p>
+        <div class="wrap-actions"><button type="button" class="wrap-print" onclick="window.print()">🖨️ Print / Save PDF</button></div>
+      </section>
+      <div class="wrap-grid">
+        <article class="wrap-card"><span class="wrap-label" style="--wrap-a:${p.a}">🌟 Your office</span><h3>${safe(p.title)}</h3><p>${safe(p.summary)}</p></article>
+        <article class="wrap-card"><span class="wrap-label" style="--wrap-a:${p.a}">🏆 2026 foundations</span><h3>What your office stood for</h3><ul>${p.highlights.map(x=>'<li>'+safe(x)+'</li>').join('')}</ul></article>
+        <article class="wrap-card"><span class="wrap-label" style="--wrap-a:${p.a}">🚀 2027 game plan</span><h3>Where we go from here</h3><ul>${p.next.map(x=>'<li>'+safe(x)+'</li>').join('')}</ul></article>
+      </div>
+      <div class="wrap-note"><strong>💛 A note for every executive:</strong> This is a personalised office reflection based on the office mandate and club-wide developments recorded for 2026. It does not claim unverified individual achievements. Add your actual activities, dates and results to your office report so the next edition can celebrate your work with evidence.</div>`;
+    }
+
     function switchPortalTab(tabKey) {
       if (tabKey === 'resources') renderOfficeResources();
+      if (tabKey === 'wrap2026') renderOffice2026Wrap();
       if (tabKey === 'management') loadClubManagementCentre();
       if (tabKey === 'community' && activeExecutiveSession?.isChairperson) loadCommunityEnquiries().catch(error => showToast(error.message));
       if (tabKey === 'reminders') loadExecutiveReminders().catch(error => showToast(error.message));
@@ -7433,7 +7499,7 @@ function doPost(e) {
         showToast('Restricted to The Chairperson only.');
         return;
       }
-      const panes = ['alerts', 'community', 'register', 'resources', 'pin', 'cloud', 'branding', 'reminders', 'passports', 'biometrics', 'certificates', 'management'];
+      const panes = ['alerts', 'community', 'register', 'resources', 'wrap2026', 'pin', 'cloud', 'branding', 'reminders', 'passports', 'biometrics', 'certificates', 'management'];
       panes.forEach(key => {
         const paneEl = document.getElementById(`portal-pane-${key}`);
         if (paneEl) paneEl.classList.toggle('hidden', key !== tabKey);
