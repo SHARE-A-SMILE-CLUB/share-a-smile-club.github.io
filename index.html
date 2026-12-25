@@ -3139,7 +3139,7 @@
           <div id="portal-pane-pin" class="hidden"><section style="max-width:620px;background:var(--white);border:1.5px solid var(--gold-border);border-radius:16px;padding:18px;"><h4 style="font-size:1rem;font-weight:800;color:var(--forest);margin-bottom:6px;">Change Your Office PIN</h4><p style="font-size:.83rem;color:var(--muted);margin-bottom:14px;">Choose a private PIN of 4–32 characters. Letters and numbers are recommended. Your new PIN replaces the old one immediately.</p><form id="change-office-pin-form"><label class="field-label" for="current-office-pin">Current PIN</label><input class="field-input" id="current-office-pin" type="password" autocomplete="current-password" required style="margin-bottom:10px;"><label class="field-label" for="new-office-pin">New PIN (minimum 4 characters)</label><input class="field-input" id="new-office-pin" type="password" minlength="4" maxlength="32" autocomplete="new-password" required style="margin-bottom:10px;"><label class="field-label" for="confirm-office-pin">Confirm new PIN</label><input class="field-input" id="confirm-office-pin" type="password" minlength="4" maxlength="32" autocomplete="new-password" required style="margin-bottom:12px;"><div id="change-office-pin-message" role="status" style="font-size:.82rem;margin-bottom:10px;"></div><button class="btn btn-forest" id="change-office-pin-submit" type="submit">Save New PIN</button></form></section></div>
 
           <!-- TAB 1: NEW REGISTRATION ALERTS INBOX -->
-          <div id="portal-pane-alerts">
+          <div id="portal-pane-alerts" class="hidden">
             <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px;">
               <div>
                 <h4 style="font-size: 1rem; font-weight: 800; color: var(--forest);">Incoming Student Registration Notifications</h4>
@@ -8673,11 +8673,14 @@ function doPost(e) {
 </script>
 
 <script>
+/* Department accordion navigation: all departments stay folded until selected. */
 (function(){
- const menu=document.getElementById('chair-office-collective-menu'),groups=document.getElementById('chair-office-menu-groups'),toggle=document.getElementById('chair-office-menu-toggle'),tabs=document.querySelector('.portal-tabs');
+ const menu=document.getElementById('chair-office-collective-menu');
+ const groups=document.getElementById('chair-office-menu-groups');
+ const tabs=document.querySelector('.portal-tabs');
  if(!menu||!groups||!tabs)return;
  const categories=[
-  {name:'01 · Membership & Finance',icon:'👥',tone:'#2563eb',soft:'#eff6ff',keys:['alerts','register'],desc:'Registrations, member records, approvals and financial lookup'},
+  {name:'01 · Membership & Finance',icon:'👥',tone:'#2563eb',soft:'#eff6ff',keys:['alerts','register'],desc:'Registrations, approved members, member records and financial lookup'},
   {name:'02 · Governance & Executive',icon:'🏛️',tone:'#7c3aed',soft:'#f5f3ff',keys:['management','reminders'],desc:'Club administration, executive oversight, duties and reports',extra:['chair-command-centre','chair-operations-impact-hub','governance-registers-hub']},
   {name:'03 · Projects & Community',icon:'🌍',tone:'#059669',soft:'#ecfdf5',keys:['community'],desc:'Volunteer enquiries, partners, outreach and impact coordination'},
   {name:'04 · Office & Annual Records',icon:'🗂️',tone:'#d97706',soft:'#fffbeb',keys:['resources','wrap2026'],desc:'Your office workspace, assigned resources and 2026 reflection'},
@@ -8694,41 +8697,57 @@ function doPost(e) {
  function openTarget(target){if(!target)return;target.classList.remove('hidden');target.scrollIntoView({behavior:'smooth',block:'start'});}
  function addGroup(category){
   const matches=buttons.filter(b=>category.keys.includes(b.dataset.tab)&&!b.classList.contains('hidden'));
-  const extra=isChair()?advanced.filter(x=>category.extra?.includes(x.id)):[];
-  const validExtra=extra.filter(x=>document.getElementById(x.id));
-  if(!matches.length&&!validExtra.length)return;
-  const card=document.createElement('section');card.className='office-menu-group';
-  card.style.cssText='background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;box-shadow:0 5px 16px rgba(15,35,65,.045);min-width:0;';
-  const head=document.createElement('div');head.style.cssText='display:flex;align-items:flex-start;gap:9px;margin-bottom:10px;';
-  const icon=document.createElement('span');icon.textContent=category.icon;icon.style.cssText='display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:11px;background:'+category.soft+';font-size:1.1rem;';
-  const copy=document.createElement('div'),title=document.createElement('h4'),desc=document.createElement('p');
-  title.textContent=category.name;title.style.cssText='margin:0;color:'+category.tone+';font-size:.78rem;font-weight:900;';
-  desc.textContent=category.desc;desc.style.cssText='margin:4px 0 0;color:#64748b;font-size:.66rem;line-height:1.45;';
-  copy.append(title,desc);head.append(icon,copy);card.appendChild(head);
+  const extras=isChair()?advanced.filter(x=>category.extra?.includes(x.id)&&document.getElementById(x.id)):[];
+  if(!matches.length&&!extras.length)return;
+  const card=document.createElement('section');
+  card.className='office-menu-group';
+  card.style.cssText='background:#fff;border:1px solid #dbe5f1;border-radius:15px;overflow:hidden;min-width:0;box-shadow:0 4px 14px rgba(15,35,65,.04);';
+  const head=document.createElement('button');
+  head.type='button';head.className='office-department-toggle';head.setAttribute('aria-expanded','false');
+  head.style.cssText='display:flex;align-items:center;gap:11px;width:100%;padding:14px;text-align:left;border:0;background:#fff;cursor:pointer;font-family:Inter,sans-serif;';
+  const icon=document.createElement('span');icon.textContent=category.icon;
+  icon.style.cssText='display:grid;place-items:center;flex:0 0 39px;height:39px;border-radius:12px;background:'+category.soft+';font-size:1.2rem;';
+  const copy=document.createElement('span');copy.style.cssText='display:block;flex:1;min-width:0;';
+  const title=document.createElement('strong');title.textContent=category.name;title.style.cssText='display:block;color:'+category.tone+';font-size:.82rem;font-weight:900;';
+  const desc=document.createElement('small');desc.textContent=category.desc;desc.style.cssText='display:block;margin-top:3px;color:#64748b;font-size:.67rem;line-height:1.4;font-weight:500;';
+  const arrow=document.createElement('span');arrow.textContent='＋';arrow.className='office-department-arrow';arrow.style.cssText='color:'+category.tone+';font-size:1.25rem;font-weight:800;';
+  copy.append(title,desc);head.append(icon,copy,arrow);
+  const body=document.createElement('div');body.hidden=true;body.style.cssText='padding:0 12px 12px;border-top:1px solid #edf2f7;background:#fbfdff;';
   function addButton(label,action,description){
    const b=document.createElement('button');b.type='button';b.className='office-menu-item';b.textContent=label;
-   b.style.cssText='display:block;width:100%;text-align:left;margin-top:6px;padding:10px 11px;border:1px solid #edf1f6;border-radius:10px;background:#f8fafc;color:#243b5a;cursor:pointer;font:700 .74rem Inter,sans-serif;';
-   if(description)b.title=description;b.addEventListener('click',action);card.appendChild(b);
+   b.style.cssText='display:block;width:100%;text-align:left;margin-top:7px;padding:10px 11px;border:1px solid #e8eef6;border-radius:10px;background:#fff;color:#243b5a;cursor:pointer;font:700 .75rem Inter,sans-serif;';
+   if(description)b.title=description;b.addEventListener('click',action);body.appendChild(b);
   }
-  matches.forEach(original=>{used.add(original.dataset.tab);addButton(original.innerText.replace(/\s+/g,' ').trim(),()=>original.click());});
-  validExtra.forEach(item=>{const target=document.getElementById(item.id);target.classList.add('hidden');addButton(item.icon+'  '+item.label,()=>openTarget(target),item.desc);});
-  groups.appendChild(card);
+  matches.forEach(original=>{used.add(original.dataset.tab);addButton(original.innerText.replace(/\\s+/g,' ').trim(),()=>original.click());});
+  extras.forEach(item=>{const target=document.getElementById(item.id);target.classList.add('hidden');addButton(item.icon+'  '+item.label,()=>openTarget(target),item.desc);});
+  head.addEventListener('click',()=>{
+   const opening=body.hidden;
+   body.hidden=!opening;head.setAttribute('aria-expanded',String(opening));
+   arrow.textContent=opening?'−':'＋';
+   card.classList.toggle('is-open',opening);
+  });
+  card.append(head,body);groups.appendChild(card);
  }
  function buildMenu(){
-  groups.innerHTML='';used.clear();const command=document.getElementById('chair-command-centre');if(isChair()&&command)command.classList.add('hidden');categories.forEach(addGroup);
+  groups.innerHTML='';used.clear();
+  const command=document.getElementById('chair-command-centre');
+  if(isChair()&&command)command.classList.add('hidden');
+  categories.forEach(addGroup);
   const rest=buttons.filter(b=>!used.has(b.dataset.tab)&&!b.classList.contains('hidden'));
   if(rest.length){
-   const card=document.createElement('section');card.className='office-menu-group';card.style.cssText='background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;';
-   const h=document.createElement('h4');h.textContent='Other available tools';h.style.cssText='margin:0 0 8px;color:#475569;font-size:.78rem;font-weight:900;';card.appendChild(h);
-   rest.forEach(original=>{const b=document.createElement('button');b.type='button';b.className='office-menu-item';b.textContent=original.innerText.replace(/\s+/g,' ').trim();b.style.cssText='display:block;width:100%;text-align:left;margin-top:6px;padding:10px;border:1px solid #edf1f6;border-radius:10px;background:#f8fafc;color:#243b5a;cursor:pointer;font:700 .74rem Inter,sans-serif;';b.addEventListener('click',()=>original.click());card.appendChild(b);});
-   groups.appendChild(card);
+   const fallback={name:'Other available tools',icon:'🧰',tone:'#475569',soft:'#f1f5f9',desc:'Additional tools available to your office'};
+   const card=document.createElement('section');card.className='office-menu-group';card.style.cssText='background:#fff;border:1px solid #dbe5f1;border-radius:15px;overflow:hidden;';
+   const head=document.createElement('button');head.type='button';head.setAttribute('aria-expanded','false');head.style.cssText='width:100%;display:flex;align-items:center;gap:10px;padding:14px;border:0;background:#fff;text-align:left;cursor:pointer;font:800 .82rem Inter,sans-serif;color:#475569;';
+   head.innerHTML='<span style="font-size:1.2rem">🧰</span><span style="flex:1">Other available tools</span><span>＋</span>';
+   const body=document.createElement('div');body.hidden=true;body.style.cssText='padding:0 12px 12px;background:#fbfdff;';
+   rest.forEach(original=>{const b=document.createElement('button');b.type='button';b.className='office-menu-item';b.textContent=original.innerText.replace(/\\s+/g,' ').trim();b.style.cssText='display:block;width:100%;text-align:left;margin-top:7px;padding:10px;border:1px solid #e8eef6;border-radius:10px;background:#fff;color:#243b5a;cursor:pointer;font:700 .75rem Inter,sans-serif;';b.addEventListener('click',()=>original.click());body.appendChild(b);});
+   head.addEventListener('click',()=>{body.hidden=!body.hidden;head.setAttribute('aria-expanded',String(!body.hidden));head.lastElementChild.textContent=body.hidden?'＋':'−';});
+   card.append(head,body);groups.appendChild(card);
   }
  }
  buildMenu();
  if(window.MutationObserver){const observer=new MutationObserver(buildMenu);buttons.forEach(b=>observer.observe(b,{attributes:true,attributeFilter:['class']}));}
- toggle?.addEventListener('click',()=>{const collapsed=menu.classList.toggle('collapsed');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.textContent=collapsed?'Show departments':'Hide departments';});
-})();;
-
+})();
 </script>
 </body>
 </html>
