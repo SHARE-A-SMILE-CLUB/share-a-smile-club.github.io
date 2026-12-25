@@ -2679,6 +2679,19 @@
     <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-outline-forest" style="padding:8px 12px;" onclick="loadChairCommandCentre()">↻ Refresh overview</button><button type="button" class="btn btn-forest" style="padding:8px 12px;" onclick="printChairImpactReport()">Generate Impact Report</button></div>
   </div>
   <div id="chair-command-status" role="status" style="font-size:.75rem;color:var(--muted);margin:10px 0;">Loading club overview…</div>
+  <section id="chair-daily-briefing" aria-label="Chairperson daily briefing" style="margin:12px 0 14px;padding:14px;border:1px solid #d7e3f2;border-radius:13px;background:linear-gradient(135deg,#f4f8ff,#fffaf0);">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div><h4 style="font-size:.98rem;color:#123B72;margin:0 0 3px;">Your Daily Briefing</h4><p style="font-size:.72rem;color:#64748b;margin:0;">A quick view of decisions, deadlines and executive engagement that may need your attention.</p></div>
+      <span id="chair-briefing-updated" style="font-size:.66rem;color:#64748b;">Waiting for refresh…</span>
+    </div>
+    <div id="chair-daily-briefing-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:12px 0;">
+      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:10px;font-size:.72rem;color:#64748b;">Loading briefing…</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;">
+      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:11px;"><h5 style="font-size:.8rem;color:#123B72;margin:0 0 7px;">Priority actions</h5><div id="chair-daily-briefing-actions" style="font-size:.73rem;color:#475569;">Loading priority actions…</div></div>
+      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:11px;"><h5 style="font-size:.8rem;color:#123B72;margin:0 0 7px;">Executive check-ins</h5><div id="chair-daily-briefing-presence" style="font-size:.73rem;color:#475569;">Loading executive presence…</div></div>
+    </div>
+  </section>
   <div id="chair-command-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0;">
     <div style="background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:12px;">Loading membership and finance totals…</div>
   </div>
@@ -4875,7 +4888,7 @@ function doPost(e) {
         return Array.isArray(data)?data:[];
       };
       try{
-        const [members,ledger,reports,activities,executiveActivities,budgets,allActivities,attendance,projects,contentItems,tasks,projectPortfolio]=await Promise.all([
+        const [members,ledger,reports,activities,executiveActivities,budgets,allActivities,attendance,projects,contentItems,tasks,projectPortfolio,officeProfiles,executivePresence,recentSessions]=await Promise.all([
           get('members?select=id,registration_no,full_name,student_id,email,phone,payment_status,chair_approved,treasurer_approved,created_at&order=created_at.desc&limit=2000'),
           get('finance_ledger_entries?select=entry_type,category,amount,transaction_date&limit=2000'),
           get('executive_reports?select=id,office,week_start,report,created_at&order=created_at.desc&limit=12'),
@@ -4887,7 +4900,10 @@ function doPost(e) {
           get('club_projects?select=id,title,status,created_at&status=in.(proposed,under_review)&order=created_at.desc&limit=20'),
           get('club_content_items?select=id,title,channel,status,scheduled_for,created_at&status=eq.submitted&order=created_at.desc&limit=20'),
           get('executive_tasks?select=id,title,description,assigned_office,due_date,priority,status&order=due_date.asc.nullslast,created_at.desc&limit=500'),
-          get('club_projects?select=id,title,status,created_at&order=created_at.desc&limit=200')
+          get('club_projects?select=id,title,status,created_at&order=created_at.desc&limit=200'),
+          get('executive_profiles?select=user_id,office,active&active=eq.true&limit=100'),
+          get('executive_presence?select=user_id,office,last_seen&limit=100'),
+          get('executive_office_sessions?select=user_id,office,started_at,last_seen,ended_at&last_seen=gte.'+encodeURIComponent(new Date(Date.now()-7*86400000).toISOString())+'&order=last_seen.desc&limit=500')
         ]);
         const norm=x=>String(x||'').toLowerCase();
         const rejected=members.filter(m=>norm(m.payment_status)==='rejected');
@@ -4908,6 +4924,46 @@ function doPost(e) {
         const openTasks=tasks.filter(t=>!['completed'].includes(norm(t.status))).sort((a,b)=>(a.due_date||'9999-12-31').localeCompare(b.due_date||'9999-12-31')).slice(0,8);
         const projectCounts={proposed:0,under_review:0,approved:0,in_progress:0,completed:0,on_hold:0};
         projectPortfolio.forEach(p=>{if(Object.prototype.hasOwnProperty.call(projectCounts,p.status))projectCounts[p.status]++;});
+        const presenceByUser=new Map(executivePresence.map(p=>[p.user_id,p]));
+        const staleCutoff=new Date(now.getTime()-14*86400000);
+        const officesNeedingCheckIn=officeProfiles.filter(p=>{
+          const seen=presenceByUser.get(p.user_id);
+          return !seen||!seen.last_seen||new Date(seen.last_seen)<staleCutoff;
+        }).sort((a,b)=>String(a.office||'').localeCompare(String(b.office||'')));
+        const recentPresenceCutoff=new Date(now.getTime()-7*86400000);
+        const recentlySeenOffices=officeProfiles.filter(p=>{
+          const seen=presenceByUser.get(p.user_id);
+          return seen&&seen.last_seen&&new Date(seen.last_seen)>=recentPresenceCutoff;
+        }).length;
+        const briefingMetric=(label,value,detail)=>'<article style="background:#fff;border:1px solid #dce5f1;border-radius:9px;padding:10px;"><div style="font-size:.63rem;color:#64748b;font-weight:800;text-transform:uppercase;">'+label+'</div><div style="font-size:1.28rem;font-weight:900;color:#123B72;margin:3px 0;">'+value+'</div><div style="font-size:.65rem;color:#64748b;">'+detail+'</div></article>';
+        const briefingKpis=document.getElementById('chair-daily-briefing-kpis');
+        if(briefingKpis)briefingKpis.innerHTML=[
+          briefingMetric('Pending approvals',awaitingChair.length,'Membership applications'),
+          briefingMetric('Overdue tasks',overdueTasks.length,'Executive deadlines'),
+          briefingMetric('Office sessions · 7 days',recentSessions.length,'Recorded portal sessions'),
+          briefingMetric('Offices to check in',officesNeedingCheckIn.length,'No portal activity in 14+ days')
+        ].join('');
+        const briefingActions=document.getElementById('chair-daily-briefing-actions');
+        if(briefingActions){
+          const actions=[];
+          if(awaitingChair.length)actions.push('<li><strong>'+awaitingChair.length+'</strong> membership application(s) await Chairperson review.</li>');
+          if(overdueTasks.length)actions.push('<li><strong>'+overdueTasks.length+'</strong> executive task(s) are past their due date.</li>');
+          const reviewCount=projects.length+contentItems.length;
+          if(reviewCount)actions.push('<li><strong>'+reviewCount+'</strong> project/content item(s) are awaiting review.</li>');
+          if(officesNeedingCheckIn.length)actions.push('<li>Follow up with <strong>'+officesNeedingCheckIn.length+'</strong> office(s) with no recorded portal activity in 14 or more days.</li>');
+          briefingActions.innerHTML=actions.length?'<ul style="padding-left:18px;margin:0;display:grid;gap:7px;">'+actions.join('')+'</ul>':'<p style="margin:0;color:#17643a;font-weight:700;">No urgent items are currently flagged by the recorded club data.</p>';
+        }
+        const briefingPresence=document.getElementById('chair-daily-briefing-presence');
+        if(briefingPresence){
+          const staleList=officesNeedingCheckIn.slice(0,8).map(p=>{
+            const seen=presenceByUser.get(p.user_id);
+            const last=seen&&seen.last_seen?new Date(seen.last_seen).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Nairobi'}):'No presence record';
+            return '<div style="padding:6px 0;border-top:1px solid #edf1f6;"><strong style="color:#123B72;">'+escapeHtml(p.office||'Executive office')+'</strong><div style="font-size:.66rem;color:#64748b;">'+escapeHtml(last)+'</div></div>';
+          }).join('');
+          briefingPresence.innerHTML='<p style="margin:0 0 6px;"><strong>'+recentlySeenOffices+'</strong> of <strong>'+officeProfiles.length+'</strong> active offices recorded portal presence in the last 7 days.</p>'+(staleList||'<p style="color:#17643a;">All active offices have recent portal activity.</p>');
+        }
+        const briefingUpdated=document.getElementById('chair-briefing-updated');
+        if(briefingUpdated)briefingUpdated.textContent='Refreshed '+now.toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Nairobi'})+' EAT';
         const projectNode=document.getElementById('chair-executive-ops-metrics');
         const taskMetric=(label,value)=>'<article style="background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:9px;"><div style="font-size:.64rem;color:#64748b;font-weight:800;text-transform:uppercase;">'+label+'</div><div style="font-size:1.22rem;font-weight:900;color:#123B72;margin-top:3px;">'+value+'</div></article>';
         if(projectNode)projectNode.innerHTML=[
