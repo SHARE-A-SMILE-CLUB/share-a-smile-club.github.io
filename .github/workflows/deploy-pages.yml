@@ -30,19 +30,35 @@ jobs:
           const fs = require('fs');
           const { execFileSync } = require('child_process');
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
+          // Walk HTML in document order. Regex matchAll mistakes literal
+          // <script> tags inside document.write() strings for top-level scripts.
+          let cursor = 0;
           let checked = 0;
-          for (const [index, match] of scripts.entries()) {
-            if (/application\/ld\+json/i.test(match[1])) continue;
-            const file = '/tmp/share-a-smile-inline-' + (index + 1) + '.js';
-            fs.writeFileSync(file, match[2]);
-            try {
-              execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
-            } catch (error) {
-              console.error('JavaScript syntax failure in inline script ' + (index + 1) + '.');
-              process.exit(error.status || 1);
+          let scriptNumber = 0;
+          while (true) {
+            const open = html.toLowerCase().indexOf('<script', cursor);
+            if (open === -1) break;
+            const openEnd = html.indexOf('>', open);
+            if (openEnd === -1) throw new Error('Unclosed script opening tag.');
+            const attributes = html.slice(open, openEnd + 1);
+            const close = html.toLowerCase().indexOf('</script', openEnd + 1);
+            if (close === -1) throw new Error('Inline script ' + (scriptNumber + 1) + ' has no closing tag.');
+            const closeEnd = html.indexOf('>', close);
+            if (closeEnd === -1) throw new Error('Malformed script closing tag.');
+            const source = html.slice(openEnd + 1, close);
+            scriptNumber++;
+            if (!/application\\/ld\\+json/i.test(attributes)) {
+              const file = '/tmp/share-a-smile-inline-' + scriptNumber + '.js';
+              fs.writeFileSync(file, source);
+              try {
+                execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
+              } catch (error) {
+                console.error('JavaScript syntax failure in inline script ' + scriptNumber + '.');
+                process.exit(error.status || 1);
+              }
+              checked++;
             }
-            checked++;
+            cursor = closeEnd + 1;
           }
           if (checked === 0) throw new Error('No inline JavaScript blocks were checked.');
           console.log('Validated ' + checked + ' inline JavaScript blocks.');
