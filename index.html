@@ -7670,40 +7670,70 @@ function doPost(e) {
 
     function openClubModule(moduleKey) {
       if (!activeExecutiveSession || !executiveAccessToken) { showToast('Please sign in to your executive office first.'); return; }
-      const jump = (tab, targetId, after) => {
-        switchPortalTab(tab);
-        window.setTimeout(() => {
-          if (typeof after === 'function') after();
-          const target = document.getElementById(targetId);
-          if (target) target.scrollIntoView({behavior:'smooth', block:'start'});
-          else showToast('That department is still loading. Please try again in a moment.');
-        }, 180);
+      const revealAndScroll = (targetId, after) => {
+        let attempts=0;
+        const locate=()=>{
+          if(typeof after==='function' && attempts===0) after();
+          const target=document.getElementById(targetId);
+          if(target){
+            let parent=target.parentElement;
+            while(parent && parent!==document.body){
+              if(parent.classList?.contains('hidden')) parent.classList.remove('hidden');
+              parent=parent.parentElement;
+            }
+            target.scrollIntoView({behavior:'smooth',block:'start'});
+            return;
+          }
+          attempts++;
+          if(attempts<12) window.setTimeout(locate,180);
+          else showToast('This section is not available in the current office view. Try opening it from the portal menu.');
+        };
+        window.setTimeout(locate,120);
       };
-      if (moduleKey === 'performance') return jump('resources','executive-task-workspace');
-      if (moduleKey === 'calendar') return jump('resources','executive-activity-calendar');
-      if (moduleKey === 'wallet') {
+      const jump=(tab,targetId,after)=>{
+        switchPortalTab(tab);
+        window.setTimeout(()=>{
+          const pane=document.getElementById('portal-pane-'+tab);
+          if(pane && pane.classList.contains('hidden')){
+            showToast('This section is restricted until your compulsory passport photo is uploaded. Open Office Resources first.');
+            return;
+          }
+          revealAndScroll(targetId,after);
+        },120);
+      };
+      if(moduleKey==='performance') return jump('resources','executive-task-workspace');
+      if(moduleKey==='calendar') return jump('resources','executive-activity-calendar');
+      if(moduleKey==='wallet'){
         closeModal('executive-portal-modal');
         openModal('member-portal-modal');
         return;
       }
-      if (moduleKey === 'communication') return jump('reminders','executive-reminders-list');
-      if (moduleKey === 'impact') {
-        if (activeExecutiveSession.isChairperson) {
+      if(moduleKey==='communication') return jump('reminders','executive-reminders-list');
+      if(moduleKey==='impact'){
+        if(activeExecutiveSession.isChairperson){
           const panel=document.getElementById('chair-operations-impact-hub');
-          if(panel){panel.classList.remove('hidden');loadChairOperationsImpactHub();panel.scrollIntoView({behavior:'smooth',block:'start'});return;}
+          if(panel){
+            panel.classList.remove('hidden');
+            if(typeof loadChairOperationsImpactHub==='function') loadChairOperationsImpactHub();
+            revealAndScroll('chair-operations-impact-hub');
+            return;
+          }
         }
         return jump('resources','club-project-list');
       }
-      if (moduleKey === 'handover') {
-        const panel=document.getElementById('governance-registers-hub');
-        if(!panel){showToast('The governance register is unavailable in this session.');return;}
-        panel.classList.remove('hidden');
-        panel.querySelectorAll('details').forEach(detail=>{
-          const summary=detail.querySelector('summary');
-          if(summary && /handover|continuity/i.test(summary.textContent)) detail.open=true;
+      if(moduleKey==='handover'){
+        switchPortalTab('management');
+        revealAndScroll('governance-registers-hub',()=>{
+          const panel=document.getElementById('governance-registers-hub');
+          if(panel){
+            panel.classList.remove('hidden');
+            panel.querySelectorAll('details').forEach(detail=>{
+              const summary=detail.querySelector('summary');
+              if(summary && /handover|continuity/i.test(summary.textContent)) detail.open=true;
+            });
+            if(typeof loadGovernanceRegisters==='function') loadGovernanceRegisters();
+          }
         });
-        if(typeof loadGovernanceRegisters==='function')loadGovernanceRegisters();
-        panel.scrollIntoView({behavior:'smooth',block:'start'});
         return;
       }
       showToast('Department not found.');
