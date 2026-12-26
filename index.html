@@ -3095,6 +3095,49 @@
                 <button type="button" onclick="openClubModule('handover')" style="text-align:left;border:1px solid #d7e4f5;border-radius:13px;padding:13px;background:#fff;color:#123B72;cursor:pointer;"><span style="font-size:1.25rem;">🗂️</span><strong style="display:block;font-size:.84rem;margin:6px 0 3px;">Executive Handover Centre</strong><span style="display:block;font-size:.71rem;color:#64748b;line-height:1.45;">Official records, continuity notes, pending actions and office transfers.</span><span style="display:block;font-size:.7rem;font-weight:800;color:#2563eb;margin-top:9px;">Open handover register →</span></button>
               </div>
             </section>
+            <section id="sas-whatsapp-chair-centre" style="background:linear-gradient(135deg,#f0fdf4,#eff6ff);border:1px solid #cfe8d6;border-radius:16px;padding:16px;margin:0 0 14px;">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div style="font-size:1.6rem;">💬</div>
+                <div><span style="font-size:.67rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#15803d;">Chairperson communication tools</span><h4 style="font-size:1rem;color:#123B72;margin:3px 0;">WhatsApp Communication Centre</h4><p style="font-size:.75rem;color:#64748b;margin:0;">Prepare messages, remind members and bring important discussions here for support.</p></div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:14px;">
+                <div style="background:#fff;border:1px solid #dbe5f1;border-radius:12px;padding:13px;">
+                  <strong style="font-size:.86rem;color:#123B72;">1. Ready-to-send messages</strong>
+                  <label for="sas-wa-template" style="display:block;font-size:.72rem;color:#64748b;margin:9px 0 5px;">Choose a message template</label>
+                  <select id="sas-wa-template" onchange="selectSasWhatsAppTemplate(this.value)" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;">
+                    <option value="paid">Already paid — complete website registration</option>
+                    <option value="deadline">Registration deadline reminder</option>
+                    <option value="instructions">How to register and get a digital pass</option>
+                    <option value="meeting">General club announcement</option>
+                  </select>
+                  <label for="sas-wa-message" style="display:block;font-size:.72rem;color:#64748b;margin:9px 0 5px;">Edit message before sharing</label>
+                  <textarea id="sas-wa-message" rows="8" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:.78rem;resize:vertical;"></textarea>
+                  <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;">
+                    <button type="button" class="btn btn-primary" onclick="copySasWhatsAppMessage()">Copy message</button>
+                    <button type="button" class="btn btn-outline-forest" onclick="shareSasWhatsAppMessage()">Open WhatsApp to share</button>
+                  </div>
+                  <p style="font-size:.68rem;color:#64748b;margin:8px 0 0;">Nothing is sent automatically. Review the text, then choose the intended WhatsApp conversation or group.</p>
+                </div>
+                <div style="background:#fff;border:1px solid #dbe5f1;border-radius:12px;padding:13px;">
+                  <strong style="font-size:.86rem;color:#123B72;">2. Registration reminders</strong>
+                  <p style="font-size:.75rem;color:#64748b;line-height:1.5;">Use the templates to remind members that payment and website registration are separate steps. Members who have paid should not pay again.</p>
+                  <div style="background:#f8fafc;border-radius:9px;padding:10px;font-size:.74rem;color:#334155;line-height:1.55;">
+                    <strong>Registration checklist</strong><br>• Visit the official club website.<br>• Open Register and complete all required details.<br>• Enter the correct M-Pesa transaction code.<br>• Submit and await Chairperson verification.<br>• After approval, check the digital membership pass.
+                  </div>
+                  <a href="https://share-a-smile-club.github.io/" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;color:#2563eb;font-size:.76rem;font-weight:800;">Open official registration website ↗</a>
+                </div>
+              </div>
+              <div style="background:#fff;border:1px solid #dbe5f1;border-radius:12px;padding:13px;margin-top:14px;">
+                <strong style="font-size:.86rem;color:#123B72;">3. Bring a WhatsApp discussion here</strong>
+                <p style="font-size:.75rem;color:#64748b;line-height:1.5;">Copy or forward an important group message, then paste it below. I can help summarise it, identify decisions, draft a response or turn agreed actions into tasks. Remove phone numbers, payment details and other private information first.</p>
+                <textarea id="sas-wa-discussion" rows="5" placeholder="Paste the relevant WhatsApp message or discussion here…" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:.78rem;resize:vertical;"></textarea>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;">
+                  <button type="button" class="btn btn-primary" onclick="copySasWhatsAppDiscussion()">Copy discussion for ChatGPT</button>
+                  <a href="https://chat.whatsapp.com/H8HaPJxYcyrHF1q0RQ9qXS" target="_blank" rel="noopener" class="btn btn-outline-forest" style="text-decoration:none;">Open Share A Smile group ↗</a>
+                </div>
+                <p style="font-size:.68rem;color:#64748b;margin:8px 0 0;">After copying, paste the text into this ChatGPT conversation. The website cannot transfer group messages into ChatGPT automatically.</p>
+              </div>
+            </section>
             <section id="sas-certificate-register" style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:15px;margin-bottom:12px;">
               <h4 style="color:var(--forest);font-size:.95rem;">Certificate Management Register</h4>
               <p style="font-size:.75rem;color:var(--muted);">Chairperson-only. Review certificate numbers and revoke invalid certificates.</p>
@@ -7593,6 +7636,36 @@ function doPost(e) {
         const node=document.getElementById('chair-biometric-summary');
         if(node)node.innerHTML='<p style="color:#b42318;font-size:.84rem;">'+escapeHtml(error.message||'Could not load biometric enrolment.')+'</p>';
       });
+    }
+
+    const SAS_WA_TEMPLATES = {
+      paid: "📢 SHARE A SMILE MEMBERSHIP REGISTRATION\\n\\nIf you have already paid the KSh 100 registration fee but have not registered on our website, please complete the online form at https://share-a-smile-club.github.io/ . Open Register, enter your correct student and contact details plus your M-Pesa transaction code, then submit. The Chairperson will review your details and approve your membership.\\n\\n⚠️ If you have already paid, DO NOT PAY AGAIN. Payment alone does not complete website registration. Please complete this step before 31st December 2026.\\n\\nOne Smile, One Heart, One Community. ❤️",
+      deadline: "⏰ REGISTRATION DEADLINE REMINDER\\n\\nShare A Smile Charity Club membership registration closes on 31st December 2026. The registration fee is KSh 100. Please complete the online registration form at https://share-a-smile-club.github.io/ and enter your correct payment transaction code.\\n\\nIf you have already paid, do not pay again; simply complete your website registration. Thank you!",
+      instructions: "📝 HOW TO COMPLETE YOUR SHARE A SMILE REGISTRATION\\n\\n1. Visit https://share-a-smile-club.github.io/\\n2. Click Register and fill in your details accurately.\\n3. Enter your M-Pesa transaction code.\\n4. Review and submit the form.\\n5. Await Chairperson verification. Once approved, check your digital membership pass.\\n\\nRegistration fee: KSh 100. If you have already paid, do not pay again.",
+      meeting: "📣 SHARE A SMILE CHARITY CLUB ANNOUNCEMENT\\n\\nDear members,\\n\\n[Type the announcement here.]\\n\\nThank you for your continued commitment to kindness, hope, unity, compassion and service. ❤️"
+    };
+    function selectSasWhatsAppTemplate(key) {
+      const field=document.getElementById('sas-wa-message');
+      if(field)field.value=SAS_WA_TEMPLATES[key]||SAS_WA_TEMPLATES.paid;
+    }
+    async function copySasWhatsAppMessage() {
+      const field=document.getElementById('sas-wa-message');
+      if(!field||!field.value.trim()){showToast('Choose or write a message first.');return;}
+      try{await navigator.clipboard.writeText(field.value);showToast('Message copied. Paste it into your WhatsApp group when ready.');}
+      catch(e){field.focus();field.select();showToast('Select and copy the message, then paste it into WhatsApp.');}
+    }
+    function shareSasWhatsAppMessage() {
+      const field=document.getElementById('sas-wa-message');
+      if(!field||!field.value.trim()){showToast('Write a message first.');return;}
+      window.open('https://wa.me/?text='+encodeURIComponent(field.value),'_blank','noopener');
+    }
+    async function copySasWhatsAppDiscussion() {
+      const field=document.getElementById('sas-wa-discussion');
+      const value=field?.value?.trim();
+      if(!value){showToast('Paste a WhatsApp discussion first.');return;}
+      const prompt='Please help me analyse this Share A Smile Charity Club WhatsApp discussion. Summarise the key points, identify decisions and unresolved questions, and suggest practical follow-up actions. Do not assume anything that is not stated.\\n\\n'+value;
+      try{await navigator.clipboard.writeText(prompt);showToast('Discussion prompt copied. Paste it into this ChatGPT conversation.');}
+      catch(e){field.focus();field.select();showToast('Select and copy the discussion, then paste it into ChatGPT.');}
     }
 
     function openClubModule(moduleKey) {
