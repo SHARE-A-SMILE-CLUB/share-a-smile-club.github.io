@@ -7077,7 +7077,7 @@ function doPost(e) {
             </div>
             <p id="outreach-collab-project-caption" style="font-size:.74rem;color:#53657a;margin:9px 0;">Choose an outreach project to join its planning discussion.</p>
             <form id="outreach-collab-form" onsubmit="submitOutreachCollaborationPost(event)" style="display:grid;gap:8px;margin-top:10px;">
-              <select id="outreach-collab-project" class="field-select" required aria-label="Outreach project"><option value="">Choose an outreach project</option></select>
+              <select id="outreach-collab-project" class="field-select" required aria-label="Outreach project" onchange="loadOutreachCollaborationPosts()"><option value="">Choose an outreach project</option></select>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
                 <select id="outreach-collab-type" class="field-select"><option value="idea">New idea / suggestion</option><option value="question">Question for the team</option><option value="readiness">Readiness / permission update</option><option value="volunteer">Volunteer offer</option><option value="resource">Transport / supplies / resource offer</option><option value="update">General progress update</option></select>
                 <select id="outreach-collab-office" class="field-select"><option value="">Suggested responsible office (optional)</option>${EXECUTIVE_OFFICERS.map(o=>'<option value="'+escapeHtml(o.position)+'">'+escapeHtml(o.position)+'</option>').join('')}</select>
