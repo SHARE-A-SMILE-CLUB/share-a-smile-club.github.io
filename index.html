@@ -6494,6 +6494,7 @@ function doPost(e) {
           '</article>';
         }).join('');
         await loadClubProjectUpdates();
+        await loadOutreachCollaborationPosts();
         const financeDate=document.getElementById('club-project-finance-date');if(financeDate&&!financeDate.value)financeDate.value=new Date().toISOString().slice(0,10);
         await loadClubProjectFinance();
         await loadClubDonationsAdmin();
@@ -6559,6 +6560,74 @@ function doPost(e) {
         }).join('');
       }catch(error){host.textContent='Could not load project updates: '+(error.message||'Please refresh.');}
     }
+
+    const outreachPostLabels={idea:'Idea / suggestion',question:'Question',readiness:'Readiness update',volunteer:'Volunteer offer',resource:'Resource offer',update:'Progress update'};
+    async function loadOutreachCollaborationPosts(){
+      const feed=document.getElementById('outreach-collab-feed');
+      const selector=document.getElementById('outreach-collab-project');
+      if(!feed||!executiveAccessToken||!activeExecutiveSession)return;
+      const projects=Array.isArray(window.clubProjectRows)?window.clubProjectRows:[];
+      const previous=selector?.value||'';
+      if(selector){
+        selector.innerHTML='<option value="">Choose an outreach project</option>'+projects.map(p=>'<option value="'+escapeHtml(p.project_code)+'">'+escapeHtml(p.title)+' · '+escapeHtml(clubProjectStatusLabels[p.status]||p.status)+'</option>').join('');
+        const chosen=projects.some(p=>p.project_code===previous)?previous:(projects.find(p=>/outreach|community|environment|charity/i.test(p.title))?.project_code||'');
+        selector.value=chosen;
+      }
+      const caption=document.getElementById('outreach-collab-project-caption');
+      const selected=projects.find(p=>p.project_code===selector?.value);
+      if(caption)caption.textContent=selected?selected.title+' · '+(clubProjectStatusLabels[selected.status]||selected.status)+' · Add a contribution below.':'No outreach project selected yet. Submit a proposal first, or select an existing project.';
+      if(!selector?.value){feed.innerHTML='<p style="font-size:.76rem;color:#64748b;">No project selected. The team discussion will appear here once a project is selected.</p>';return;}
+      feed.textContent='Loading contributions…';
+      try{
+        const url=SUPABASE_URL+'/rest/v1/outreach_collaboration_posts?select=id,project_code,office,post_type,title,details,suggested_office,target_date,created_at&project_code=eq.'+encodeURIComponent(selector.value)+'&order=created_at.desc&limit=100';
+        const response=await fetch(url,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken}});
+        const rows=await response.json().catch(()=>[]);
+        if(!response.ok)throw new Error(rows.message||rows.details||'Could not load executive contributions.');
+        if(!rows.length){feed.innerHTML='<p style="font-size:.76rem;color:#64748b;">No contributions yet. Be the first executive to share an idea or update.</p>';return;}
+        feed.innerHTML=rows.map(row=>'<article style="background:#fff;border:1px solid #e1e9f2;border-radius:10px;padding:10px;">'+
+          '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong style="font-size:.78rem;color:#123b72;">'+escapeHtml(row.title)+'</strong><span style="font-size:.66rem;color:#64748b;font-weight:800;">'+escapeHtml(outreachPostLabels[row.post_type]||row.post_type)+'</span></div>'+
+          '<div style="font-size:.67rem;color:#64748b;margin:4px 0 6px;">'+escapeHtml(row.office)+' · '+(row.created_at?new Date(row.created_at).toLocaleString('en-KE'):'')+'</div>'+
+          '<p style="font-size:.77rem;color:#334155;white-space:pre-wrap;margin:0;">'+escapeHtml(row.details)+'</p>'+
+          (row.suggested_office?'<p style="font-size:.69rem;color:#53657a;margin:7px 0 0;"><b>Suggested lead:</b> '+escapeHtml(row.suggested_office)+'</p>':'')+
+          (row.target_date?'<p style="font-size:.69rem;color:#53657a;margin:3px 0 0;"><b>Suggested date:</b> '+escapeHtml(clubProjectDate(row.target_date))+'</p>':'')+
+        '</article>').join('');
+      }catch(error){feed.textContent='Could not load contributions: '+(error.message||'Please refresh.');}
+    }
+    async function submitOutreachCollaborationPost(event){
+      event.preventDefault();
+      if(!activeExecutiveSession||!executiveAccessToken)return;
+      const form=event.target,button=form.querySelector('button[type="submit"]'),status=document.getElementById('outreach-collab-status');
+      const projectCode=document.getElementById('outreach-collab-project')?.value||'';
+      const postType=document.getElementById('outreach-collab-type')?.value||'idea';
+      const suggestedOffice=document.getElementById('outreach-collab-office')?.value||'';
+      const title=document.getElementById('outreach-collab-title')?.value.trim()||'';
+      const details=document.getElementById('outreach-collab-details')?.value.trim()||'';
+      const targetDate=document.getElementById('outreach-collab-date')?.value||null;
+      if(!projectCode||title.length<3||details.length<3){status.textContent='Choose a project and enter a heading and contribution.';return;}
+      button.disabled=true;button.textContent='Posting contribution…';status.textContent='';
+      try{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/outreach_collaboration_posts',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+executiveAccessToken,Prefer:'return=minimal'},body:JSON.stringify({project_code:projectCode,office:activeExecutiveSession.position,post_type:postType,title,details,suggested_office:suggestedOffice||null,target_date:targetDate,created_by:activeExecutiveSession.authUserId})});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.message||result.details||'Your contribution could not be posted.');
+        form.reset();
+        const selector=document.getElementById('outreach-collab-project');if(selector)selector.value=projectCode;
+        status.textContent='Your contribution is now shared with the executive team.';status.style.color='#17623b';
+        await recordExecutiveActivity('Contributed to outreach planning',title);
+        await loadOutreachCollaborationPosts();showToast('Contribution shared with executives.');
+      }catch(error){status.textContent=error.message||'Could not post contribution.';status.style.color='#b42318';}
+      finally{button.disabled=false;button.textContent='Post contribution to the executive team';}
+    }
+    function shareOutreachPlanWhatsApp(){
+      const project=window.clubProjectRows?.find(p=>p.project_code===document.getElementById('outreach-collab-project')?.value);
+      if(!project){showToast('Select an outreach project before sharing.');return;}
+      const site='https://share-a-smile-club.github.io/';
+      const group='https://chat.whatsapp.com/H8HaPJxYcyrHF1q0RQ9qXS';
+      const message='SHARE A SMILE CHARITY CLUB — EXECUTIVE OUTREACH PLANNING\n\nProject: '+project.title+'\nLocation: '+(project.location||'To be confirmed')+'\nCurrent status: '+(clubProjectStatusLabels[project.status]||project.status)+'\n\nAll executives are invited to take part. Please sign in to the executive portal, open Projects & Community → Activities & Projects Centre → Outreach Planning Room, and share your ideas, questions, volunteer offers, readiness updates or resource suggestions.\n\nPlanning portal: '+site+'\nExecutive WhatsApp group: '+group+'\n\nPlease remember: suggestions are not approvals. Official arrangements require the necessary permissions and Chairperson authorisation.';
+      window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener');
+    }
+    window.loadOutreachCollaborationPosts=loadOutreachCollaborationPosts;
+    window.submitOutreachCollaborationPost=submitOutreachCollaborationPost;
+    window.shareOutreachPlanWhatsApp=shareOutreachPlanWhatsApp;
 
     async function submitClubProjectUpdate(event){
       event.preventDefault();
@@ -7001,6 +7070,31 @@ function doPost(e) {
           <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:6px;"><span style="font-size:1.3rem;">🗂️</span><span style="font-size:.7rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);">Executive workspace</span></div>
           <h3 style="font-size:1.2rem;font-weight:900;color:var(--forest);margin:0 0 5px;">Activities &amp; Projects Centre</h3>
           <p style="font-size:.8rem;color:var(--muted);margin:0 0 12px;">Submit project proposals, report progress and request adjustments. Only the Chairperson can approve projects for public publication.</p>
+          <section id="outreach-collaboration-room" style="background:#f7faff;border:1px solid #d7e4f3;border-radius:13px;padding:13px;margin:12px 0 15px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+              <div><span style="font-size:.68rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#b36b08;">Shared executive planning</span><h4 style="font-size:1rem;color:#123b72;margin:3px 0;">Outreach Planning Room</h4><p style="font-size:.76rem;color:#53657a;margin:0;">Every active executive can contribute ideas, questions, readiness updates, volunteer offers and resource suggestions. Contributions are shared with the executive team.</p></div>
+              <button type="button" class="btn btn-outline-forest" style="padding:8px 10px;font-size:.72rem;" onclick="shareOutreachPlanWhatsApp()">Share on WhatsApp</button>
+            </div>
+            <p id="outreach-collab-project-caption" style="font-size:.74rem;color:#53657a;margin:9px 0;">Choose an outreach project to join its planning discussion.</p>
+            <form id="outreach-collab-form" onsubmit="submitOutreachCollaborationPost(event)" style="display:grid;gap:8px;margin-top:10px;">
+              <select id="outreach-collab-project" class="field-select" required aria-label="Outreach project"><option value="">Choose an outreach project</option></select>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
+                <select id="outreach-collab-type" class="field-select"><option value="idea">New idea / suggestion</option><option value="question">Question for the team</option><option value="readiness">Readiness / permission update</option><option value="volunteer">Volunteer offer</option><option value="resource">Transport / supplies / resource offer</option><option value="update">General progress update</option></select>
+                <select id="outreach-collab-office" class="field-select"><option value="">Suggested responsible office (optional)</option>${EXECUTIVE_OFFICERS.map(o=>'<option value="'+escapeHtml(o.position)+'">'+escapeHtml(o.position)+'</option>').join('')}</select>
+              </div>
+              <input id="outreach-collab-title" class="field-input" maxlength="140" required placeholder="Short heading — e.g. Transport options">
+              <textarea id="outreach-collab-details" class="field-input" rows="3" maxlength="2500" required placeholder="Share your idea, question, update or offer. Do not include private beneficiary information."></textarea>
+              <input id="outreach-collab-date" class="field-input" type="date" aria-label="Suggested target date (optional)">
+              <div id="outreach-collab-status" role="status" style="font-size:.76rem;"></div>
+              <button class="btn btn-forest" type="submit">Post contribution to the executive team</button>
+            </form>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;">
+              <h5 style="font-size:.86rem;color:#123b72;margin:0;">Team contributions</h5>
+              <button type="button" class="btn btn-outline-forest" style="padding:6px 9px;font-size:.7rem;" onclick="loadOutreachCollaborationPosts()">Refresh discussion</button>
+            </div>
+            <div id="outreach-collab-feed" style="display:grid;gap:8px;margin-top:8px;" aria-live="polite">Loading team contributions…</div>
+            <p style="font-size:.68rem;color:#64748b;margin:10px 0 0;">Planning contributions are not approvals. Host permission, university clearance, safeguarding, budget and transport must be confirmed before the Chairperson authorises an outreach.</p>
+          </section>
           <div id="club-project-list" style="display:grid;gap:9px;">Loading club projects…</div>
           <div style="border-top:1px solid var(--border);padding-top:13px;margin-top:14px;">
             <h4 style="font-size:.92rem;color:var(--forest);margin:0 0 9px;">Submit a project proposal</h4>
