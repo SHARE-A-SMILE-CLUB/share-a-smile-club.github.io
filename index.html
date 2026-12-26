@@ -1945,37 +1945,14 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="#about">About Us</a>
-      <a href="#founding-story">Our Story</a>
+        <a href="#about">About</a>
+        <a href="#founding-story">Our Story</a>
+        <a href="#values">Our Values</a>
         <a href="#our-impact">Our Work</a>
-        <a href="#club-updates">Updates</a>
         <a href="#club-projects">Projects</a>
-        <a href="#public-donation-form">Donate</a>
-        <a href="#register">Register (KSH 100)</a>
-        <a href="#verify">Verify Membership</a>
-         
-        <details class="leadership-nav-menu">
-          <summary>Club Leadership</summary>
-          <div class="leadership-nav-dropdown">
-            <span>2026/2027 Executive Team</span>
-            <a href="#values">Chairperson — Rooney David Ogongo</a>
-            <a href="#values">Vice Chairperson — Ivy Bundi</a>
-            <a href="#values">Secretary General — Immanuel Mesocho</a>
-            <a href="#values">Assistant Secretary — Sylvia Osore</a>
-            <a href="#values">Treasurer — Lewis Ogachi</a>
-            <a href="#values">Organising Secretary — Ebenezer Kiprutoh</a>
-            <a href="#values">Publicity Officer — Caleb Mbata Orobo</a>
-            <a href="#values">Projects Coordinator — Damaris Molyne Akinyi</a>
-            <a href="#values">Welfare Coordinator — Faith Kwamboka Matongo</a>
-            <a href="#values">Partnership Coordinator — Rose Khaemba</a>
-            <a href="#values">Ordinary Members Representative — Maria Juma</a>
-            <a href="#values">Director of Community Outreach — Joycaren Njogu</a>
-            <a href="#values">Donations Coordinator — Joshua Mark</a>
-            <a href="#values">Advisor — Okello Zablon</a>
-            <a href="#values">Education and Mentorship Officer — Yvone Ndanu</a>
-            <a href="#values">Director of Programmes — Brian James</a>
-          </div>
-        </details>
+        <a href="#accepted-partnerships">Partners</a>
+        <a href="#club-updates">News &amp; Updates</a>
+        <a href="#frequently-asked">FAQs</a>
       </nav>
 
       <div class="nav-actions">
@@ -1996,36 +1973,15 @@
 
     <div id="mobile-drawer" class="mobile-drawer hidden">
       <div class="mobile-drawer-links">
-        <a href="#about" class="mob-link">About Share A Smile</a>
-        <a href="#our-impact" class="mob-link">Our Work</a>
-        <a href="#club-updates" class="mob-link">Club Updates</a>
-        <a href="#club-projects" class="mob-link">Projects & Activities</a>
-        <a href="#public-donation-form" class="mob-link">Donate to Share A Smile</a>
-        <a href="#register" class="mob-link">Member Registration (KSH 100)</a>
-        <a href="#verify" class="mob-link">Private Membership Verification</a>
-         
-        <details class="mobile-leadership-menu">
-          <summary class="mob-link">2026/2027 Club Leadership</summary>
-          <div class="mobile-leadership-list">
-            <span>Executive Team</span>
-            <p>Chairperson — Rooney David Ogongo</p>
-            <p>Vice Chairperson — Ivy Bundi</p>
-            <p>Secretary General — Immanuel Mesocho</p>
-            <p>Assistant Secretary — Sylvia Osore</p>
-            <p>Treasurer — Lewis Ogachi</p>
-            <p>Organising Secretary — Ebenezer Kiprutoh</p>
-            <p>Publicity Officer — Caleb Mbata Orobo</p>
-            <p>Projects Coordinator — Damaris Molyne Akinyi</p>
-            <p>Welfare Coordinator — Faith Kwamboka Matongo</p>
-            <p>Partnership Coordinator — Rose Khaemba</p>
-            <p>Ordinary Members Representative — Maria Juma</p>
-            <p>Director of Community Outreach — Joycaren Njogu</p>
-            <p>Donations Coordinator — Joshua Mark</p>
-            <p>Advisor — Okello Zablon</p>
-            <p>Education and Mentorship Officer — Yvone Ndanu</p>
-            <p>Director of Programmes — Brian James</p>
-          </div>
-        </details>
+        <a href="#about" class="mob-link">About the Club</a>
+        <a href="#founding-story" class="mob-link">Our Founding Story</a>
+        <a href="#values" class="mob-link">Mission in Practice: Our Values</a>
+        <a href="#our-impact" class="mob-link">Our Work &amp; Impact</a>
+        <a href="#club-projects" class="mob-link">Projects &amp; Activities</a>
+        <a href="#accepted-partnerships" class="mob-link">Institutional Partners</a>
+        <a href="#club-updates" class="mob-link">Official News &amp; Updates</a>
+        <a href="#frequently-asked" class="mob-link">Frequently Asked Questions</a>
+        <a href="#public-donation-form" class="mob-link">Support / Donate</a>
       </div>
       <div class="mobile-drawer-actions">
         <a href="#verify" onclick="closeMobileDrawer();" class="btn btn-outline-forest">Verify Status</a>
@@ -8760,7 +8716,62 @@ function doPost(e) {
         @media(max-width:650px){main{padding:14px}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:11px}td,th{padding:5px}}
         @page{size:auto;margin:14mm}
         @media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}.actions{display:none}main{max-width:none;padding:0}h2{break-after:avoid}}
-      </style></head><body><main>
+      
+
+    /* Institutional presentation refinement — public-facing pages only. */
+    :root {
+      --forest:#123B72; --forest-dark:#08264D; --forest-soft:rgba(18,59,114,.06);
+      --forest-border:rgba(18,59,114,.18); --gold:#A97822; --gold-bright:#C89B45;
+      --gold-soft:rgba(169,120,34,.08); --gold-border:rgba(169,120,34,.25);
+      --cream:#F7F9FC; --white:#FFFFFF; --ink:#172B43; --muted:#52647A;
+      --border:#DCE4EE; --shadow-sm:0 2px 8px rgba(15,38,66,.045);
+      --shadow-md:0 8px 22px rgba(15,38,66,.07); --shadow-lg:0 14px 34px rgba(15,38,66,.09);
+    }
+    body { background:#F5F7FA !important; color:var(--ink); }
+    body::before, body::after { display:none !important; }
+    .festive-welcome { min-height:0; padding:10px 16px; background:#123B72; border-bottom:2px solid #C89B45; box-shadow:none; }
+    .festive-welcome::before,.festive-decor,.festive-lights { display:none !important; }
+    .festive-kicker { color:#E8D5A8; letter-spacing:.12em; }
+    .festive-title { font-size:1rem; letter-spacing:.08em; text-shadow:none; animation:none; }
+    .festive-subtitle { font-size:.72rem; color:#F3F6FA; }
+    .site-header { top:76px; background:rgba(255,255,255,.98); border-bottom:1px solid #DCE4EE; box-shadow:0 3px 12px rgba(15,38,66,.045); }
+    .brand-mark-box { border-radius:8px; box-shadow:none; border-color:#DCE4EE; }
+    .brand-title { letter-spacing:-.01em; }
+    .brand-sub { color:#64748B; }
+    .nav-links { gap:15px; font-size:.78rem; color:#34465D; }
+    .nav-links a { white-space:nowrap; }
+    .hero-section { background:#fff !important; border-bottom:1px solid var(--border); padding:54px 0 58px; }
+    .hero-heading { color:#123B72; }
+    .hero-copy { color:#52647A; }
+    .logo-showcase-card,.stat-box,.public-impact-card,.public-activity-card,.public-engagement-card,.panel-card { box-shadow:var(--shadow-sm); }
+    .section-head { max-width:850px; }
+    .section-title { color:#123B72; letter-spacing:-.02em; }
+    .section-sub { color:#52647A; }
+    .badge { border-radius:4px; letter-spacing:.07em; }
+    .btn { border-radius:7px; box-shadow:none; }
+    .btn-gold { background:#A97822; }
+    .btn-gold:hover { background:#8C641C; }
+    .public-impact-section,.section,.faq-section { border-bottom:1px solid #E6EBF1; }
+    .public-impact-section { background:#F5F7FA; }
+    .public-impact-card,.public-activity-card,.public-engagement-card { border:1px solid #DCE4EE; border-radius:10px; }
+    .site-footer { background:#102D50; }
+    .site-footer a { text-underline-offset:3px; }
+    .leadership-nav-menu,.mobile-leadership-menu { display:none !important; }
+    @media(max-width:959px) {
+      .site-header { top:76px; }
+      .nav-links { display:none !important; }
+      .mobile-drawer { border-top:1px solid #E6EBF1; }
+      .mobile-drawer-links { gap:0; }
+      .mobile-drawer-links a { padding:11px 4px; border-bottom:1px solid #E8EDF3; font-size:.9rem; }
+    }
+    @media(max-width:700px) {
+      .site-header { top:92px; }
+      .hero-section { padding:34px 0 40px; }
+      .hero-stats { grid-template-columns:1fr 1fr 1fr; gap:7px; }
+      .stat-box { padding:10px 8px; }
+      .stat-label { font-size:.62rem; }
+    }
+</style></head><body><main>
       <header><h1>SHARE A SMILE CHARITY CLUB</h1><p><b>Laikipia University Chapter</b> · Club Operations & Community Impact Report</p><p class="muted">Generated: ${date(s.generatedAt)}</p></header>
       <div class="summary">
         <div class="metric"><b>${s.audit.length}</b>Executive activity entries</div>
