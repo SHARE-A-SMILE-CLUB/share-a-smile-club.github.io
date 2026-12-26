@@ -9137,7 +9137,9 @@ function doPost(e) {
  function openTarget(target){if(!target)return;target.classList.remove('hidden');target.scrollIntoView({behavior:'smooth',block:'start'});}
  function addGroup(category){
   const matches=buttons.filter(b=>category.keys.includes(b.dataset.tab)&&!b.classList.contains('hidden'));
-  const extras=isChair()?advanced.filter(x=>category.extra?.includes(x.id)&&document.getElementById(x.id)):[];
+  const projectShortcut=category.name==='03 · Projects & Community' && document.getElementById('club-project-centre')
+   ? [{id:'club-project-centre',label:'Activities & Projects Centre',icon:'🗂️',desc:'Open outreach projects, the shared Outreach Planning Room and project updates'}] : [];
+  const extras=[...projectShortcut,...(isChair()?advanced.filter(x=>category.extra?.includes(x.id)&&document.getElementById(x.id)):[])];
   if(!matches.length&&!extras.length)return;
   const card=document.createElement('section');
   card.className='office-menu-group';
@@ -9159,7 +9161,13 @@ function doPost(e) {
    if(description)b.title=description;b.addEventListener('click',action);body.appendChild(b);
   }
   matches.forEach(original=>{used.add(original.dataset.tab);addButton(original.innerText.replace(/\\s+/g,' ').trim(),()=>original.click());});
-  extras.forEach(item=>{const target=document.getElementById(item.id);target.classList.add('hidden');addButton(item.icon+'  '+item.label,()=>openTarget(target),item.desc);});
+  extras.forEach(item=>{const target=document.getElementById(item.id);if(item.id!=='club-project-centre')target.classList.add('hidden');addButton(item.icon+'  '+item.label,()=>{
+   if(item.id==='club-project-centre'){
+    const resources=buttons.find(b=>b.dataset.tab==='resources');
+    if(resources)resources.click();
+    window.setTimeout(()=>{const panel=document.getElementById('club-project-centre');if(panel){panel.classList.remove('hidden');panel.scrollIntoView({behavior:'smooth',block:'start'});}},250);
+   }else openTarget(target);
+  },item.desc);});
   head.addEventListener('click',()=>{
    const opening=body.hidden;
    body.hidden=!opening;head.setAttribute('aria-expanded',String(opening));
