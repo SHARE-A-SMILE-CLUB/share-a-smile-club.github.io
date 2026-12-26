@@ -1715,6 +1715,8 @@
     @keyframes festive-sway { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
     @keyframes festive-twinkle { from { opacity: .45; transform: scale(.8); } to { opacity: 1; transform: scale(1.18); } }
     @media (max-width: 700px) {
+      /* Avoid repainting decorative fixed layers while scrolling on lower-powered phones. */
+      body::before, body::after { display: none !important; }
       .festive-welcome { min-height: 116px; padding: 24px 12px 17px; }
       .festive-decor { opacity: .72; font-size: 1.35rem; gap: 4px; }
       .festive-decor.left { left: 7px; }
@@ -3975,12 +3977,41 @@ function doPost(e) {
     function refreshRegistryCounters() {
       const heroCountEl=document.getElementById('hero-member-count');
       if(heroCountEl)heroCountEl.textContent='…';
+      // Keep the small membership counter current. Other public lists are loaded
+      // only when the visitor approaches those sections.
       loadPublicRegistrationCount();
-      loadPublicImpactGallery();
-      loadPublicClubProjects();
-      loadPublicClubUpdates();
 
       // Registration numbers are issued by Supabase, not generated from this browser's local list.
+    }
+
+    function scheduleLazyPublicData() {
+      const jobs = [
+        ['public-impact-gallery', loadPublicImpactGallery],
+        ['public-club-project-list', loadPublicClubProjects],
+        ['public-club-updates-list', loadPublicClubUpdates]
+      ];
+      const run = (host, loader) => {
+        if (!host || host.dataset.sasLoaded === '1') return;
+        host.dataset.sasLoaded = '1';
+        const idle = window.requestIdleCallback || (callback => window.setTimeout(callback, 120));
+        idle(() => Promise.resolve().then(loader).catch(() => { host.dataset.sasLoaded = '0'; }));
+      };
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const job = jobs.find(([id]) => document.getElementById(id) === entry.target);
+            if (job) run(entry.target, job[1]);
+            observer.unobserve(entry.target);
+          });
+        }, { rootMargin: '450px 0px', threshold: 0.01 });
+        jobs.forEach(([id]) => {
+          const host = document.getElementById(id);
+          if (host) observer.observe(host);
+        });
+      } else {
+        jobs.forEach(([id, loader]) => run(document.getElementById(id), loader));
+      }
     }
 
     // 5. PRIVATE SEARCH-ONLY VERIFICATION & DIGITAL PASS MODAL
@@ -8250,7 +8281,13 @@ function doPost(e) {
     document.getElementById('public-donation-type')?.addEventListener('change',updatePublicDonationFields);
     document.getElementById('public-donor-anonymous')?.addEventListener('change',function(){const name=document.getElementById('public-donor-name');if(name){name.disabled=this.checked;name.value=this.checked?'':name.value;}});
     updatePublicDonationFields();
-    loadPublicDonationProjects();
+    const donationProjectSelect=document.getElementById('public-donation-project');
+    if(donationProjectSelect){
+      let donationProjectsLoaded=false;
+      const loadDonationOptions=()=>{if(donationProjectsLoaded)return;donationProjectsLoaded=true;loadPublicDonationProjects();};
+      donationProjectSelect.addEventListener('focus',loadDonationOptions,{once:true});
+      donationProjectSelect.addEventListener('pointerdown',loadDonationOptions,{once:true});
+    }
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toast-banner');
@@ -8459,7 +8496,7 @@ function doPost(e) {
     // INITIALIZE ON LOAD
     window.addEventListener('DOMContentLoaded', function () {
       updateRegistrationCountdown();
-      window.setInterval(updateRegistrationCountdown, 1000);
+      window.setInterval(updateRegistrationCountdown, 60000);
       handleMemberPasswordRecovery();
       handleChairpersonPasswordRecovery();
       renderLeadershipSection();
@@ -8467,6 +8504,7 @@ function doPost(e) {
       refreshNextRegistrationNumber();
       updateAlertBadges();
       loadSavedLogo();
+      scheduleLazyPublicData();
 
       const syncedRecord = handleIncomingSyncParams();
       if (syncedRecord) {
