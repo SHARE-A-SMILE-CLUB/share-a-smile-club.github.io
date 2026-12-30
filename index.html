@@ -1959,10 +1959,7 @@
         <a href="#verify" class="btn btn-outline-forest" style="padding: 9px 14px; font-size: 0.82rem;">Verify Status</a>
         <a href="#register" class="btn btn-gold" style="padding: 9px 14px; font-size: 0.82rem;">Register Now</a>
         <button type="button" onclick="openModal('member-portal-modal')" class="btn btn-outline-forest" style="padding: 9px 14px; font-size: 0.82rem;">Member Account</button>
-        <button type="button" onclick="openExecutivePortalModal()" class="btn btn-forest" style="padding: 9px 14px; font-size: 0.82rem;">
-          <span>Executive Portal</span>
-          <span id="nav-alert-badge" class="alert-pill hidden">0</span>
-        </button>
+
       </div>
 
       <button type="button" id="mobile-menu-toggle" class="mobile-toggle" aria-label="Toggle Menu">
@@ -1989,10 +1986,7 @@
         <a href="#verify" onclick="closeMobileDrawer();" class="btn btn-outline-forest">Verify Status</a>
         <a href="#register" onclick="closeMobileDrawer();" class="btn btn-gold">Register Now</a>
         <button type="button" onclick="closeMobileDrawer(); openModal('member-portal-modal');" class="btn btn-outline-forest" style="grid-column: span 2;">Member Account</button>
-        <button type="button" onclick="closeMobileDrawer(); openExecutivePortalModal();" class="btn btn-forest" style="grid-column: span 2;">
-          <span>Executive Portal</span>
-          <span id="drawer-alert-badge" class="alert-pill hidden">0</span>
-        </button>
+
       </div>
     </div>
   </header>
@@ -2569,7 +2563,7 @@
         <div style="display: flex; flex-wrap: wrap; gap: 10px;">
           <a href="#register" class="btn btn-gold" style="padding: 8px 14px; font-size: 0.8rem;">Register (KSH 100)</a>
           <a href="#verify" class="btn btn-outline-gold" style="padding: 8px 14px; font-size: 0.8rem;">Verify Membership</a>
-          <button type="button" onclick="openExecutivePortalModal()" class="btn btn-outline-forest" style="padding: 8px 14px; font-size: 0.8rem;">Executive Portal</button>
+
         </div>
       </div>
 
@@ -8626,6 +8620,10 @@ function doPost(e) {
     window.addEventListener('DOMContentLoaded', function () {
       updateRegistrationCountdown();
       window.setInterval(updateRegistrationCountdown, 1000);
+      // Private executive access: open the existing authenticated portal only with the office URL.
+      if (new URLSearchParams(window.location.search).get('office') === 'access') {
+        openExecutivePortalModal();
+      }
       handleMemberPasswordRecovery();
       handleChairpersonPasswordRecovery();
       renderLeadershipSection();
