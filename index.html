@@ -8620,10 +8620,6 @@ function doPost(e) {
     window.addEventListener('DOMContentLoaded', function () {
       updateRegistrationCountdown();
       window.setInterval(updateRegistrationCountdown, 1000);
-      // Private executive access: open the existing authenticated portal only with the office URL.
-      if (new URLSearchParams(window.location.search).get('office') === 'access') {
-        openExecutivePortalModal();
-      }
       handleMemberPasswordRecovery();
       handleChairpersonPasswordRecovery();
       renderLeadershipSection();
