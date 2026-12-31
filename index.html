@@ -1914,19 +1914,8 @@
     </defs>
   </svg>
 
-  <!-- =========================================================================
-       REGISTRATION DEADLINE & TREASURER PAYMENT BANNER
-       ========================================================================= -->
-  <div class="deadline-bar">
-    REGISTRATION CLOSES: <strong>31 DEC 2026</strong> • FEE: <strong>KSH 100</strong>
-    <div class="registration-countdown" id="registration-countdown" role="timer" aria-live="off" aria-label="Time remaining until membership registration closes">
-      <span class="countdown-unit"><strong class="countdown-number" id="countdown-days">--</strong><span class="countdown-label">Days</span></span>
-      <span class="countdown-unit"><strong class="countdown-number" id="countdown-hours">--</strong><span class="countdown-label">Hours</span></span>
-      <span class="countdown-unit"><strong class="countdown-number" id="countdown-minutes">--</strong><span class="countdown-label">Minutes</span></span>
-      <span class="countdown-unit"><strong class="countdown-number" id="countdown-seconds">--</strong><span class="countdown-label">Seconds</span></span>
-      <span class="countdown-message" id="countdown-message">Time remaining to join the club and make a difference.</span>
-    </div>
-  </div>
+  <!-- Membership registration notice -->
+  <div class="deadline-bar" role="status">Membership registration for 2026 is now closed.</div>
 
   <!-- =========================================================================
        STICKY NAVIGATION BAR
@@ -1999,11 +1988,6 @@
   <section class="hero-section">
     <div class="container hero-grid">
       <div>
-        <div class="deadline-pill">
-          <span class="deadline-dot"></span>
-          <span>Registration Closes: 31st December 2026 • Fee: KSH 100</span>
-        </div>
-
         <h1 class="hero-heading">
           One Smile, One Heart, <span>One Community.</span>
         </h1>
@@ -2014,19 +1998,18 @@
         <p class="registration-status-note" role="status"><strong>University registration status:</strong> Formal recognition is currently undergoing administrative review. Updates will be shared here when confirmed.</p>
 
         <div class="hero-cta-row">
-          <a href="#register" class="btn btn-forest">Complete Registration</a>
+          <a href="mailto:shareasmilecharityclublu@gmail.com" class="btn btn-forest">Contact the Club</a>
           <a href="#verify" class="btn btn-outline-gold">Verify Membership</a>
-          <button type="button" onclick="copyTreasurerNumber()" class="btn btn-gold">Copy Treasurer M-Pesa: 0758712751</button>
         </div>
 
         <div class="hero-stats">
           <div class="stat-box">
-            <div class="stat-num gold">KSH 100</div>
-            <div class="stat-label">Registration Fee</div>
+            <div class="stat-num" style="font-size:1rem;">Closed</div>
+            <div class="stat-label">2026 Registration</div>
           </div>
           <div class="stat-box">
-            <div class="stat-num">31 Dec 2026</div>
-            <div class="stat-label">Closing Deadline</div>
+            <div class="stat-num">2027</div>
+            <div class="stat-label">New Year</div>
           </div>
           <div class="stat-box">
             <div class="stat-num" id="hero-member-count">…</div>
@@ -2364,119 +2347,14 @@
     </div>
   </section>
 
-  <!-- =========================================================================
-       REGISTRATION FORM & TREASURER KSH 100 PAYMENT INSTRUCTIONS
-       ========================================================================= -->
+  <!-- Membership registration closed notice -->
   <section id="register" class="section">
-    <div class="container two-col-grid">
-      <!-- Left: Save-First Student Registration Form -->
-      <div class="panel-card">
-        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
-          <div>
-            <span class="badge badge-gold">Deadline: 31st December 2026</span>
-            <h2 class="section-title" style="margin-top: 8px; margin-bottom: 4px;">Club Membership Registration</h2>
-          </div>
-          <span id="form-next-id-tag" class="badge badge-forest">Loading next registration number…</span>
-        </div>
-
-        <p class="section-sub" style="margin-bottom: 20px;">
-          First review the payment instructions, then enter your details exactly as they appear in your university records and submit the form. Your request is sent to the Chairperson for review; it is not public until it meets the membership verification requirements. Keep your M-Pesa confirmation message for your records.
-        </p>
-
-        <form id="student-registration-form">
-          <div class="form-grid-2">
-            <div>
-              <label for="reg-name" class="field-label">Full Name *</label>
-              <input type="text" id="reg-name" name="Full_Name" class="field-input" required placeholder="e.g., Wanjiku Kamau" />
-            </div>
-
-            <div>
-              <label for="reg-phone" class="field-label">WhatsApp / M-Pesa Phone Number *</label>
-              <input type="tel" id="reg-phone" name="Phone_Number" class="field-input" required placeholder="e.g., 0712345678 or +254712345678" />
-            </div>
-
-            <div>
-              <label for="reg-email" class="field-label">Email Address *</label>
-              <input type="email" id="reg-email" name="Email_Address" class="field-input" required maxlength="120" placeholder="e.g., student@example.com" />
-            </div>
-
-            <div>
-              <label for="reg-regno" class="field-label">University Registration Number *</label>
-              <input type="text" id="reg-regno" name="Reg_Number" class="field-input" required placeholder="e.g., ED/ART/1591/24" />
-            </div>
-
-            <div>
-              <label for="reg-year" class="field-label">Year of Study *</label>
-              <select id="reg-year" name="Year_of_Study" class="field-select" required>
-                <option value="Year 1">Year 1</option>
-                <option value="Year 2">Year 2</option>
-                <option value="Year 3">Year 3</option>
-                <option value="Year 4">Year 4</option>
-                <option value="Postgraduate">Postgraduate</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="reg-faculty" class="field-label">School / Faculty *</label>
-              <input type="text" id="reg-faculty" name="School_Faculty" class="field-input" required placeholder="e.g., School of Education" />
-            </div>
-
-            <div>
-              <label for="reg-mpesa-ref" class="field-label">M-Pesa Transaction Code *</label>
-              <input type="text" id="reg-mpesa-ref" name="Mpesa_Code" class="field-input" required minlength="1" maxlength="30" pattern="[A-Za-z0-9]{1,30}" title="Enter the M-Pesa transaction code exactly as shown in your confirmation message." placeholder="e.g., SJK8921LP" />
-            </div>
-
-            <div class="col-span-2">
-              <label style="display: flex; align-items: flex-start; gap: 10px; background: var(--cream); border: 1.5px solid var(--gold-border); border-radius: 12px; padding: 12px 14px; font-size: 0.84rem; font-weight: 600; color: var(--ink); cursor: pointer;">
-                <input type="checkbox" id="reg-fee-confirm" required style="margin-top: 3px; width: 17px; height: 17px; accent-color: var(--forest);" />
-                <span>I confirm I have sent / am sending the <strong>KSH 100</strong> registration fee via M-Pesa to the Club Payment Contact <strong>Lewis Ogachi (0758712751)</strong> before the <strong>31st December 2026</strong> deadline. *</span>
-              </label>
-            </div>
-          </div>
-
-          <div style="margin-top: 18px;">
-            <button type="submit" id="reg-submit-btn" class="btn btn-forest" style="width: 100%;">Submit Registration for Chairperson Approval</button>
-          </div>
-        </form>
-      </div>
-
-      <!-- Right: Club Payment Instructions -->
-      <div class="panel-card">
-        <span class="badge badge-forest">Official Payment Instructions</span>
-        <h2 class="section-title" style="margin-top: 8px; margin-bottom: 12px;">KSH 100 Registration Fee</h2>
-
-        <div class="mpesa-box">
-          <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.85); font-weight: 700;">
-            Send KSH 100 via M-Pesa to the Club Payment Contact
-          </div>
-          <div style="font-size: 1.05rem; font-weight: 800; color: var(--white); margin-top: 4px;">
-            Lewis Ogachi (Club Payment Contact)
-          </div>
-          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px;">
-            <span class="mpesa-number">0758712751</span>
-            <button type="button" onclick="copyTreasurerNumber()" class="btn btn-gold" style="padding: 8px 14px; font-size: 0.78rem;">
-              <span id="treasurer-copy-text">Copy 0758712751</span>
-            </button>
-          </div>
-          <div style="font-size: 0.78rem; color: var(--gold-bright); font-weight: 700; margin-top: 10px;">
-            Closing Date: 31st December 2026
-          </div>
-        </div>
-
-        <div class="steps-list">
-          <div class="step-item">
-            <span class="step-num">1</span>
-            <div>Send <strong>KSH 100</strong> via M-Pesa to the Club Payment Contact, <strong>Lewis Ogachi</strong>, on <strong>0758712751</strong>.</div>
-          </div>
-          <div class="step-item">
-            <span class="step-num">2</span>
-            <div>Submit your registration form on this page before <strong>31st December 2026</strong> to receive your official club registration number and Digital Membership Pass.</div>
-          </div>
-          <div class="step-item">
-            <span class="step-num">3</span>
-            <div>Your registration request is sent directly to the Chairperson’s website portal. You do not need to send a receipt through WhatsApp. Keep your M-Pesa confirmation message in case the Treasurer or Chairperson needs to verify the payment.</div>
-          </div>
-        </div>
+    <div class="container" style="max-width:820px;">
+      <div class="panel-card" style="text-align:center;padding:clamp(24px,5vw,42px);">
+        <span class="badge badge-gold">Registration update</span>
+        <h2 class="section-title" style="margin-top:12px;">Membership registration for 2026 is now closed.</h2>
+        <p class="section-sub" style="margin:0 auto 20px;max-width:620px;">Thank you to everyone who registered and supported Share A Smile Charity Club. For membership enquiries or assistance with an existing application, please contact the club.</p>
+        <a class="btn btn-forest" href="mailto:shareasmilecharityclublu@gmail.com">Contact the Club</a>
       </div>
     </div>
   </section>
@@ -2559,11 +2437,11 @@
           </div>
           <div>
             <div style="font-size: 1rem; font-weight: 800;">Share a Smile Charity Club</div>
-            <div style="font-size: 0.78rem; color: var(--gold-bright);">Laikipia University • Registration Deadline: 31st December 2026</div>
+            <div style="font-size: 0.78rem; color: var(--gold-bright);">Laikipia University • Share A Smile Charity Club</div>
           </div>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-          <a href="#register" class="btn btn-gold" style="padding: 8px 14px; font-size: 0.8rem;">Register (KSH 100)</a>
+          <a href="mailto:shareasmilecharityclublu@gmail.com" class="btn btn-gold" style="padding: 8px 14px; font-size: 0.8rem;">Contact the Club</a>
           <a href="#verify" class="btn btn-outline-gold" style="padding: 8px 14px; font-size: 0.8rem;">Verify Membership</a>
 
         </div>
@@ -2572,7 +2450,7 @@
       <div class="footer-bottom">
         <span>Kindness • Hope • Unity • Compassion • Service</span>
         <span>Official email: <a href="mailto:shareasmilecharityclublu@gmail.com">shareasmilecharityclublu@gmail.com</a></span>
-        <span>Treasurer M-Pesa: Lewis Ogachi (0758712751)</span>
+        <span>Contact the Club: <a href="mailto:shareasmilecharityclublu@gmail.com">shareasmilecharityclublu@gmail.com</a></span>
       </div>
     </div>
   </footer>
@@ -8320,13 +8198,7 @@ function doPost(e) {
     }
 
     function copyTreasurerNumber() {
-      copyTextToClipboard('0758712751');
-      const btnText = document.getElementById('treasurer-copy-text');
-      if (btnText) {
-        btnText.textContent = 'Copied 0758712751!';
-        setTimeout(() => { btnText.textContent = 'Copy 0758712751'; }, 2200);
-      }
-      showToast('Club M-Pesa payment contact (0758712751) copied!');
+      showToast('Please contact the club through its official email address.');
     }
 
     function applyClubLogo(dataUrl) {
@@ -8662,8 +8534,8 @@ function doPost(e) {
     const t=String(q||'').toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9+\s]/g,' ').replace(/\s+/g,' ').trim();
     const has=(re)=>re.test(t);
     if(has(/^(hi|hello|hey|good morning|good afternoon|good evening|how are you)\b/))return 'Hello! 👋 Welcome to Share A Smile Charity Club, Laikipia University Chapter. I can answer questions about joining, fees, payments, membership cards, activities, volunteering, donations and club leadership. What would you like to know?';
-    if(has(/\b(registration deadline|closing date|deadline|last day to register|when does registration close)\b/))return 'The current registration deadline published by the club is 31 December 2026. The registration fee is KSh 100. Please complete your application before the deadline.';
-    if(has(/\b(register|registration|sign up|join|become a member|membership fee|joining fee|how much.*(join|register|membership))\b/))return 'To join, open the Membership Registration section on this website, complete the form with accurate details and follow the payment instructions displayed there. The registration fee is KSh 100. Your application is subject to the club’s verification and approval process.';
+    if(has(/\b(registration deadline|closing date|deadline|last day to register|when does registration close)\b/))return 'Membership registration for 2026 is now closed. For assistance with an existing application, contact shareasmilecharityclublu@gmail.com.';
+    if(has(/\b(register|registration|sign up|join|become a member|membership fee|joining fee|how much.*(join|register|membership))\b/))return 'Membership registration for 2026 is now closed. For future registration announcements or help with an existing application, contact shareasmilecharityclublu@gmail.com.';
     if(has(/\b(who can join|eligib|students only|non student|outsider|open to)\b/))return 'Share A Smile Charity Club is a Laikipia University student club. For guidance on a special membership or eligibility situation, contact the club team through WhatsApp before submitting an application.';
     if(has(/\b(pay|payment|mpesa|m-pesa|till|paybill|transaction|receipt|proof of payment)\b/))return 'Please use only the payment method and instructions currently displayed in the Membership Registration section of this website. Enter the payment reference carefully in your application. Never share your M-Pesa PIN, password or one-time code with anyone.';
     if(has(/\b(verify|verification|check.*(member|status)|member status|approved|approval|application status)\b/))return 'Open the Membership Verification section on this website and follow the on-screen instructions. If your record is not found or your status needs clarification, contact the Chairperson through the WhatsApp link below.';
