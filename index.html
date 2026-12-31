@@ -7675,9 +7675,9 @@ function doPost(e) {
     }
 
     const SAS_WA_TEMPLATES = {
-      paid: "📢 SHARE A SMILE MEMBERSHIP REGISTRATION\\n\\nIf you have already paid the KSh 100 registration fee but have not registered on our website, please complete the online form at https://share-a-smile-club.github.io/ . Open Register, enter your correct student and contact details plus your M-Pesa transaction code, then submit. The Chairperson will review your details and approve your membership.\\n\\n⚠️ If you have already paid, DO NOT PAY AGAIN. Payment alone does not complete website registration. Please complete this step before 31st December 2026.\\n\\nOne Smile, One Heart, One Community. ❤️",
-      deadline: "⏰ REGISTRATION DEADLINE REMINDER\\n\\nShare A Smile Charity Club membership registration closes on 31st December 2026. The registration fee is KSh 100. Please complete the online registration form at https://share-a-smile-club.github.io/ and enter your correct payment transaction code.\\n\\nIf you have already paid, do not pay again; simply complete your website registration. Thank you!",
-      instructions: "📝 HOW TO COMPLETE YOUR SHARE A SMILE REGISTRATION\\n\\n1. Visit https://share-a-smile-club.github.io/\\n2. Click Register and fill in your details accurately.\\n3. Enter your M-Pesa transaction code.\\n4. Review and submit the form.\\n5. Await Chairperson verification. Once approved, check your digital membership pass.\\n\\nRegistration fee: KSh 100. If you have already paid, do not pay again.",
+      paid: "📢 SHARE A SMILE MEMBERSHIP UPDATE\\n\\nMembership registration for 2026 is now closed. Members who already submitted an application can contact the club for assistance at shareasmilecharityclublu@gmail.com.\\n\\nOne Smile, One Heart, One Community. ❤️",
+      deadline: "📢 REGISTRATION UPDATE\\n\\nMembership registration for 2026 is now closed. Thank you to everyone who registered. For assistance with an existing application, contact shareasmilecharityclublu@gmail.com.",
+      instructions: "📝 MEMBERSHIP REGISTRATION UPDATE\\n\\nMembership registration for 2026 is now closed. Please watch the club's official website and communication channels for future announcements. For assistance, email shareasmilecharityclublu@gmail.com.",
       meeting: "📣 SHARE A SMILE CHARITY CLUB ANNOUNCEMENT\\n\\nDear members,\\n\\n[Type the announcement here.]\\n\\nThank you for your continued commitment to kindness, hope, unity, compassion and service. ❤️"
     };
     function selectSasWhatsAppTemplate(key) {
@@ -8551,7 +8551,7 @@ function doPost(e) {
     if(has(/\b(contact|phone|whatsapp|email|reach|talk to|human|person|chair)\b/))return 'You can reach the club on its official WhatsApp contact: +254 769 529 801. Tap “Continue on WhatsApp” below to open a message to the club team.';
     if(has(/\b(exam|examination|semester|holiday|school calendar)\b/))return 'We understand that students have academic commitments. Activity dates and participation details will be announced in advance through the club’s official channels. Members should prioritise their academic responsibilities and participate when available.';
     if(has(/\b(thank|thanks|asante)\b/))return 'You’re most welcome! 😊 Thank you for your interest in Share A Smile Charity Club. Keep sharing smiles!';
-    return 'Thank you for reaching out! I do not yet have a confirmed answer to that exact question. You can try asking about registration, the KSh 100 fee, payment, verification, membership cards, outreach, volunteering, the polo shirt, donations or the Executive Portal. For a question that needs a team member, tap “Continue on WhatsApp” below and your message will be prepared for the club.';
+    return 'Thank you for reaching out! I do not yet have a confirmed answer to that exact question. You can ask about membership verification, membership cards, outreach, volunteering, donations or the Executive Portal. For a question that needs a team member, tap “Continue on WhatsApp” below and your message will be prepared for the club.';
   }
   function send(q){
     const text=String(q||'').trim();if(!text)return;
